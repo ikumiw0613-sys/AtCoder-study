@@ -19,71 +19,52 @@ aside{background:var(--side);color:#b4b5c9;padding:30px 17px 22px;position:stick
 .logo{width:36px;height:36px;display:grid;place-content:center;border-radius:10px;background:#7659fa;font:bold 15px Consolas,monospace}
 .wordmark{font-size:22px;font-weight:750;letter-spacing:-.7px;line-height:1.05}
 .brand small{display:block;color:#b4b5c9;font-size:10px;font-weight:500;letter-spacing:.06em;margin-top:5px}
-nav{display:grid;gap:5px;margin-top:48px}
-.nav-label{font-size:10px;font-weight:700;letter-spacing:.13em;padding:0 11px;margin-bottom:7px}
+nav{display:grid;gap:5px;margin-top:34px}
 nav button{width:100%;text-align:left;background:none;color:#b4b5c9;padding:11px 12px;border-radius:9px;display:flex;align-items:center;gap:12px;font-size:13px;font-weight:650}
 nav button:hover,nav button[aria-current=page]{background:#322752;color:#f1ebff}
 nav button[aria-current=page]{box-shadow:inset 3px 0 #a28aff}
 .nav-icon{width:19px;text-align:center;font-size:18px;font-weight:400;line-height:1}
 .side-bottom{margin-top:auto;border-top:1px solid #37384d;padding:15px 8px 0;font-size:11px}
 .side-bottom a{display:flex;justify-content:space-between;padding:5px 0;color:#ebebf4}
-header{height:68px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center}
-.top,main{width:min(100% - 80px,1120px);margin:auto}
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.crumb{color:var(--muted);font-size:12px}.crumb b{color:var(--ink);margin-left:7px}
+main{width:min(100% - 80px,1120px);margin:auto;padding:35px 0 32px}
+.page-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;margin-bottom:8px}
+.page-head h1{font-size:clamp(25px,3vw,34px);line-height:1.22;letter-spacing:-.045em}
+.page-actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
 .secondary{background:#fff;border:1px solid #dedfeb;border-radius:8px;padding:8px 12px;white-space:nowrap;font-weight:650;font-size:12px}
 .secondary:hover{border-color:#a48df4;color:var(--accent)}
-.import-icon{color:var(--accent);font-size:15px;margin-right:5px;line-height:1}
-main{padding:26px 0 32px}
-.hero{position:relative;overflow:hidden;isolation:isolate;min-height:200px;padding:24px 30px;border:1px solid #e5ddfb;border-radius:16px;background:linear-gradient(105deg,#eee8ff,#f2edff 48%,#e4dbfc);display:flex;align-items:center}
-.hero-body{position:relative;z-index:1}
-.eyebrow{color:#5135b7;font-size:11px;letter-spacing:.08em;font-weight:750;margin-bottom:6px}
-.eyebrow span{font-size:15px;margin-right:3px}
 h1,h2,p{margin:0}
-.hero h1{font-size:clamp(25px,3vw,38px);font-weight:790;letter-spacing:-.055em;line-height:1.25}
-.hero p{margin-top:9px;color:#56516f;font-size:13px;overflow-wrap:anywhere}
 .primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--accent);color:#fff;border-radius:8px;font-size:12px;font-weight:680;padding:9px 13px}
 .primary:hover{background:#4627b8}
-.hero .primary{margin-top:14px}
-.art{position:absolute;inset:0 0 0 51%;pointer-events:none;overflow:hidden;background-image:radial-gradient(#9478ea67 1px,transparent 1px);background-size:15px 15px;mask-image:linear-gradient(90deg,transparent,#000 25%)}
-.orbit{position:absolute;width:217px;height:217px;border:1px solid #9e85eb60;border-radius:50%;right:14%;top:-9px}
-.orbit:before,.orbit:after{content:"";position:absolute;border:1px solid #9e85eb60;border-radius:50%;inset:24px}
-.orbit:after{inset:-27px}
-.tile{position:absolute;right:calc(14% + 69px);top:57px;width:78px;height:78px;border:1px solid #ffffffba;border-radius:22px;display:grid;place-content:center;background:linear-gradient(150deg,#ae9aff,#7252e5);color:white;font:bold 27px Consolas,monospace;transform:rotate(-12deg);box-shadow:0 13px 25px #6d52b94a}
-.spark{position:absolute;color:#8263dc;font-size:18px;text-shadow:0 0 10px white}
-.spark.a{top:31px;right:calc(14% + 142px)}.spark.b{bottom:25px;right:calc(14% + 49px)}.spark.c{top:59px;right:calc(14% - 5px);font-size:12px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:16px 0 25px}
-.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;min-height:70px}
-.stat-icon{display:grid;place-content:center;width:35px;height:35px;border-radius:9px;flex:none;font-size:17px;color:#5d41d0;background:#f0ebff}
-.stat:nth-child(2) .stat-icon{color:#087b57;background:#e5f6ee}.stat:nth-child(3) .stat-icon{color:#99590b;background:#fff2df}
-.stat-label{display:block;color:var(--muted);font-size:11px;font-weight:650}
-.stat-value{display:block;font-size:22px;line-height:1.15;font-weight:750;font-variant-numeric:tabular-nums}
-.stat-value small{font-size:11px;color:var(--muted);font-weight:500;margin-left:4px}
-.track{height:5px;flex:1;max-width:90px;margin-left:auto;border-radius:20px;background:#e5f6ee;overflow:hidden}
-.track span{display:block;height:100%;background:#16a874;border-radius:inherit}
-.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:13px}
-.section-head h2{font-size:24px;line-height:1.3;letter-spacing:-.04em}
-.section-head p{color:var(--muted);font-size:12px;margin-top:3px}
-.data-label{color:#5d41bd;background:#eeeaff;border-radius:16px;padding:4px 9px;font-size:10px;font-weight:700;white-space:nowrap}
-.data-label.live{color:#127454;background:#e5f6ee}
-.filters{display:flex;gap:9px}.search-wrap{position:relative;flex:1;min-width:0}
+.stats{display:flex;align-items:center;flex-wrap:wrap;gap:5px 16px;color:var(--muted);font-size:12px;margin-bottom:17px}
+.stats strong{color:var(--ink);font-variant-numeric:tabular-nums}
+.stat-count{white-space:nowrap}
+.data-label{font-size:10px;margin-left:5px}
+.featured{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-bottom:14px;padding:9px 12px;border:1px solid #e8e1fc;border-radius:8px;background:#f2eeff;font-size:12px}
+.featured a{color:#5135b7;font-weight:680;overflow-wrap:anywhere}
+.featured a:hover{text-decoration:underline;text-underline-offset:2px}
+.featured-label{color:#5c507c;font-size:11px}
+.filters{display:flex;gap:8px;margin-bottom:10px}
+.search-wrap{position:relative;flex:1;min-width:0}
 .search-wrap:before{content:"";position:absolute;top:13px;left:13px;width:10px;height:10px;border:1.6px solid #777a91;border-radius:50%;pointer-events:none}
 .search-wrap:after{content:"";width:6px;height:1.6px;background:#777a91;position:absolute;left:23px;top:24px;transform:rotate(45deg);pointer-events:none}
-.filters input,.filters select{height:39px;border:1px solid #dfe1ec;background:#fff;border-radius:8px;font-size:12px;padding:0 9px}
-.filters input{padding-left:35px;width:100%}.filters select{width:128px}
-.sync-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:-8px 0 23px}
-.sync-panel h2{font-size:15px;letter-spacing:-.02em}
+.filters input,.filter-options select{height:39px;border:1px solid #dfe1ec;background:#fff;border-radius:8px;font-size:12px}
+.filters input{padding:0 9px 0 35px;width:100%}
+.filter-options{padding:10px 12px;margin-bottom:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.filter-selects{display:flex;flex-wrap:wrap;gap:6px}
+.filter-options select{height:33px;padding:0 6px;min-width:0}
+.filter-toggle[aria-expanded=true],.filter-toggle.active{color:var(--accent);border-color:#ded4ff;background:#f1ecff}
 .sync-summary,.sync-state{color:var(--muted);font-size:11px;margin-top:3px;overflow-wrap:anywhere}
 .sync-summary a,.ac-date{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
 .sync-form{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
-.sync-form input{width:157px;min-width:0;background:#fafaff;border:1px solid #dfe1ec;border-radius:8px;padding:7px 9px;font-size:12px}
+.sync-form input{flex:1;min-width:min(100%,145px);background:#fafaff;border:1px solid #dfe1ec;border-radius:8px;padding:7px 9px;font-size:12px}
 .sync-form button:disabled{opacity:.65;cursor:default}
-.sync-state{grid-column:1/-1;margin:0}
+.sync-state{margin:10px 0 0}
+.latest-ac{font-variant-numeric:tabular-nums;font-size:11px}
 .sync-state.error{color:#9b2447}
 .ac-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 6px;margin-top:3px;font-size:10px;color:var(--muted)}
 .ac-badge{background:#e7f7ee;color:#087452;border-radius:5px;padding:0 4px;font-weight:700}
 .ac-date{font-variant-numeric:tabular-nums;white-space:nowrap}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin:11px 0 13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:160px;overflow:auto;padding:3px}
 .topic{background:#fff;border:1px solid #e3e4ed;border-radius:7px;padding:4px 9px;color:#565a72;font-size:11px;font-weight:650}
 .topic:hover,.topic[aria-pressed=true]{background:#ede8ff;border-color:#ded4ff;color:#5135bd}
 .panel{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -124,14 +105,12 @@ dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f3fa;border
 .dialog-actions{display:flex;justify-content:flex-end;align-items:center;gap:7px;margin-top:12px}
 #error,#save-warning{color:#9b2447;font-size:12px;margin-top:8px}
 .toast{position:fixed;bottom:18px;right:18px;max-width:calc(100% - 36px);z-index:3;background:#25213f;color:#fff;padding:10px 14px;border-radius:8px;box-shadow:0 8px 30px #17142c35}
-@media(max-width:1000px){.layout{grid-template-columns:185px minmax(0,1fr)}.top,main{width:calc(100% - 44px)}}
+@media(max-width:1000px){.layout{grid-template-columns:185px minmax(0,1fr)}main{width:calc(100% - 44px)}}
 @media(max-width:740px){
- .layout{display:block}aside{position:static;height:auto;padding:11px 14px 8px}.brand{padding:0}.logo{width:29px;height:29px}.wordmark{font-size:17px}.brand small,.nav-label,.side-bottom{display:none}
+ .layout{display:block}aside{position:static;height:auto;padding:11px 14px 8px}.brand{padding:0}.logo{width:29px;height:29px}.wordmark{font-size:17px}.brand small,.side-bottom{display:none}
  nav{display:flex;flex-wrap:wrap;gap:4px;margin-top:9px}nav button{width:auto;gap:5px;padding:6px 8px;font-size:11px}.nav-icon{font-size:14px;width:14px}
- header{height:54px}.top,main{width:calc(100% - 26px)}main{padding-top:14px}.hero{padding:15px;min-height:156px}.art{opacity:.45;right:-55px}
- .hero p{font-size:11px}.stats{gap:6px;margin:10px 0 19px}.stat{padding:7px;gap:5px;min-height:54px}.stat-icon{width:24px;height:24px;font-size:12px}.stat-label{font-size:9px}.stat-value{font-size:17px}.stat-value small,.track{display:none}
- .section-head h2{font-size:21px}.section-head p{font-size:11px}.filters{flex-wrap:wrap;gap:6px}.search-wrap{flex-basis:100%}.filters select{flex:1;min-width:0}
- .sync-panel{grid-template-columns:minmax(0,1fr);padding:10px;margin:0 0 17px}.sync-form input{flex:1}.ac-date{white-space:normal}
+ main{width:calc(100% - 26px);padding-top:16px}.page-head{gap:9px}.page-actions .secondary{padding:6px 8px}
+ .stats{gap:4px 12px;font-size:11px;margin-bottom:12px}.ac-date{white-space:normal}
  th,td{padding:6px 4px}th:first-child,td:first-child{padding-left:7px}.tag{padding:1px 3px;font-size:9px}.problem{font-size:11px}.level{font-size:9px;padding:2px 3px;gap:3px}.level:before{width:4px;height:4px}.row-state{padding:3px 1px;font-size:10px}.star{width:23px}.tags{gap:4px}.topic{padding:3px 6px}
 }
 </style>
@@ -141,54 +120,43 @@ dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f3fa;border
   <aside>
     <a class="brand" href="#problems" aria-label="AlgoNote ホーム"><span class="logo" aria-hidden="true">&lt;/&gt;</span><span class="wordmark">AlgoNote<small>AtCoder 学習ノート</small></span></a>
     <nav aria-label="学習メニュー">
-      <span class="nav-label">学習メニュー</span>
       <button type="button" data-view="problems" aria-current="page"><span class="nav-icon" aria-hidden="true">▤</span>問題を探す</button>
       <button type="button" data-view="review"><span class="nav-icon" aria-hidden="true">↻</span>復習リスト</button>
       <button type="button" data-view="saved"><span class="nav-icon" aria-hidden="true">☆</span>ブックマーク</button>
     </nav>
-    <div class="side-bottom"><a href="https://atcoder.jp/" target="_blank" rel="noopener noreferrer">AtCoder 公式サイト <b aria-hidden="true">↗</b></a><span>進捗はこのブラウザに保存</span></div>
+    <div class="side-bottom"><a href="https://atcoder.jp/" target="_blank" rel="noopener noreferrer">AtCoder 公式サイト <b aria-hidden="true">↗</b></a></div>
   </aside>
-  <div>
-    <header><div class="top">
-      <div class="crumb">学習 <span aria-hidden="true">/</span><b id="breadcrumb">問題を探す</b></div>
-      <button class="secondary" id="open-import" type="button"><span class="import-icon" aria-hidden="true">↥</span>dot の分類を取り込む</button>
-    </div></header>
-    <main>
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="art" aria-hidden="true"><div class="orbit"></div><div class="tile">&lt;/&gt;</div><span class="spark a">✦</span><span class="spark b">✧</span><span class="spark c">✦</span></div>
-        <div class="hero-body">
-          <div class="eyebrow"><span aria-hidden="true">✦</span> AtCoder 学習ノート</div>
-          <h1 id="hero-title">次の一問を、見つけよう。</h1>
-          <p id="featured-caption"></p>
-          <a id="featured-link" class="primary" target="_blank" rel="noopener noreferrer" hidden>おすすめの問題を開く <span aria-hidden="true">↗</span></a>
+  <main>
+      <header class="page-head">
+        <h1 id="list-title">問題を探す</h1>
+        <div class="page-actions">
+          <button class="secondary" id="open-sync" type="button" aria-haspopup="dialog">AC履歴</button>
+          <button class="secondary" id="open-import" type="button" aria-haspopup="dialog">分類を取り込む</button>
         </div>
-      </section>
+      </header>
       <section class="stats" aria-label="学習の進捗">
-        <div class="stat"><span class="stat-icon" aria-hidden="true">▤</span><div><span class="stat-label">登録問題</span><strong class="stat-value"><span id="count-total">0</span><small>問</small></strong></div></div>
-        <div class="stat"><span class="stat-icon" aria-hidden="true">✓</span><div><span class="stat-label">解答済み</span><strong class="stat-value"><span id="count-solved">0</span><small>問</small></strong></div><div class="track" aria-hidden="true"><span id="progress"></span></div></div>
-        <div class="stat"><span class="stat-icon" aria-hidden="true">↻</span><div><span class="stat-label">復習待ち</span><strong class="stat-value"><span id="count-review">0</span><small>問</small></strong></div></div>
+        <span class="stat-count">登録問題 <strong id="count-total">0</strong> 問<span class="data-label" id="data-label">サンプル</span></span>
+        <span class="stat-count">解答済み <strong id="count-solved">0</strong> 問</span>
+        <span class="stat-count">復習待ち <strong id="count-review">0</strong> 問</span>
+        <span class="latest-ac" id="latest-ac" hidden></span>
       </section>
-      <section class="sync-panel" aria-labelledby="sync-title">
-        <div>
-          <h2 id="sync-title">AtCoder Problems のAC履歴</h2>
-          <p class="sync-summary" id="sync-summary">AtCoder のユーザーIDで公開の提出履歴を取得できます。</p>
-        </div>
-        <form class="sync-form" id="sync-form">
-          <input id="sync-user" type="text" aria-label="AtCoder ユーザーID" placeholder="AtCoder ユーザーID" required autocomplete="off" autocapitalize="none" spellcheck="false" pattern="[A-Za-z0-9_]+">
-          <button type="submit" class="primary" id="sync-submit">AC履歴を取得</button>
-          <button type="button" class="secondary" id="sync-cancel" hidden>中止</button>
-        </form>
-        <p class="sync-state" id="sync-state" role="status" hidden></p>
-      </section>
+      <div class="featured" id="featured" hidden>
+        <span class="featured-label">おすすめ</span>
+        <a id="featured-link" target="_blank" rel="noopener noreferrer"><span id="featured-caption"></span> <span aria-hidden="true">↗</span></a>
+      </div>
       <section aria-labelledby="list-title">
-        <div class="section-head"><div><h2 id="list-title">問題を探す</h2><p id="list-description">問題名やタグから、取り組む問題を絞り込めます。</p></div><span class="data-label" id="data-label">サンプル問題</span></div>
         <div class="filters">
-          <div class="search-wrap"><input type="search" id="search" aria-label="問題名・コンテスト・タグで検索" placeholder="問題名・コンテスト・タグで検索"></div>
-          <select id="difficulty" aria-label="難易度で絞り込む"><option value="">すべての難易度</option></select>
-          <select id="status" aria-label="進捗で絞り込む"><option value="">すべての進捗</option><option value="todo">未着手</option><option value="solved">解答済み</option><option value="review">復習待ち</option></select>
-          <select id="ac-status" aria-label="AC状況で絞り込む" hidden><option value="">すべてのAC状況</option><option value="accepted">AC済み</option><option value="missing">AC履歴なし</option></select>
+          <div class="search-wrap"><input type="search" id="search" aria-label="問題名・コンテスト・タグで検索" placeholder="問題名・タグで検索"></div>
+          <button class="secondary filter-toggle" id="filter-toggle" type="button" aria-expanded="false" aria-controls="filter-options">絞り込み</button>
         </div>
-        <div class="tags" id="topics" role="group" aria-label="タグで絞り込む"></div>
+        <div class="filter-options" id="filter-options" hidden>
+          <div class="filter-selects">
+            <select id="difficulty" aria-label="難易度で絞り込む"><option value="">すべての難易度</option></select>
+            <select id="status" aria-label="進捗で絞り込む"><option value="">すべての進捗</option><option value="todo">未着手</option><option value="solved">解答済み</option><option value="review">復習待ち</option></select>
+            <select id="ac-status" aria-label="AC状況で絞り込む" hidden><option value="">すべてのAC状況</option><option value="accepted">AC済み</option><option value="missing">AC履歴なし</option></select>
+          </div>
+          <div class="tags" id="topics" role="group" aria-label="タグで絞り込む"></div>
+        </div>
         <div class="panel">
           <table aria-labelledby="list-title">
             <colgroup><col style="width:32%"><col style="width:25%"><col style="width:16%"><col style="width:19%"><col style="width:8%"></colgroup>
@@ -202,8 +170,17 @@ dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f3fa;border
       <p class="footer" id="data-note">サンプルの難易度は学習用の目安です。</p>
       <p class="footer" id="save-warning" role="alert" hidden>ブラウザに保存できません。ページを更新すると変更が失われる場合があります。</p>
     </main>
-  </div>
 </div>
+<dialog id="sync-dialog" aria-labelledby="sync-title">
+  <div class="dialog-head"><h2 id="sync-title">AtCoder のAC履歴</h2><button class="secondary" id="close-sync" type="button" aria-label="閉じる">×</button></div>
+  <p class="sync-summary" id="sync-summary">AtCoder のユーザーIDを入力してください。</p>
+  <form class="sync-form" id="sync-form">
+    <input id="sync-user" type="text" aria-label="AtCoder ユーザーID" placeholder="AtCoder ユーザーID" required autocomplete="off" autocapitalize="none" spellcheck="false" pattern="[A-Za-z0-9_]+" autofocus>
+    <button type="submit" class="primary" id="sync-submit">AC履歴を取得</button>
+    <button type="button" class="secondary" id="sync-cancel" hidden>中止</button>
+  </form>
+  <p class="sync-state" id="sync-state" role="status" hidden></p>
+</dialog>
 <dialog id="import-dialog" aria-labelledby="import-title">
   <form id="import-form">
     <div class="dialog-head"><h2 id="import-title">dot の分類を取り込む</h2><button type="button" id="close-import" class="secondary" aria-label="閉じる">×</button></div>
@@ -249,9 +226,9 @@ const example = "url,title,tags,difficulty\nhttps://atcoder.jp/contests/dp/tasks
 const storageKey = "algonote.atcoder.v1";
 const statuses = { todo: "未着手", solved: "解答済み", review: "復習待ち" };
 const views = {
-  problems: ["問題を探す", "問題名やタグから、取り組む問題を絞り込めます。"],
-  review: ["復習リスト", "進捗を「復習待ち」にした問題を見返せます。"],
-  saved: ["ブックマーク", "☆ を付けた問題をあとで開けます。"]
+  problems: "問題を探す",
+  review: "復習リスト",
+  saved: "ブックマーク"
 };
 const pageSize = 8;
 const submissionAPI = "https://kenkoooo.com/atcoder/atcoder-api/v3/user/submissions";
@@ -381,6 +358,9 @@ async function requestSubmissionPage(user, from, signal) {
 
 function renderSyncSummary() {
   $("ac-status").hidden = !synced;
+  const latest = $("latest-ac");
+  latest.hidden = !synced?.latest;
+  if (synced?.latest) latest.replaceChildren("最新AC ", acDate(synced.latest), " JST");
   if (!synced) return;
   const profile = element("a", "", synced.user);
   profile.href = "https://atcoder.jp/users/" + encodeURIComponent(synced.user);
@@ -406,6 +386,8 @@ function syncMessage(message, error = false) {
 
 $("sync-user").value = synced?.user || "";
 if (synced) $("sync-submit").textContent = "AC履歴を更新";
+$("open-sync").addEventListener("click", () => $("sync-dialog").showModal());
+$("close-sync").addEventListener("click", () => $("sync-dialog").close());
 $("sync-cancel").addEventListener("click", () => syncController?.abort());
 $("sync-form").addEventListener("submit", async event => {
   event.preventDefault();
@@ -418,6 +400,7 @@ $("sync-form").addEventListener("submit", async event => {
   syncController = new AbortController();
   const { signal } = syncController;
   $("sync-submit").disabled = true;
+  $("open-sync").textContent = "AC取得中…";
   $("sync-user").readOnly = true;
   $("sync-cancel").hidden = false;
   try {
@@ -435,6 +418,7 @@ $("sync-form").addEventListener("submit", async event => {
   } finally {
     syncController = null;
     $("sync-submit").disabled = false;
+    $("open-sync").textContent = "AC履歴";
     $("sync-submit").textContent = synced ? "AC履歴を更新" : "AC履歴を取得";
     $("sync-user").readOnly = false;
     $("sync-cancel").hidden = true;
@@ -448,10 +432,7 @@ function setView() {
     if (button.dataset.view === view) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   }
-  const [title, description] = views[view];
-  $("breadcrumb").textContent = title;
-  $("list-title").textContent = title;
-  $("list-description").textContent = description;
+  $("list-title").textContent = views[view];
   $("search").value = "";
   $("status").value = "";
   $("status").hidden = view === "review";
@@ -459,12 +440,19 @@ function setView() {
   $("difficulty").value = "";
   topic = "";
   page = 1;
+  showFilters(false);
   render();
+}
+
+function showFilters(open) {
+  $("filter-options").hidden = !open;
+  $("filter-toggle").setAttribute("aria-expanded", String(open));
 }
 
 function selectTopic(value) {
   topic = value;
   page = 1;
+  showFilters(true);
   renderTopics();
   renderRows();
   $("topics").querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
@@ -547,6 +535,9 @@ function renderRows() {
   const difficulty = $("difficulty").value;
   const status = $("status").value;
   const acStatus = $("ac-status").value;
+  const filterCount = [difficulty, status, acStatus, topic].filter(Boolean).length;
+  $("filter-toggle").textContent = filterCount ? "絞り込み (" + filterCount + ")" : "絞り込み";
+  $("filter-toggle").classList.toggle("active", filterCount > 0);
   const matches = problems.filter(problem => {
     const current = recordFor(problem);
     if (view === "saved" && !current.saved) return false;
@@ -565,7 +556,7 @@ function renderRows() {
   const start = (page - 1) * pageSize;
   $("rows").replaceChildren(...matches.slice(start, start + pageSize).map(renderRow));
   $("empty").hidden = Boolean(total);
-  const filtered = words.length || difficulty || status || acStatus || topic;
+  const filtered = words.length || filterCount;
   $("empty").textContent = filtered || view === "problems" ? "条件に一致する問題がありません。" :
     view === "saved" ? "ブックマークした問題はまだありません。" : "復習待ちの問題はまだありません。";
   $("results").textContent = total ? total + " 件中 " + (start + 1) + "–" + Math.min(start + pageSize, total) + " 件を表示" : "0 件";
@@ -581,17 +572,14 @@ function renderSummary() {
   $("count-total").textContent = problems.length;
   $("count-solved").textContent = solved;
   $("count-review").textContent = review;
-  $("progress").style.width = (problems.length ? solved / problems.length * 100 : 0) + "%";
   const candidates = problems.filter(problem => (recordFor(problem).status || "todo") === "todo" && !acceptanceFor(problem));
   const recommended = (!imported && candidates.find(problem => problem.code === "ABC085 C")) ||
     candidates.find(problem => problem.difficulty === "入門") || candidates[0];
   const link = $("featured-link");
-  link.hidden = !recommended;
+  $("featured").hidden = view !== "problems" || !recommended;
   if (recommended) {
-    $("featured-caption").textContent = recommended.code + " · " + recommended.title + (recommended.tags[0] ? " ／ " + recommended.tags[0] : "");
+    $("featured-caption").textContent = recommended.code + " · " + recommended.title;
     link.href = recommended.url;
-  } else {
-    $("featured-caption").textContent = review ? "復習リストから、もう一度解いてみましょう。" : "未着手のおすすめ問題はありません。";
   }
 }
 
@@ -600,8 +588,7 @@ function render() {
   renderTopics();
   renderRows();
   renderSyncSummary();
-  $("data-label").textContent = imported ? "dot 取り込み済み" : "サンプル問題";
-  $("data-label").classList.toggle("live", imported);
+  $("data-label").hidden = imported;
   $("data-note").hidden = imported;
 }
 
@@ -764,6 +751,7 @@ for (const id of ["search", "difficulty", "status", "ac-status"]) $(id).addEvent
 for (const button of document.querySelectorAll("[data-view]")) button.addEventListener("click", () => {
   location.hash = button.dataset.view;
 });
+$("filter-toggle").addEventListener("click", () => showFilters($("filter-options").hidden));
 $("previous").addEventListener("click", () => { page--; renderRows(); });
 $("next").addEventListener("click", () => { page++; renderRows(); });
 window.addEventListener("hashchange", setView);
