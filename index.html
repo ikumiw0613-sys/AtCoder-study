@@ -113,6 +113,28 @@ dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f3fa;border
  .stats{gap:4px 12px;font-size:11px;margin-bottom:12px}.ac-date{white-space:normal}
  th,td{padding:6px 4px}th:first-child,td:first-child{padding-left:7px}.tag{padding:1px 3px;font-size:9px}.problem{font-size:11px}.level{font-size:9px;padding:2px 3px;gap:3px}.level:before{width:4px;height:4px}.row-state{padding:3px 1px;font-size:10px}.star{width:23px}.tags{gap:4px}.topic{padding:3px 6px}
 }
+.study-link{background:transparent;color:var(--accent);font-size:12px;font-weight:650;padding:3px 0}
+.study-link:hover{text-decoration:underline}
+.row-study{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.row-study .study-link{font-size:11px}
+.domain-list{display:grid;gap:8px;margin-top:14px}
+.domain{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;text-align:left;background:#f7f7fc;border-radius:10px;padding:12px;font-size:13px}
+.domain:hover{background:#eeeaff}
+.domain strong{overflow-wrap:anywhere}
+.domain small{grid-column:1/-1;color:var(--muted)}
+.domain progress{grid-column:1/-1;width:100%;height:7px;accent-color:var(--accent)}
+.practice-clock{font:600 34px/1.3 Consolas,monospace;letter-spacing:-1px}
+.practice-box{background:#f5f2ff;padding:14px;border-radius:12px;margin:14px 0}
+.practice-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.practice-box p{margin:6px 0;font-size:13px}
+.practice-box input,#help-mode,#language{background:white;border:1px solid #dedfeb;border-radius:7px;padding:6px 8px;font-size:13px;min-width:0}
+.practice-box input,#language{width:100px}
+#practice-title{overflow-wrap:anywhere}
+#practice-dialog summary{font-size:14px;font-weight:700}
+#practice-dialog details[open] summary{margin-bottom:12px}
+#practice-dialog textarea{min-height:84px;color:var(--ink)}
+#practice-dialog #prompt{min-height:158px}
+#comparison{color:#4d32ad;font-weight:650}
 </style>
 </head>
 <body>
@@ -130,6 +152,7 @@ dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f3fa;border
       <header class="page-head">
         <h1 id="list-title">問題を探す</h1>
         <div class="page-actions">
+          <button class="primary" id="open-analysis" type="button" aria-haspopup="dialog">分野別分析</button>
           <button class="secondary" id="open-sync" type="button" aria-haspopup="dialog">AC履歴</button>
           <button class="secondary" id="open-import" type="button" aria-haspopup="dialog">分類を取り込む</button>
         </div>
@@ -141,7 +164,7 @@ dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f3fa;border
         <span class="latest-ac" id="latest-ac" hidden></span>
       </section>
       <div class="featured" id="featured" hidden>
-        <span class="featured-label">おすすめ</span>
+        <span class="featured-label" id="reason">おすすめ</span>
         <a id="featured-link" target="_blank" rel="noopener noreferrer"><span id="featured-caption"></span> <span aria-hidden="true">↗</span></a>
       </div>
       <section aria-labelledby="list-title">
@@ -171,6 +194,46 @@ dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f3fa;border
       <p class="footer" id="save-warning" role="alert" hidden>ブラウザに保存できません。ページを更新すると変更が失われる場合があります。</p>
     </main>
 </div>
+<dialog id="analysis-dialog" aria-labelledby="analysis-title">
+  <div class="dialog-head"><h2 id="analysis-title">分野別のAC率</h2><button type="button" class="secondary" id="close-analysis" aria-label="閉じる">×</button></div>
+  <p id="analysis-note"></p>
+  <p>未挑戦の問題も含みます。複数のタグがある問題は各分野で数えます。分野を選ぶと対象の問題を表示します。</p>
+  <div class="domain-list" id="domains"></div>
+</dialog>
+<dialog id="practice-dialog" aria-labelledby="practice-title">
+  <div class="dialog-head"><h2 id="practice-title"></h2><button type="button" class="secondary" id="close-practice" aria-label="閉じる">×</button></div>
+  <a class="study-link" id="practice-url" target="_blank" rel="noopener noreferrer">AtCoder で問題を開く ↗</a>
+  <div class="practice-box">
+    <div class="practice-clock" id="clock">00:00</div>
+    <div class="practice-actions">
+      <button class="primary" id="run-clock" type="button">開始</button>
+      <button class="secondary" id="finish-clock" type="button">終了</button>
+      <button class="study-link" id="reset-clock" type="button">リセット</button>
+    </div>
+    <p id="comparison" role="status"></p>
+    <div class="practice-actions">
+      <label for="rating">レーティング</label>
+      <input id="rating" type="number" min="1" step="1" placeholder="例 800">
+      <button class="secondary" id="estimate" type="button">予想時間を取得</button>
+    </div>
+    <p id="prediction" role="status"></p>
+  </div>
+  <details id="help">
+    <summary>AIへの質問を作る</summary>
+    <div class="practice-actions">
+      <select id="help-mode" aria-label="解説の深さ">
+        <option value="hint">ヒントだけ</option>
+        <option value="debug">コードのデバッグ</option>
+        <option value="full">解法を詳しく</option>
+      </select>
+      <input id="language" aria-label="使用言語" placeholder="使用言語">
+    </div>
+    <textarea id="context" aria-label="考えたことやコード" placeholder="自分の方針、詰まった点、コード、問題文など"></textarea>
+    <label for="prompt">AIに貼り付ける質問文</label>
+    <textarea id="prompt" readonly></textarea>
+    <div class="practice-actions"><button type="button" id="copy-prompt" class="primary">質問文をコピー</button><span id="copy-state" role="status"></span></div>
+  </details>
+</dialog>
 <dialog id="sync-dialog" aria-labelledby="sync-title">
   <div class="dialog-head"><h2 id="sync-title">AtCoder のAC履歴</h2><button class="secondary" id="close-sync" type="button" aria-label="閉じる">×</button></div>
   <p class="sync-summary" id="sync-summary">AtCoder のユーザーIDを入力してください。</p>
@@ -335,13 +398,18 @@ async function loadAcceptances(user, loadPage, onPage) {
   }
 }
 
+async function waitForProblemsAPI() {
+  while (Date.now() < nextRequestAt) {
+    await new Promise(resolve => setTimeout(resolve, nextRequestAt - Date.now()));
+  }
+  nextRequestAt = Date.now() + 1150;
+}
+
 async function requestSubmissionPage(user, from, signal) {
-  const wait = nextRequestAt - Date.now();
-  if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
+  await waitForProblemsAPI();
   signal.throwIfAborted();
   const url = new URL(submissionAPI);
   url.search = new URLSearchParams({ user, from_second: String(from) });
-  nextRequestAt = Date.now() + 1150;
   let response;
   try {
     response = await fetch(url, {
@@ -478,7 +546,12 @@ function renderRow(problem) {
   link.target = "_blank";
   link.rel = "noopener noreferrer";
   const titleCell = row.insertCell();
-  titleCell.append(link, element("span", "code", problem.code));
+  const practice = element("button", "study-link", "タイマー・AI質問");
+  practice.type = "button";
+  practice.addEventListener("click", () => openPractice(problem));
+  const controls = element("div", "row-study");
+  controls.append(element("span", "code", problem.code), practice);
+  titleCell.append(link, controls);
   if (synced) {
     const accepted = acceptanceFor(problem);
     const ac = element("div", "ac-line");
@@ -566,15 +639,240 @@ function renderRows() {
   $("next").disabled = page === lastPage;
 }
 
+function completed(problem) {
+  return synced ? Boolean(acceptanceFor(problem)) : recordFor(problem).status === "solved";
+}
+
+function groupByTopic() {
+  const groups = new Map();
+  for (const problem of problems) {
+    for (const tag of new Set(problem.tags)) {
+      if (!groups.has(tag)) groups.set(tag, { tag, total: 0, solved: 0, remaining: [] });
+      const group = groups.get(tag);
+      group.total++;
+      if (completed(problem)) group.solved++;
+      else group.remaining.push(problem);
+    }
+  }
+  return [...groups.values()].sort((a, b) =>
+    a.solved / a.total - b.solved / b.total || b.total - a.total);
+}
+
+function recommend() {
+  const metric = synced ? "AC率" : "解答率";
+  const group = groupByTopic().find(item => item.total >= 3 && item.remaining.length);
+  const pool = group ? group.remaining : problems.filter(problem => !completed(problem));
+  const fresh = pool.filter(problem => (recordFor(problem).status || "todo") === "todo");
+  const choices = fresh.length ? fresh : pool;
+  const recommended = choices.find(problem => problem.difficulty === "入門") || choices[0];
+  const reason = group ? group.tag + "を練習 · " + metric + " " + Math.round(group.solved / group.total * 100) +
+    "%（" + group.solved + "/" + group.total + "）" : "おすすめ";
+  return { recommended, reason };
+}
+
+$("open-analysis").addEventListener("click", () => {
+  const groups = groupByTopic();
+  $("analysis-title").textContent = synced ? synced.user + " の分野別AC率" : "分野別の解答率";
+  $("analysis-note").textContent = (synced ? "取得したAC履歴を使用。" : "手動の解答済み記録を使用。AC履歴を取得すると実際のAC率に切り替わります。") +
+    " 3問以上ある分野のうち、割合が低い分野から優先して出題します。";
+  const rows = groups.map(group => {
+    const button = element("button", "domain");
+    const percent = Math.round(group.solved / group.total * 100);
+    const bar = element("progress");
+    bar.max = group.total;
+    bar.value = group.solved;
+    bar.setAttribute("aria-label", group.tag);
+    button.append(element("strong", "", group.tag),
+      element("span", "", group.solved + " / " + group.total + " 問　" + percent + "%"), bar);
+    if (group.total < 3) button.append(element("small", "", "参考値 · 登録が3問未満"));
+    button.addEventListener("click", () => {
+      $("analysis-dialog").close();
+      if (location.hash !== "#problems") history.replaceState(null, "", "#problems");
+      setView();
+      selectTopic(group.tag);
+    });
+    return button;
+  });
+  $("domains").replaceChildren(...(rows.length ? rows : [element("p", "", "タグ付きの問題を取り込んでください。")]));
+  $("analysis-dialog").showModal();
+});
+$("close-analysis").addEventListener("click", () => $("analysis-dialog").close());
+
+let currentProblem;
+let timer;
+let ticker;
+let models;
+let modelRequest;
+let requestVersion = 0;
+
+function duration(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  return String(minutes).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
+}
+
+function elapsed() {
+  return timer.ms + (timer.start == null ? 0 : Math.max(0, Date.now() - timer.start));
+}
+
+function showClock() {
+  const seconds = Math.floor(elapsed() / 1000);
+  $("clock").textContent = duration(seconds);
+  $("run-clock").textContent = timer.start != null ? "一時停止" : timer.ms ? "再開" : "開始";
+  $("finish-clock").disabled = timer.finished || (timer.start == null && !timer.ms);
+  $("comparison").textContent = "";
+  if (timer.finished && timer.expected != null) {
+    const diff = seconds - timer.expected;
+    $("comparison").textContent = diff === 0 ? "予想どおり" :
+      "予想より " + duration(Math.abs(diff)) + (diff > 0 ? " 長くかかりました" : " 早く解けました");
+  }
+}
+
+function persistTimer() {
+  updateRecord(currentProblem, { timer: { ...timer } });
+  showClock();
+}
+
+function stopTimer() {
+  timer.ms = elapsed();
+  timer.start = null;
+}
+
+$("run-clock").addEventListener("click", () => {
+  if (timer.start == null) timer.start = Date.now();
+  else stopTimer();
+  timer.finished = false;
+  persistTimer();
+});
+$("finish-clock").addEventListener("click", () => {
+  stopTimer();
+  timer.finished = true;
+  persistTimer();
+});
+$("reset-clock").addEventListener("click", () => {
+  timer.ms = 0;
+  timer.start = null;
+  timer.finished = false;
+  persistTimer();
+});
+
+async function fetchModels() {
+  if (models) return models;
+  if (!modelRequest) {
+    modelRequest = (async () => {
+      await waitForProblemsAPI();
+      const response = await fetch("https://kenkoooo.com/atcoder/resources/problem-models.json",
+        { credentials: "omit", signal: AbortSignal.timeout(25000) });
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error();
+      models = data;
+      return models;
+    })().finally(() => { modelRequest = null; });
+  }
+  return modelRequest;
+}
+
+function predictSeconds(model, rating) {
+  if (!Number.isFinite(model?.slope) || !Number.isFinite(model?.intercept)) return null;
+  const internal = rating < 400 ? 400 * (1 + Math.log(rating / 400)) : rating;
+  const seconds = Math.exp(model.slope * internal + model.intercept);
+  return Number.isFinite(seconds) && seconds > 0 ? Math.max(1, Math.round(seconds)) : null;
+}
+
+function showPrediction() {
+  $("prediction").textContent = timer.expected == null ? "" :
+    "AtCoder Problems の予想 " + duration(timer.expected) + "（レート " + timer.rating + "）";
+}
+
+$("estimate").addEventListener("click", async () => {
+  const rating = Number($("rating").value);
+  const version = ++requestVersion;
+  if (!Number.isInteger(rating) || rating < 1) {
+    $("prediction").textContent = "1以上のレーティングを入力してください。";
+    return;
+  }
+  $("prediction").textContent = "予想時間を取得中…";
+  try {
+    const data = await fetchModels();
+    if (version !== requestVersion) return;
+    const task = currentProblem.url.split("/").pop();
+    timer.expected = predictSeconds(data[task], rating);
+    timer.rating = rating;
+    try { localStorage.setItem("algonote.rating", String(rating)); } catch {}
+    persistTimer();
+    showPrediction();
+    if (timer.expected == null) $("prediction").textContent = "この問題には予想時間のデータがありません。";
+  } catch {
+    if (version === requestVersion) {
+      showPrediction();
+      $("prediction").textContent += " 取得に失敗しました。再度お試しください。";
+    }
+  }
+});
+
+const instructions = {
+  hint: "解法名・答え・完成コードは伏せ、方針に気づくための小さなヒントを1つと、次に考える質問を1つだけください。私の返答を待ってください。",
+  debug: "コードがなければ最初に提出コードと判定結果を尋ねてください。失敗する小さい入力と期待値を示し、原因と最小限の修正を説明してください。",
+  full: "制約から必要な計算量を見積もり、素朴な解法の限界、発想、具体例の手順、正当性、計算量、境界ケース、実装例の順に説明してください。"
+};
+
+function updatePrompt() {
+  const language = $("language").value.trim();
+  const context = $("context").value.trim();
+  $("prompt").value = [
+    "競技プログラミングの講師として、日本語で学習を手伝ってください。",
+    currentProblem.code + " " + currentProblem.title, currentProblem.url,
+    "問題文や制約を確認できない場合は、推測せず必要な箇所を私に尋ねてください。",
+    language && "使用言語は " + language + " です。",
+    instructions[$("help-mode").value],
+    context && "私のメモ・コード・問題文\n" + context
+  ].filter(Boolean).join("\n");
+  $("copy-state").textContent = "";
+}
+for (const id of ["help-mode", "language", "context"]) $(id).addEventListener("input", updatePrompt);
+$("copy-prompt").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("prompt").value);
+    $("copy-state").textContent = "コピーしました";
+  } catch {
+    $("prompt").select();
+    $("copy-state").textContent = "選択した文をコピーしてください";
+  }
+});
+
+function openPractice(problem) {
+  requestVersion++;
+  if (problem.url !== currentProblem?.url) {
+    $("context").value = "";
+    $("help-mode").value = "hint";
+    $("help").open = false;
+  }
+  currentProblem = problem;
+  timer = { ms: 0, start: null, ...recordFor(problem).timer };
+  $("practice-title").textContent = problem.code + " · " + problem.title;
+  $("practice-url").href = problem.url;
+  $("rating").value = timer.rating || "";
+  try { if (!timer.rating) $("rating").value = localStorage.getItem("algonote.rating") || ""; } catch {}
+  showPrediction();
+  showClock();
+  updatePrompt();
+  $("practice-dialog").showModal();
+  ticker = setInterval(showClock, 500);
+}
+$("close-practice").addEventListener("click", () => $("practice-dialog").close());
+$("practice-dialog").addEventListener("close", () => {
+  clearInterval(ticker);
+  requestVersion++;
+});
+
 function renderSummary() {
   const solved = problems.filter(problem => recordFor(problem).status === "solved").length;
   const review = problems.filter(problem => recordFor(problem).status === "review").length;
   $("count-total").textContent = problems.length;
   $("count-solved").textContent = solved;
   $("count-review").textContent = review;
-  const candidates = problems.filter(problem => (recordFor(problem).status || "todo") === "todo" && !acceptanceFor(problem));
-  const recommended = (!imported && candidates.find(problem => problem.code === "ABC085 C")) ||
-    candidates.find(problem => problem.difficulty === "入門") || candidates[0];
+  const { recommended, reason } = recommend();
+  $("reason").textContent = reason;
   const link = $("featured-link");
   $("featured").hidden = view !== "problems" || !recommended;
   if (recommended) {
