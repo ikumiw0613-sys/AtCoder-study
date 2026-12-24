@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "build:vercel": "node scripts/verify-public.mjs && tsc --noEmit && vite build && node scripts/verify-public.mjs --dist"
+    "typecheck:api": "tsc --noEmit --module NodeNext --moduleResolution NodeNext --target ES2022 --skipLibCheck --strict api/rating.ts api/contests.ts",
+    "build:vercel": "node scripts/verify-public.mjs && pnpm run typecheck:api && tsc --noEmit && vite build && node scripts/verify-public.mjs --dist"
   },
   "dependencies": {
     "react": "^19.1.0",
