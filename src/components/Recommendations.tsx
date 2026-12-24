@@ -9,8 +9,9 @@ interface RecommendationsProps {
 }
 
 const SOURCE_LABELS: Record<RecommendationResult['baseRatingSource'], string> = {
+  official: '公式 Algorithm レート基準',
   manual: '手動設定レート基準',
-  estimated: '提出履歴からの推定値基準',
+  estimated_fallback: '提出履歴からの参考値基準（公式レート未取得時フォールバック）',
   default_beginner: '入門基準（Difficulty 400 付近）',
 };
 

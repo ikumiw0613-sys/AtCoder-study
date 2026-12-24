@@ -120,6 +120,8 @@ export interface AnalyzeUserOptions {
   catalog: LoadedCatalog;
   submissions: CachedSubmission[];
   contests: ContestInfo[];
+  /** Official Algorithm rating fetched from AtCoder (takes top priority when present) */
+  officialRating?: number | null;
   manualRating?: number | null;
   /** Explicit participated contest IDs when known; null means derive from in-contest submissions only */
   participatedContestIds?: string[] | null;
@@ -306,6 +308,7 @@ export function analyzeUserPerformance(
   options: AnalyzeUserOptions,
 ): PersonalAnalysisResult {
   const { catalog, submissions, contests } = options;
+  const officialRating = options.officialRating ?? null;
   const manualRating = options.manualRating ?? null;
   const explicitParticipated = options.participatedContestIds
     ? new Set(options.participatedContestIds.map((c) => c.toLowerCase()))
@@ -454,7 +457,7 @@ export function analyzeUserPerformance(
   }
 
   const estimatedRating = estimateWorkingRating(problemPerformances.values());
-  const effectiveRating = manualRating ?? estimatedRating;
+  const effectiveRating = officialRating ?? manualRating ?? estimatedRating;
   const comparableScope = buildComparableScope(effectiveRating);
 
   // Aggregate by difficulty band

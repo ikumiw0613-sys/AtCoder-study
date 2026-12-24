@@ -47,6 +47,21 @@ function isValidSubmission(item: unknown): item is CachedSubmission {
   );
 }
 
+function isValidOfficialRating(value: unknown): value is UserCacheData['officialRating'] {
+  if (value === null || value === undefined) return true;
+  if (typeof value !== 'object') return false;
+  const obj = value as Record<string, unknown>;
+  return (
+    (obj.status === 'rated' ||
+      obj.status === 'unrated' ||
+      obj.status === 'not_found' ||
+      obj.status === 'error') &&
+    typeof obj.userId === 'string' &&
+    obj.contestType === 'algo' &&
+    (obj.rating === null || typeof obj.rating === 'number')
+  );
+}
+
 export function loadUserCache(
   storage: StorageLike | null = getDefaultStorage(),
 ): { data: UserCacheData | null; warning: string | null } {
@@ -98,6 +113,9 @@ export function loadUserCache(
         lastFetchedEpochSecond: parsed.lastFetchedEpochSecond,
         isComplete: parsed.isComplete,
         updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : new Date().toISOString(),
+        officialRating: isValidOfficialRating(parsed.officialRating)
+          ? (parsed.officialRating ?? null)
+          : null,
         manualRating:
           typeof parsed.manualRating === 'number' && Number.isFinite(parsed.manualRating)
             ? parsed.manualRating
@@ -199,10 +217,25 @@ export function saveContestsCache(
 ): boolean {
   if (!storage) return false;
   try {
+    // Trim titles and keep compact fields so LocalStorage usage stays small (< 150KB)
+    const compact: ContestInfo[] = contests
+      .filter(
+        (c) =>
+          c.id.startsWith('abc') ||
+          c.id.startsWith('arc') ||
+          c.id.startsWith('agc') ||
+          c.id.startsWith('ahc'),
+      )
+      .map((c) => ({
+        id: c.id,
+        startEpochSecond: c.startEpochSecond,
+        durationSecond: c.durationSecond,
+        title: '',
+      }));
     const payload: ContestsCachePayload = {
       schemaVersion: CONTESTS_CACHE_SCHEMA_VERSION,
       cachedAt: nowMs,
-      contests,
+      contests: compact,
     };
     storage.setItem(CONTESTS_CACHE_KEY, JSON.stringify(payload));
     return true;

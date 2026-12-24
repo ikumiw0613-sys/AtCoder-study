@@ -25,7 +25,7 @@ export interface RecommendationItem {
 
 export interface RecommendationResult {
   baseRatingUsed: number;
-  baseRatingSource: 'manual' | 'estimated' | 'default_beginner';
+  baseRatingSource: 'official' | 'manual' | 'estimated_fallback' | 'default_beginner';
   items: RecommendationItem[];
   shortfallMessage: string | null;
 }
@@ -132,16 +132,19 @@ export function recommendProblems(
   catalog: LoadedCatalog,
   analysis: PersonalAnalysisResult,
   comparison: ComparisonResult,
+  officialRating: number | null = null,
   manualRating: number | null = null,
 ): RecommendationResult {
   const baseRatingSource: RecommendationResult['baseRatingSource'] =
-    manualRating !== null
-      ? 'manual'
-      : analysis.estimatedRating !== null
-        ? 'estimated'
-        : 'default_beginner';
+    officialRating !== null
+      ? 'official'
+      : manualRating !== null
+        ? 'manual'
+        : analysis.estimatedRating !== null
+          ? 'estimated_fallback'
+          : 'default_beginner';
   const baseRating =
-    manualRating ?? analysis.estimatedRating ?? DEFAULT_BEGINNER_RATING;
+    officialRating ?? manualRating ?? analysis.estimatedRating ?? DEFAULT_BEGINNER_RATING;
 
   // Eligible pool: exists in catalog, NOT solved, and has a valid displayDifficulty
   const eligiblePool: CatalogProblem[] = [];

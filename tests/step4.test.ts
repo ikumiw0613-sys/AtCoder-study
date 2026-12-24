@@ -88,8 +88,8 @@ describe('Step 4: problem recommendation engine', () => {
 
     const analysis = analyzeUserPerformance({ catalog, submissions, contests, manualRating: 1000 });
     const comparison = compareWithTarget(analysis, null);
-    const rec1 = recommendProblems(catalog, analysis, comparison, 1000);
-    const rec2 = recommendProblems(catalog, analysis, comparison, 1000);
+    const rec1 = recommendProblems(catalog, analysis, comparison, 1000, null);
+    const rec2 = recommendProblems(catalog, analysis, comparison, 1000, null);
 
     expect(rec1.items).toHaveLength(3);
     expect(rec1.shortfallMessage).toBeNull();
@@ -130,7 +130,7 @@ describe('Step 4: problem recommendation engine', () => {
 
     const analysis = analyzeUserPerformance({ catalog, submissions, contests, manualRating: 600 });
     const comparison = compareWithTarget(analysis, null);
-    const rec = recommendProblems(catalog, analysis, comparison, 600);
+    const rec = recommendProblems(catalog, analysis, comparison, 600, null);
 
     expect(rec.items).toHaveLength(1);
     expect(rec.items[0]?.problem.problemId).toBe('abc350_c');
@@ -145,7 +145,7 @@ describe('Step 4: problem recommendation engine', () => {
     ];
     const analysis = analyzeUserPerformance({ catalog, submissions, contests, manualRating: 600 });
     const comparison = compareWithTarget(analysis, null);
-    const rec = recommendProblems(catalog, analysis, comparison, 600);
+    const rec = recommendProblems(catalog, analysis, comparison, 600, null);
 
     expect(rec.items).toHaveLength(0);
     expect(rec.shortfallMessage).toMatch(/見つかりませんでした/);

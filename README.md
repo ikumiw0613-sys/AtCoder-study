@@ -30,7 +30,7 @@ AtCoder の提出履歴と問題カタログを組み合わせ、難易度別・
 
 - **問題カタログ管理**：ABC001〜ABC489（全 3,061 問）を事前変換した軽量 JSON で読み込み
 - **提出履歴の差分取得・キャッシュ**：AtCoder Problems API から 500 件単位・1.2 秒間隔で安全に取得し、LocalStorage に最小フィールドでキャッシュ
-- **現在地・次の色表示**：任意入力の公式レート（および Step 2 以降の推定値）から次の色までの差分を表示
+- **現在地・次の色表示**：AtCoder 公式プロフィール（`?contestType=algo`）から Algorithm の最新 Rated レートを Vercel Functions（`/api/rating`）経由で自動取得し、現在の色・目標レート・残りポイントを表示（Heuristic と厳密に区別。取得失敗時に推定値を公式レートとして扱わない）
 - **本人の成績分析**：問題単位の提出集約、5 状態分類（本番AC / 本番未AC→後日AC / 練習AC / 未AC / 未提出）、難易度帯別・分野別の解決実績、JST 学習履歴（日別・問題別）
 - **目標レート帯との比較分析**：目標群との解決率差・出題頻度・サンプル数・信頼性を踏まえた優先強化分野の算出、および比較統計未提供時の本人成績フォールバック
 - **根拠のある問題推薦**：弱点克服・得点安定化・ステップアップの 3 枠で未AC問題を決定論的に選定し、ネタバレ防止の折りたたみ理由付きで提示
@@ -56,12 +56,12 @@ AtCoder の提出履歴と問題カタログを組み合わせ、難易度別・
 | Python 3 | CSV 問題カタログの検証・JSON 変換、統計集計 |
 | Vitest | `domain/`・`services/` の単体テスト |
 | pnpm | 依存関係管理 |
-| Vercel（静的ホスティング想定） | フロントエンド完結型の公開環境 |
+| Vercel（静的ホスティング + 最小限の Vercel Functions） | フロントエンド配信および CORS 制約回避用の `/api/rating`・`/api/contests` |
 
 ## 技術選定の理由
 
-- **フロントエンド完結型**：AtCoder Problems API（`v3/user/submissions`, `resources/contests.json`）はいずれも `Access-Control-Allow-Origin: *` を返すことを実測確認済みのため、バックエンドなしで安全に動作します。
-- **最小限の依存関係**：状態管理ライブラリ・ルーティング・UI ライブラリを導入せず、React 標準フックと Fetch API のみで保守性とビルド速度を優先しています。
+- **原則フロントエンド完結＋最小限の Vercel Functions**：提出履歴（`v3/user/submissions`）はブラウザから直接取得しつつ、CORS 未許可の AtCoder 公式 Algorithm レート取得（`/api/rating`）と CloudFront CORS キャッシュ不整合のあったコンテスト開催日時取得（`/api/contests`）の 2 エンドポイントのみを、追加フレームワーク不要な Web 標準 `GET(request)` の Vercel Functions として配置しました。ローカル開発（`pnpm dev` / `pnpm preview`）でも Vite ミドルウェアで同じハンドラを共有しています。
+- **最小限の依存関係**：状態管理ライブラリ・ルーティング・UI ライブラリ・バックエンドフレームワークを導入せず、React 標準フックと Fetch API のみで保守性とビルド速度を優先しています。
 - **事前変換 JSON**：3,061 問の CSV パースやタグ正規化を Python スクリプトで事前に完了させることで、ブラウザ負荷とパースバグを排除しています。
 
 ## システム構成図
@@ -71,24 +71,34 @@ flowchart LR
   CSV["ABC_problem_catalog.csv"] --> Py["scripts/convert_catalog.py"]
   Py --> JSON["public/data/problems.json\npublic/data/tags.json"]
   BenchPy["scripts/generate_benchmarks.py"] --> BJSON["public/data/benchmarks.json"]
-  JSON --> Domain["domain/\n(difficulty / analyze / compare / recommend)"]
-  BJSON --> Domain
-  API["AtCoder Problems API\n(v3/user/submissions, contests.json)"] --> Svc["services/atcoder.ts\n(500件ページング・1.2s間隔)"]
+  SyncPy["scripts/sync_contests.py"] --> CJSON["public/data/contests.json\n(フォールバック)"]
+  AtCoderWeb["AtCoder 公式\n/users/{id}?contestType=algo"] --> ApiRating["Vercel Function / Vite MW\nGET /api/rating"]
+  ContestsAPI["AtCoder Problems\ncontests.json"] --> ApiContests["Vercel Function / Vite MW\nGET /api/contests"]
+  ApiRating --> App["React SPA + Domain\n(difficulty / analyze / compare / recommend)"]
+  ApiContests --> App
+  CJSON -. "フォールバック" .-> App
+  JSON --> App
+  BJSON --> App
+  SubAPI["AtCoder Problems API\nv3/user/submissions"] --> Svc["services/atcoder.ts\n(500件ページング・1.2s間隔)"]
   Svc --> Store["LocalStorage\n(最小提出履歴キャッシュ)"]
-  Store --> Domain
-  Domain --> UI["React SPA\n(ホーム / 分析 / 学習履歴)"]
+  Store --> App
 ```
 
 ## ディレクトリ構成
 
 ```text
 .
+├── api/
+│   ├── rating.ts              # Vercel Function: AtCoder 公式 Algorithm レート取得
+│   └── contests.ts            # Vercel Function: コンテスト開催日時プロキシ
 ├── public/data/
 │   ├── problems.json          # 正規化済み問題カタログ（3,061問）
 │   ├── tags.json              # タグID・日本語表示名・大分類定義（108タグ / 9大分類）
+│   ├── contests.json          # コンテスト開催日時ベースライン（ABC/ARC/AGC 801大会）
 │   └── benchmarks.json        # 比較ベンチマーク統計（現在 robots.txt 制約により unavailable）
 ├── scripts/
 │   ├── convert_catalog.py     # CSV→JSON 事前変換・検証スクリプト
+│   ├── sync_contests.py       # コンテスト開催日時ベースライン生成スクリプト
 │   └── generate_benchmarks.py # 目標レート帯統計集計・LOO/時系列交差検証スクリプト
 ├── src/
 │   ├── components/
@@ -193,7 +203,8 @@ pnpm build
 
 ## 制約・既知の課題
 
-- **AtCoder 公式レート履歴（`atcoder.jp/users/*/history/json`）**：CORS ヘッダーがなく、かつ `atcoder.jp/robots.txt` で `Disallow: /users/*/history/` が指定されているため、自動取得は行っていません。公式レートは任意の数値入力で設定できる設計としています。
+- **AtCoder 公式 Algorithm レート取得**：`https://atcoder.jp/users/{userId}?contestType=algo&lang=en` を `/api/rating`（Vercel Functions / Vite ミドルウェア）経由で取得し、最新の Rated Algorithm 結果を使用します（`atcoder.jp/robots.txt` で `Disallow` されている `/users/*/history/` にはアクセスしません）。取得失敗時は「取得失敗」と明示し、推定値を公式レートとして扱いません。
+- **コンテスト開催日時の安定化**：`/api/contests` → 直接 `kenkoooo.com/atcoder/resources/contests.json` → 静的 `public/data/contests.json` の 3 段フォールバックにより、CloudFront CORS キャッシュ不整合による取得失敗を解消しています。
 - **第三者由来タグの除外**：利用・再配布ライセンスが明示されていない 875 問の分類タグは公開成果物から除外しています（詳細は [docs/data-sources.md](docs/data-sources.md)）。
 - **初回取得時間**：提出件数が多いユーザーは 500 件ごとに 1.2 秒のウェイトが入るため、初回取得に数秒〜数十秒かかる場合があります（2 回目以降は差分取得）。
 

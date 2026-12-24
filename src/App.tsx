@@ -6,7 +6,11 @@ import type {
   UserCacheData,
 } from './types';
 import { loadBenchmarks, loadCatalog } from './services/catalog';
-import { fetchContests, fetchUserSubmissions } from './services/atcoder';
+import {
+  fetchContests,
+  fetchOfficialAlgorithmRating,
+  fetchUserSubmissions,
+} from './services/atcoder';
 import {
   clearUserCache,
   loadContestsCache,
@@ -36,6 +40,7 @@ export function App() {
   const [notice, setNotice] = useState<string | null>(() => loadUserCache().warning);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isFetchingRating, setIsFetchingRating] = useState(false);
   const [progress, setProgress] = useState<FetchProgress | null>(null);
   const [activeTab, setActiveTab] = useState<ActiveTab>('home');
   const abortRef = useRef<AbortController | null>(null);
@@ -79,16 +84,22 @@ export function App() {
     };
   }, []);
 
+  const officialRatingValue =
+    userCache?.officialRating?.status === 'rated' ? userCache.officialRating.rating : null;
+
   const analysis = useMemo(() => {
     if (!catalog || !userCache) return null;
+    const participatedIds =
+      userCache.officialRating?.participatedContestIds ?? userCache.participatedContestIds;
     return analyzeUserPerformance({
       catalog,
       submissions: userCache.submissions,
       contests,
+      officialRating: officialRatingValue,
       manualRating: userCache.manualRating,
-      participatedContestIds: userCache.participatedContestIds,
+      participatedContestIds: participatedIds,
     });
-  }, [catalog, userCache, contests]);
+  }, [catalog, userCache, contests, officialRatingValue]);
 
   const comparison = useMemo(() => {
     if (!analysis) return null;
@@ -97,8 +108,39 @@ export function App() {
 
   const recommendation = useMemo(() => {
     if (!catalog || !analysis || !comparison || !userCache) return null;
-    return recommendProblems(catalog, analysis, comparison, userCache.manualRating);
-  }, [catalog, analysis, comparison, userCache]);
+    return recommendProblems(
+      catalog,
+      analysis,
+      comparison,
+      officialRatingValue,
+      userCache.manualRating,
+    );
+  }, [catalog, analysis, comparison, userCache, officialRatingValue]);
+
+  // If loaded from an older cache without officialRating, fetch it automatically in the background
+  useEffect(() => {
+    if (!userCache || userCache.officialRating !== null || isLoading || isFetchingRating) {
+      return;
+    }
+    let active = true;
+    setIsFetchingRating(true);
+    fetchOfficialAlgorithmRating(userCache.userId)
+      .then((info) => {
+        if (!active) return;
+        setUserCache((prev) => {
+          if (!prev || prev.userId.toLowerCase() !== userCache.userId.toLowerCase()) return prev;
+          const updated: UserCacheData = { ...prev, officialRating: info };
+          saveUserCache(updated);
+          return updated;
+        });
+      })
+      .finally(() => {
+        if (active) setIsFetchingRating(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [userCache, isLoading, isFetchingRating]);
 
   const handleFetch = useCallback(
     async (userId: string, forceFullRefresh: boolean) => {
@@ -107,6 +149,7 @@ export function App() {
       abortRef.current = controller;
 
       setIsLoading(true);
+      setIsFetchingRating(true);
       setError(null);
       setNotice(null);
 
@@ -119,10 +162,13 @@ export function App() {
         fetchedCount: 0,
         totalCount: useIncremental ? userCache.submissions.length : 0,
         mode: useIncremental ? 'incremental' : 'full',
-        message: useIncremental ? '前回の続きから差分を取得中...' : '提出履歴を取得中...',
+        message: useIncremental ? '前回の続きから差分を取得中...' : '提出履歴・公式レートを取得中...',
       });
 
       try {
+        // Fetch official Algorithm rating and contests metadata (with 3-tier fallback)
+        const ratingPromise = fetchOfficialAlgorithmRating(userId, fetch, controller.signal);
+
         if (contests.length === 0) {
           try {
             const list = await fetchContests(fetch, controller.signal);
@@ -133,13 +179,16 @@ export function App() {
           }
         }
 
-        const result = await fetchUserSubmissions({
-          userId,
-          existingSubmissions: useIncremental ? userCache.submissions : [],
-          fromSecond: useIncremental ? userCache.lastFetchedEpochSecond : 0,
-          signal: controller.signal,
-          onProgress: (p) => setProgress(p),
-        });
+        const [result, officialRating] = await Promise.all([
+          fetchUserSubmissions({
+            userId,
+            existingSubmissions: useIncremental ? userCache.submissions : [],
+            fromSecond: useIncremental ? userCache.lastFetchedEpochSecond : 0,
+            signal: controller.signal,
+            onProgress: (p) => setProgress(p),
+          }),
+          ratingPromise,
+        ]);
 
         const nextCache: UserCacheData = {
           schemaVersion: USER_CACHE_SCHEMA_VERSION,
@@ -148,8 +197,11 @@ export function App() {
           lastFetchedEpochSecond: result.lastFetchedEpochSecond,
           isComplete: result.isComplete,
           updatedAt: new Date().toISOString(),
+          officialRating,
           manualRating: isSameUser ? userCache.manualRating : null,
-          participatedContestIds: isSameUser ? userCache.participatedContestIds : null,
+          participatedContestIds:
+            officialRating.participatedContestIds ??
+            (isSameUser ? userCache.participatedContestIds : null),
         };
 
         setUserCache(nextCache);
@@ -176,6 +228,7 @@ export function App() {
         }
       } finally {
         setIsLoading(false);
+        setIsFetchingRating(false);
         setProgress(null);
       }
     },
@@ -192,6 +245,23 @@ export function App() {
     setNotice('保存済みキャッシュを削除しました。');
     setError(null);
   }, []);
+
+  const handleRetryOfficialRating = useCallback(async () => {
+    if (!userCache || isFetchingRating) return;
+    setIsFetchingRating(true);
+    try {
+      const info = await fetchOfficialAlgorithmRating(userCache.userId);
+      const updated: UserCacheData = {
+        ...userCache,
+        officialRating: info,
+        participatedContestIds: info.participatedContestIds ?? userCache.participatedContestIds,
+      };
+      setUserCache(updated);
+      saveUserCache(updated);
+    } finally {
+      setIsFetchingRating(false);
+    }
+  }, [userCache, isFetchingRating]);
 
   const handleSaveManualRating = useCallback(
     (rating: number | null) => {
@@ -284,8 +354,11 @@ export function App() {
               <div className={styles.stack}>
                 <RatingSummary
                   userId={userCache.userId}
+                  officialRating={userCache.officialRating}
                   manualRating={userCache.manualRating}
                   estimatedRating={analysis.estimatedRating}
+                  isFetchingRating={isFetchingRating}
+                  onRetryOfficialRating={handleRetryOfficialRating}
                   onSaveManualRating={handleSaveManualRating}
                 />
 

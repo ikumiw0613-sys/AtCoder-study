@@ -110,6 +110,10 @@ export interface RawAtCoderContest {
   rate_change?: string;
 }
 
+import type { OfficialRatingInfo } from './services/ratingParser';
+
+export type { OfficialRatingInfo, OfficialRatingStatus } from './services/ratingParser';
+
 export interface UserCacheData {
   schemaVersion: number;
   userId: string;
@@ -119,9 +123,11 @@ export interface UserCacheData {
   /** Whether an initial full sync finished without interruption */
   isComplete: boolean;
   updatedAt: string;
-  /** Optional user-provided official current rating (since atcoder.jp user history JSON is CORS/robots restricted) */
+  /** Official AtCoder Algorithm rating fetched via /api/rating (never populated with estimates) */
+  officialRating: OfficialRatingInfo | null;
+  /** Optional user-provided manual rating override (never required) */
   manualRating: number | null;
-  /** Optional user-provided participated contest IDs */
+  /** Optional participated contest IDs */
   participatedContestIds: string[] | null;
 }
 

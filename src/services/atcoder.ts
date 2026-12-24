@@ -2,6 +2,7 @@ import type {
   CachedSubmission,
   ContestInfo,
   FetchProgress,
+  OfficialRatingInfo,
   RawAtCoderContest,
   RawAtCoderSubmission,
 } from '../types';
@@ -247,34 +248,163 @@ function sortSubmissions(byId: Map<number, CachedSubmission>): CachedSubmission[
   });
 }
 
+function normalizeContestEntries(rawList: unknown): ContestInfo[] | null {
+  if (!Array.isArray(rawList)) return null;
+  const out: ContestInfo[] = [];
+  for (const item of rawList) {
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Partial<ContestInfo & RawAtCoderContest>;
+    const id = typeof obj.id === 'string' ? obj.id.toLowerCase() : null;
+    const start =
+      typeof obj.startEpochSecond === 'number'
+        ? obj.startEpochSecond
+        : typeof obj.start_epoch_second === 'number'
+          ? obj.start_epoch_second
+          : null;
+    const duration =
+      typeof obj.durationSecond === 'number'
+        ? obj.durationSecond
+        : typeof obj.duration_second === 'number'
+          ? obj.duration_second
+          : null;
+    if (id && start !== null && duration !== null) {
+      out.push({
+        id,
+        startEpochSecond: start,
+        durationSecond: duration,
+        title: typeof obj.title === 'string' ? obj.title : id,
+      });
+    }
+  }
+  return out.length > 0 ? out : null;
+}
+
 /**
- * Fetch contests list from AtCoder Problems static resource.
- * Trims to minimal fields needed for contest-window classification.
+ * Fetch contests metadata with 3-tier resilience:
+ * 1. Same-origin `/api/contests` (server-side proxy avoiding CloudFront CORS cache mismatches)
+ * 2. Direct AtCoder Problems `resources/contests.json`
+ * 3. Bundled static baseline `/data/contests.json` (ABC/ARC/AGC coverage)
  */
 export async function fetchContests(
   fetchImpl: typeof fetch = fetch,
   signal?: AbortSignal,
 ): Promise<ContestInfo[]> {
-  const url = `${ATCODER_PROBLEMS_BASE_URL}/resources/contests.json`;
-  const response = await fetchImpl(url, { signal });
-  if (!response.ok) {
-    throw new Error(`コンテスト情報の取得に失敗しました (HTTP ${response.status})`);
+  const candidates = [
+    '/api/contests',
+    `${ATCODER_PROBLEMS_BASE_URL}/resources/contests.json`,
+    '/data/contests.json',
+  ];
+
+  let lastStatus: string | null = null;
+  for (const url of candidates) {
+    if (signal?.aborted) {
+      throw new DOMException('Aborted', 'AbortError');
+    }
+    try {
+      const response = await fetchImpl(url, { signal });
+      if (!response.ok) {
+        lastStatus = `${url}: HTTP ${response.status}`;
+        continue;
+      }
+      const raw: unknown = await response.json();
+      const parsed = normalizeContestEntries(raw);
+      if (parsed) {
+        return parsed;
+      }
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        throw err;
+      }
+      lastStatus = err instanceof Error ? err.message : 'network error';
+    }
   }
-  const rawList = (await response.json()) as RawAtCoderContest[];
-  if (!Array.isArray(rawList)) {
-    throw new Error('コンテスト情報のJSON形式が不正です');
+
+  throw new Error(
+    `コンテスト開催日時の取得に失敗しました (${lastStatus ?? 'すべての取得経路でエラー'})。`,
+  );
+}
+
+/**
+ * Fetch official AtCoder Algorithm rating via same-origin `/api/rating?user={userId}`.
+ * Never fabricates or substitutes an estimated rating on failure.
+ */
+export async function fetchOfficialAlgorithmRating(
+  userId: string,
+  fetchImpl: typeof fetch = fetch,
+  signal?: AbortSignal,
+): Promise<OfficialRatingInfo> {
+  const trimmed = userId.trim();
+  const sourceUrl = `https://atcoder.jp/users/${encodeURIComponent(trimmed)}?contestType=algo&lang=en`;
+  const fetchedAt = new Date().toISOString();
+
+  try {
+    const response = await fetchImpl(
+      `/api/rating?user=${encodeURIComponent(trimmed)}`,
+      { signal },
+    );
+
+    const contentType = response.headers.get('content-type') ?? '';
+    if (contentType.includes('application/json')) {
+      const data = (await response.json()) as Partial<OfficialRatingInfo>;
+      if (
+        data.status === 'rated' ||
+        data.status === 'unrated' ||
+        data.status === 'not_found' ||
+        data.status === 'error'
+      ) {
+        return {
+          status: data.status,
+          userId: data.userId ?? trimmed,
+          contestType: 'algo',
+          rating: typeof data.rating === 'number' ? data.rating : null,
+          highestRating: typeof data.highestRating === 'number' ? data.highestRating : null,
+          ratedMatches: typeof data.ratedMatches === 'number' ? data.ratedMatches : 0,
+          lastContestName: typeof data.lastContestName === 'string' ? data.lastContestName : null,
+          lastContestEndEpochSecond:
+            typeof data.lastContestEndEpochSecond === 'number'
+              ? data.lastContestEndEpochSecond
+              : null,
+          participatedContestIds: Array.isArray(data.participatedContestIds)
+            ? data.participatedContestIds
+            : null,
+          sourceUrl: typeof data.sourceUrl === 'string' ? data.sourceUrl : sourceUrl,
+          fetchedAt: typeof data.fetchedAt === 'string' ? data.fetchedAt : fetchedAt,
+          errorMessage: typeof data.errorMessage === 'string' ? data.errorMessage : null,
+        };
+      }
+    }
+
+    return {
+      status: 'error',
+      userId: trimmed,
+      contestType: 'algo',
+      rating: null,
+      highestRating: null,
+      ratedMatches: 0,
+      lastContestName: null,
+      lastContestEndEpochSecond: null,
+      participatedContestIds: null,
+      sourceUrl,
+      fetchedAt,
+      errorMessage: `公式レート取得 API から不正な応答が返されました (HTTP ${response.status})。`,
+    };
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw err;
+    }
+    return {
+      status: 'error',
+      userId: trimmed,
+      contestType: 'algo',
+      rating: null,
+      highestRating: null,
+      ratedMatches: 0,
+      lastContestName: null,
+      lastContestEndEpochSecond: null,
+      participatedContestIds: null,
+      sourceUrl,
+      fetchedAt,
+      errorMessage: '公式 Algorithm レートの自動取得に接続できませんでした。',
+    };
   }
-  return rawList
-    .filter(
-      (c) =>
-        typeof c?.id === 'string' &&
-        typeof c?.start_epoch_second === 'number' &&
-        typeof c?.duration_second === 'number',
-    )
-    .map((c) => ({
-      id: c.id,
-      startEpochSecond: c.start_epoch_second,
-      durationSecond: c.duration_second,
-      title: typeof c.title === 'string' ? c.title : c.id,
-    }));
 }

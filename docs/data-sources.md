@@ -42,20 +42,33 @@
 - 同一秒の複数提出を取りこぼさないよう、`last.epoch_second` を次ページ起点とし `submissionId` で重複排除する（全 500 件が同一秒の場合のみ `+1` 秒して無限ループを防止）。
 - 2 回目以降は `lastFetchedEpochSecond` からの差分取得を行う。
 
-## 3. AtCoder 公式レート履歴・順位表に関する制約（重要）
+## 3. AtCoder 公式 Algorithm レート取得と利用条件
 
-### 実測確認した事実
-1. `GET https://atcoder.jp/users/{user}/history/json` は `Access-Control-Allow-Origin` ヘッダーを返さないため、ブラウザからの直接 `fetch` は CORS により不可。
-2. `https://atcoder.jp/robots.txt` には以下が明記されている：
-   ```text
-   User-agent: *
-   Disallow: /contests/*/standings/
-   Disallow: /contests/*/submissions/
-   Disallow: /users/*/history/
-   ```
-3. `https://kenkoooo.com/atcoder/resources/users.json` は `404 Not Found`（存在しない）。
+### 調査した候補エンドポイントの比較
+| 候補 URL | `atcoder.jp/robots.txt` | CORS | Algorithm / Heuristic 区別 | 採否 |
+| --- | --- | --- | --- | --- |
+| `https://atcoder.jp/users/{userId}/history/json?contestType=algo` | **`Disallow: /users/*/history/`** | 未許可 | `?contestType=algo` で区別可 | **不採用**（`robots.txt` 制限を尊重） |
+| `https://atcoder.jp/users/{userId}?contestType=algo&lang=en` | **許可**（Disallow 対象外） | 未許可 | `?contestType=algo` で厳密に区別可（`chokudai` で algo `2958` / heuristic `3046` を実測確認） | **採用**（Vercel Functions 経由） |
 
-### 採用した方針
-- `robots.txt` の制限や CORS 制限を回避する自動スクレイピング・無断プロキシ収集は行わない。
-- **Web アプリでのレート表示**：初回必須入力は AtCoder ID のみのままとし、提出履歴からの実力推定（参考値）に加え、必要に応じてユーザーが自身の公式レートを任意入力できる UI とする。
-- **Step 3（目標レート帯ベンチマーク）**：自動クロールによる 10 名のレート履歴収集は利用条件を満たせないため実施しない。代わりに、正当に入手したローカルデータから集計・検証できる `scripts/generate_benchmarks.py` と比較分析エンジンを完全に実装し、公開用 `public/data/benchmarks.json` には架空の実測値を入れず `status: "unavailable"` としてフォールバック動作を明示する。
+### 実装方針
+- ブラウザから直接 `fetch` すると CORS エラーになるため、最小限のサーバーレス関数 [api/rating.ts](file:///c:/Users/ikumi/dev/AtCoder-study/api/rating.ts)（Vercel Functions、追加フレームワーク不要）および同ハンドラを共有する Vite dev/preview ミドルウェア（[vite.config.ts](file:///c:/Users/ikumi/dev/AtCoder-study/vite.config.ts)）を導入した。
+- `?contestType=algo&lang=en` ページ内に埋め込まれる Rated Algorithm 履歴（`var rating_history=[...]`）の最新エントリーから公式 Algorithm レート（`NewRating`）・最高レート・Rated 回数・参加済み Rated 大会 ID を抽出し、万一 HTML 構造が変わった場合に備え `dl-table` フォールバックパーサーも備える。
+- CDN キャッシュ（`Cache-Control: public, s-maxage=900`）と厳格なユーザー ID バリデーション（`^[A-Za-z0-9_]{1,32}$`）を適用。
+- **取得失敗時の扱い**：取得失敗（通信エラー・タイムアウト等）時は公式レート欄に「取得失敗」と表示し、提出履歴からの推定値を公式レートとして表示しない。
+
+## 4. コンテスト開催日時（`contests.json`）取得失敗の原因と対策
+
+### 実測確認した原因
+- `https://kenkoooo.com/atcoder/resources/contests.json` は CloudFront 経由で配信されており、`OPTIONS` リクエストが `403 Error from cloudfront`、また `Origin` なしリクエストに対するキャッシュ応答で `Access-Control-Allow-Origin` が欠落し `Vary` ヘッダーも揺れるため、ブラウザからの直接 `fetch` が CORS で失敗するケースがあった。
+- さらに全 6,844 大会（約 1.07 MB）をそのまま LocalStorage へ保存しようとしてキャッシュ保存が失敗しやすかった。
+
+### 採用した 3 段フォールバック対策
+1. 同一オリジンのサーバーレスプロキシ [api/contests.ts](file:///c:/Users/ikumi/dev/AtCoder-study/api/contests.ts)（`/api/contests`、1 時間 CDN キャッシュ）でサーバー側から取得し CORS を完全に回避。
+2. 失敗時は `https://kenkoooo.com/atcoder/resources/contests.json` へ直接フォールバック。
+3. さらに失敗時は事前生成した軽量ベースライン [public/data/contests.json](file:///c:/Users/ikumi/dev/AtCoder-study/public/data/contests.json)（ABC/ARC/AGC 801 大会・約 96 KB）へフォールバック。
+4. LocalStorage キャッシュは主要大会の最小フィールドのみ保存して容量圧迫を防止。
+
+## 5. Step 3 ベンチマーク統計収集に関する制約
+
+- 複数ユーザーのレート履歴一括収集は `atcoder.jp/robots.txt` の `Disallow: /users/*/history/` および `/contests/*/standings/` に抵触するため自動クロールは行わない。
+- 公開用 `public/data/benchmarks.json` には架空の実測値を入れず `status: "unavailable"` とし、本人成績フォールバック分析で動作する。
