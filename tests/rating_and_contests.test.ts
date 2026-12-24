@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { GET as handleRatingGet } from '../api/rating';
 import {
   isValidAtCoderUserId,
   parseAlgorithmRatingFromProfileHtml,
@@ -153,5 +154,41 @@ describe('Resilient 3-tier contests metadata loading', () => {
     ]);
     expect(contests).toHaveLength(1);
     expect(contests[0]?.id).toBe('abc489');
+  });
+});
+
+describe('Rating function HTTP contract', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('rejects invalid IDs without contacting AtCoder', async () => {
+    const upstream = vi.fn();
+    vi.stubGlobal('fetch', upstream);
+    const response = await handleRatingGet(new Request('https://example.test/api/rating?user='));
+    expect(response.status).toBe(400);
+    expect((await response.json()).status).toBe('error');
+    expect(upstream).not.toHaveBeenCalled();
+  });
+
+  it('returns official rating and cache headers from a valid profile', async () => {
+    const upstream = vi.fn(async () => new Response(
+      '<script>var rating_history=[{"EndTime":1797774000,"NewRating":1029}];</script>',
+    ));
+    vi.stubGlobal('fetch', upstream);
+    const response = await handleRatingGet(new Request('https://example.test/api/rating?user=Ikupika'));
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toContain('application/json');
+    expect(response.headers.get('cache-control')).toContain('s-maxage=900');
+    expect(await response.json()).toMatchObject({ status: 'rated', rating: 1029, contestType: 'algo' });
+    expect(upstream).toHaveBeenCalledWith(
+      'https://atcoder.jp/users/Ikupika?contestType=algo&lang=en',
+      expect.any(Object),
+    );
+  });
+
+  it('preserves upstream failure rather than inventing a rating', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('busy', { status: 503 })));
+    const response = await handleRatingGet(new Request('https://example.test/api/rating?user=Ikupika'));
+    expect(response.status).toBe(502);
+    expect(await response.json()).toMatchObject({ status: 'error', rating: null });
   });
 });

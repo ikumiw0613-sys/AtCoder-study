@@ -2,7 +2,7 @@ import {
   isValidAtCoderUserId,
   parseAlgorithmRatingFromProfileHtml,
   type OfficialRatingInfo,
-} from '../src/services/ratingParser';
+} from '../src/services/ratingParser.js';
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
