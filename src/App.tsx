@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   ContestInfo,
   FetchProgress,
@@ -15,9 +15,14 @@ import {
   saveUserCache,
   USER_CACHE_SCHEMA_VERSION,
 } from './services/storage';
+import { analyzeUserPerformance } from './domain/analyze';
 import { UserInput } from './components/UserInput';
 import { RatingSummary } from './components/RatingSummary';
+import { Analysis } from './components/Analysis';
+import { LearningHistory } from './components/LearningHistory';
 import styles from './App.module.css';
+
+type ActiveTab = 'home' | 'analysis' | 'history';
 
 export function App() {
   const [catalog, setCatalog] = useState<LoadedCatalog | null>(null);
@@ -28,6 +33,7 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [progress, setProgress] = useState<FetchProgress | null>(null);
+  const [activeTab, setActiveTab] = useState<ActiveTab>('home');
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -56,7 +62,7 @@ export function App() {
           }
         })
         .catch(() => {
-          // Contests fetch failure should not crash the app; analysis degrades gracefully.
+          // Contests fetch failure degrades gracefully
         });
     }
 
@@ -64,6 +70,17 @@ export function App() {
       active = false;
     };
   }, []);
+
+  const analysis = useMemo(() => {
+    if (!catalog || !userCache) return null;
+    return analyzeUserPerformance({
+      catalog,
+      submissions: userCache.submissions,
+      contests,
+      manualRating: userCache.manualRating,
+      participatedContestIds: userCache.participatedContestIds,
+    });
+  }, [catalog, userCache, contests]);
 
   const handleFetch = useCallback(
     async (userId: string, forceFullRefresh: boolean) => {
@@ -88,7 +105,6 @@ export function App() {
       });
 
       try {
-        // Ensure contests are loaded if not cached yet
         if (contests.length === 0) {
           try {
             const list = await fetchContests(fetch, controller.signal);
@@ -217,23 +233,97 @@ export function App() {
           </div>
         )}
 
-        {userCache && (
+        {userCache && analysis && catalog && (
           <>
-            <RatingSummary
-              userId={userCache.userId}
-              manualRating={userCache.manualRating}
-              estimatedRating={null}
-              onSaveManualRating={handleSaveManualRating}
-            />
+            <nav className={styles.tabBar} aria-label="表示領域の切り替え">
+              <button
+                type="button"
+                className={styles.tabButton}
+                aria-current={activeTab === 'home' ? 'page' : undefined}
+                onClick={() => setActiveTab('home')}
+              >
+                ホーム
+              </button>
+              <button
+                type="button"
+                className={styles.tabButton}
+                aria-current={activeTab === 'analysis' ? 'page' : undefined}
+                onClick={() => setActiveTab('analysis')}
+              >
+                分析
+              </button>
+              <button
+                type="button"
+                className={styles.tabButton}
+                aria-current={activeTab === 'history' ? 'page' : undefined}
+                onClick={() => setActiveTab('history')}
+              >
+                学習履歴 ({analysis.learningHistory.length})
+              </button>
+            </nav>
 
-            <section className={styles.card}>
-              <h2 className={styles.sectionTitle}>取得済みデータサマリ（Step 1 基盤）</h2>
-              <p className={styles.bodyText}>
-                提出履歴: <strong>{userCache.submissions.length.toLocaleString()}</strong> 件 ／
-                コンテスト情報: <strong>{contests.length.toLocaleString()}</strong> 件 ／
-                同期状態: <strong>{userCache.isComplete ? '完了' : '一部未完了'}</strong>
-              </p>
-            </section>
+            {activeTab === 'home' && (
+              <div className={styles.stack}>
+                <RatingSummary
+                  userId={userCache.userId}
+                  manualRating={userCache.manualRating}
+                  estimatedRating={analysis.estimatedRating}
+                  onSaveManualRating={handleSaveManualRating}
+                />
+
+                <section className={styles.card}>
+                  <h2 className={styles.sectionTitle}>学習サマリ</h2>
+                  <div className={styles.kpiRow}>
+                    <div className={styles.kpiItem}>
+                      <span className={styles.kpiLabel}>ABC 解決数</span>
+                      <strong className={styles.kpiValue}>
+                        {analysis.overall.solvedCount} / {analysis.overall.attemptedCount} 問
+                      </strong>
+                    </div>
+                    <div className={styles.kpiItem}>
+                      <span className={styles.kpiLabel}>本番AC</span>
+                      <strong className={styles.kpiValue}>{analysis.overall.contestAcCount} 問</strong>
+                    </div>
+                    <div className={styles.kpiItem}>
+                      <span className={styles.kpiLabel}>練習・後日AC</span>
+                      <strong className={styles.kpiValue}>
+                        {analysis.overall.practiceAcCount + analysis.overall.upsolveAcCount} 問
+                      </strong>
+                    </div>
+                    <div className={styles.kpiItem}>
+                      <span className={styles.kpiLabel}>未AC（挑戦済み）</span>
+                      <strong className={styles.kpiValue}>{analysis.overall.unsolvedCount} 問</strong>
+                    </div>
+                  </div>
+                  <div className={styles.quickLinks}>
+                    <button
+                      type="button"
+                      className={styles.secondaryButton}
+                      onClick={() => setActiveTab('analysis')}
+                    >
+                      分野別・難易度別の詳細を見る
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.secondaryButton}
+                      onClick={() => setActiveTab('history')}
+                    >
+                      最近の学習履歴を見る
+                    </button>
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {activeTab === 'analysis' && <Analysis analysis={analysis} />}
+
+            {activeTab === 'history' && (
+              <LearningHistory
+                items={analysis.learningHistory}
+                dailyHistory={analysis.dailyHistory}
+                tags={catalog.tags}
+              />
+            )}
           </>
         )}
       </main>
