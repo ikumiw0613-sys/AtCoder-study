@@ -127,9 +127,9 @@ describe('Step 1: AtCoder Problems submission fetching', () => {
       sleepImpl: async () => {},
     });
 
-    expect(calls).toHaveLength(2);
-    expect(calls[1]).toContain('from_second=5001');
-    expect(res.isComplete).toBe(true);
+    expect(calls).toHaveLength(1);
+    expect(res.isComplete).toBe(false);
+    expect(res.partialError).toMatch(/完全性/);
     expect(res.submissions).toHaveLength(500);
   });
 

@@ -51,7 +51,7 @@
 | `https://atcoder.jp/users/{userId}?contestType=algo&lang=en` | **許可**（Disallow 対象外） | 未許可 | `?contestType=algo` で厳密に区別可（`chokudai` で algo `2958` / heuristic `3046` を実測確認） | **採用**（Vercel Functions 経由） |
 
 ### 実装方針
-- ブラウザから直接 `fetch` すると CORS エラーになるため、最小限のサーバーレス関数 [api/rating.ts](file:///c:/Users/ikumi/dev/AtCoder-study/api/rating.ts)（Vercel Functions、追加フレームワーク不要）および同ハンドラを共有する Vite dev/preview ミドルウェア（[vite.config.ts](file:///c:/Users/ikumi/dev/AtCoder-study/vite.config.ts)）を導入した。
+- ブラウザから直接 `fetch` すると CORS エラーになるため、最小限のサーバーレス関数 [api/rating.ts](../api/rating.ts)（Vercel Functions、追加フレームワーク不要）および同ハンドラを共有する Vite dev/preview ミドルウェア（[vite.config.ts](../vite.config.ts)）を導入した。
 - `?contestType=algo&lang=en` ページ内に埋め込まれる Rated Algorithm 履歴（`var rating_history=[...]`）の最新エントリーから公式 Algorithm レート（`NewRating`）・最高レート・Rated 回数・参加済み Rated 大会 ID を抽出し、万一 HTML 構造が変わった場合に備え `dl-table` フォールバックパーサーも備える。
 - CDN キャッシュ（`Cache-Control: public, s-maxage=900`）と厳格なユーザー ID バリデーション（`^[A-Za-z0-9_]{1,32}$`）を適用。
 - **取得失敗時の扱い**：取得失敗（通信エラー・タイムアウト等）時は公式レート欄に「取得失敗」と表示し、提出履歴からの推定値を公式レートとして表示しない。
@@ -63,9 +63,9 @@
 - さらに全 6,844 大会（約 1.07 MB）をそのまま LocalStorage へ保存しようとしてキャッシュ保存が失敗しやすかった。
 
 ### 採用した 3 段フォールバック対策
-1. 同一オリジンのサーバーレスプロキシ [api/contests.ts](file:///c:/Users/ikumi/dev/AtCoder-study/api/contests.ts)（`/api/contests`、1 時間 CDN キャッシュ）でサーバー側から取得し CORS を完全に回避。
+1. 同一オリジンのサーバーレスプロキシ [api/contests.ts](../api/contests.ts)（`/api/contests`、1 時間 CDN キャッシュ）でサーバー側から取得し CORS を完全に回避。
 2. 失敗時は `https://kenkoooo.com/atcoder/resources/contests.json` へ直接フォールバック。
-3. さらに失敗時は事前生成した軽量ベースライン [public/data/contests.json](file:///c:/Users/ikumi/dev/AtCoder-study/public/data/contests.json)（ABC/ARC/AGC 801 大会・約 96 KB）へフォールバック。
+3. さらに失敗時は事前生成した軽量ベースライン [public/data/contests.json](../public/data/contests.json)（ABC/ARC/AGC 801 大会・約 96 KB）へフォールバック。
 4. LocalStorage キャッシュは主要大会の最小フィールドのみ保存して容量圧迫を防止。
 
 ## 5. Step 3 ベンチマーク統計収集に関する制約

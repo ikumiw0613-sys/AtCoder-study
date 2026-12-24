@@ -1567,3 +1567,20 @@ select {
     display: none;
   }
 }
+
+/* Week 1: keep the existing console-like sidebar and white surfaces. */
+.studyTopGrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.studyProblemGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.studyCard{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-width:0;overflow-wrap:anywhere}
+.studyCard h3{margin:12px 0 8px}
+.studyBetween{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.studyActions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.studyField{display:grid;gap:6px;margin:12px 0;font-weight:600;min-width:0}
+.studyTextarea{resize:vertical;width:100%;min-height:88px;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;background:#fff;color:var(--ink)}
+.studyBig{font-size:30px;font-variant-numeric:tabular-nums}
+.timerBox{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--accent-soft);border-radius:10px;padding:16px;margin:14px 0}
+.timerBox strong{font-size:32px;font-variant-numeric:tabular-nums}
+.studyActions a{text-decoration:none}
+.studyActions input[type=number]{max-width:120px}
+@media(max-width:1050px){.studyTopGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.studyTopGrid>section:first-child{grid-column:1/-1}}
+@media(max-width:640px){.studyTopGrid,.studyProblemGrid{grid-template-columns:minmax(0,1fr)}.studyTopGrid>section:first-child{grid-column:auto}.studyActions button{max-width:100%;white-space:normal}.studyActions input{max-width:100%}.studyCard{padding:12px}}

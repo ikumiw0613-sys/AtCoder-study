@@ -5,12 +5,14 @@ import type {
   ProblemAttemptStatus,
 } from '../domain/analyze';
 import type { TagDefinition } from '../types';
+import { officialTask } from '../domain/study';
 import styles from '../App.module.css';
 
 interface LearningHistoryProps {
   items: LearningHistoryItem[];
   dailyHistory: DailyLearningSummary[];
   tags: Record<string, TagDefinition>;
+  canReveal:(problemId:string)=>boolean;
 }
 
 const STATUS_LABELS: Record<ProblemAttemptStatus, string> = {
@@ -27,27 +29,20 @@ export function LearningHistory({
   items,
   dailyHistory,
   tags,
+  canReveal,
 }: LearningHistoryProps) {
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [revealed, setRevealed] = useState<string|null>(null);
   const [showDaily, setShowDaily] = useState(false);
   const [page, setPage] = useState(1);
 
-  const availableCategories = useMemo(() => {
-    const set = new Set<string>();
-    for (const item of items) {
-      for (const c of item.categories) set.add(c);
-    }
-    return Array.from(set).sort();
-  }, [items]);
 
   const filtered = useMemo(() => {
     return items.filter((item) => {
       if (statusFilter !== 'all' && item.status !== statusFilter) return false;
-      if (categoryFilter !== 'all' && !item.categories.includes(categoryFilter)) return false;
       return true;
     });
-  }, [items, statusFilter, categoryFilter]);
+  }, [items, statusFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -90,22 +85,6 @@ export function LearningHistory({
               <option value="practice_ac">練習AC</option>
               <option value="unsolved">未AC</option>
             </select>
-            <select
-              className={styles.selectInput}
-              aria-label="分野で絞り込み"
-              value={categoryFilter}
-              onChange={(e) => {
-                setCategoryFilter(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="all">すべての分野</option>
-              {availableCategories.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
             <button
               type="button"
               className={styles.secondaryButton}
@@ -124,7 +103,6 @@ export function LearningHistory({
                   <th>日付 (JST)</th>
                   <th>挑戦問題数</th>
                   <th>解決数（本番 / 練習・後日）</th>
-                  <th>取り組んだ分野</th>
                 </tr>
               </thead>
               <tbody>
@@ -134,9 +112,6 @@ export function LearningHistory({
                     <td className={styles.num}>{day.attemptedCount}</td>
                     <td className={styles.num}>
                       {day.solvedCount}（本番 {day.contestAcCount} / 練習・後日 {day.practiceOrUpsolveAcCount}）
-                    </td>
-                    <td>
-                      {day.categories.length > 0 ? day.categories.join('・') : 'タグ対象外'}
                     </td>
                   </tr>
                 ))}
@@ -162,7 +137,7 @@ export function LearningHistory({
                       <td className={styles.mono}>{item.dateTimeJst}</td>
                       <td>
                         <a
-                          href={item.officialUrl}
+                          href={officialTask(item.officialUrl)?.officialUrl??undefined}
                           target="_blank"
                           rel="noopener noreferrer"
                           className={styles.inlineLink}
@@ -185,7 +160,9 @@ export function LearningHistory({
                         </span>
                       </td>
                       <td>
-                        {item.tagIds.length > 0 ? (
+                        {canReveal(item.problemId) && item.status !== 'unsolved' && item.status !== 'unsubmitted' && item.tagIds.length > 0 ? (<>
+                          <button type="button" className={styles.textButton} onClick={()=>setRevealed(revealed===item.problemId?null:item.problemId)}>{revealed===item.problemId?'詳細を閉じる':'AC済みの分類を表示'}</button>
+                          {revealed===item.problemId&&(
                           <div className={styles.tagList}>
                             {item.categories.map((cat) => (
                               <span key={cat} className={styles.categoryChip}>
@@ -197,9 +174,9 @@ export function LearningHistory({
                                 {tags[tid]?.labelJa ?? tid}
                               </span>
                             ))}
-                          </div>
-                        ) : (
-                          <span className={styles.mutedText}>分類対象外</span>
+                          </div>)}
+                        </>) : (
+                          <span className={styles.mutedText}>分類非表示</span>
                         )}
                       </td>
                     </tr>

@@ -19,40 +19,30 @@ import {
   saveUserCache,
   USER_CACHE_SCHEMA_VERSION,
 } from './services/storage';
-import {
-  analyzeUserPerformance,
-  type ProblemAttemptStatus,
-} from './domain/analyze';
-import { compareWithTarget, type BenchmarksPayload } from './domain/compare';
+import { analyzeUserPerformance } from './domain/analyze';
+import type { BenchmarksPayload } from './domain/compare';
 import { getRatingTier } from './domain/difficulty';
-import { recommendProblems } from './domain/recommend';
 import { Sidebar, type PageId } from './components/Sidebar';
-import { UserInput } from './components/UserInput';
 import { RatingSummary } from './components/RatingSummary';
-import { Recommendations } from './components/Recommendations';
-import { Analysis } from './components/Analysis';
+import { StudyWorkspace } from './components/StudyWorkspace';
+import { ended } from './domain/study';
 import { LearningHistory } from './components/LearningHistory';
 import { Settings } from './components/Settings';
 import { MenuIcon, RefreshIcon } from './components/Icons';
 import styles from './App.module.css';
 
-const RECENT_STATUS_LABELS: Record<ProblemAttemptStatus, string> = {
-  contest_ac: '本番AC',
-  upsolve_ac: '後日AC',
-  practice_ac: '練習AC',
-  unsolved: '未AC',
-  unsubmitted: '未提出',
-};
-
 const PAGE_TITLES: Record<PageId, { title: string; subtitle: string }> = {
   home: {
     title: 'ホーム',
-    subtitle: '今日取り組むべき問題と次の色までの進捗',
+    subtitle: '今日の1問から、学習の変化を確認する',
   },
   analysis: {
-    title: '分析',
-    subtitle: '難易度別・分野別の成績と強化優先度',
+    title: '苦手分析',
+    subtitle: '観測した実績・分類の根拠・判断できない範囲',
   },
+  problems: {title:'問題一覧',subtitle:'解法を伏せて問題を探す'},
+  review: {title:'復習',subtitle:'期限が来た問題を解き直す'},
+  practice: {title:'演習',subtitle:'タイマー・質問文・本人の学習記録'},
   history: {
     title: '学習履歴',
     subtitle: '問題単位に整理された取り組み記録（JST）',
@@ -74,6 +64,8 @@ export function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [isFetchingRating, setIsFetchingRating] = useState(false);
   const [progress, setProgress] = useState<FetchProgress | null>(null);
+  const [localMode, setLocalMode] = useState(()=>{try{return localStorage.getItem('algonote:v2:activeScope')==='guest'}catch{return false}});
+  useEffect(()=>{try{localStorage.setItem('algonote:v2:activeScope',localMode?'guest':'account')}catch{/* scope persistence is optional */}},[localMode]);
   const [activePage, setActivePage] = useState<PageId>('home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
@@ -100,6 +92,8 @@ export function App() {
     if (cachedContests) {
       setContests(cachedContests);
     } else {
+      // Local verified baseline makes offline practice available before remote refresh.
+      fetch('/data/contests.json').then(r=>r.ok?r.json():[]).then((list:ContestInfo[])=>{if(active&&Array.isArray(list))setContests(previous=>previous.length?previous:list)}).catch(()=>{});
       fetchContests()
         .then((list) => {
           if (active) {
@@ -117,63 +111,33 @@ export function App() {
     };
   }, []);
 
+  const activeCache = localMode ? null : userCache;
   const officialRatingValue =
-    userCache?.officialRating?.status === 'rated' ? userCache.officialRating.rating : null;
+    activeCache?.officialRating?.status === 'rated' ? activeCache.officialRating.rating : null;
 
   const analysis = useMemo(() => {
-    if (!catalog || !userCache) return null;
-    const participatedIds =
-      userCache.officialRating?.participatedContestIds ?? userCache.participatedContestIds;
+    if (!catalog || !activeCache) return null;
     return analyzeUserPerformance({
-      catalog,
-      submissions: userCache.submissions,
-      contests,
-      officialRating: officialRatingValue,
-      manualRating: userCache.manualRating,
-      participatedContestIds: participatedIds,
+      catalog, submissions:activeCache.submissions, contests,
+      officialRating:officialRatingValue,manualRating:activeCache.manualRating,
+      participatedContestIds:activeCache.officialRating?.participatedContestIds??activeCache.participatedContestIds,
     });
-  }, [catalog, userCache, contests, officialRatingValue]);
+  }, [catalog, activeCache, contests, officialRatingValue]);
 
-  const comparison = useMemo(() => {
-    if (!analysis) return null;
-    return compareWithTarget(analysis, benchmarks);
-  }, [analysis, benchmarks]);
-
-  const recommendation = useMemo(() => {
-    if (!catalog || !analysis || !comparison || !userCache) return null;
-    return recommendProblems(
-      catalog,
-      analysis,
-      comparison,
-      officialRatingValue,
-      userCache.manualRating,
-    );
-  }, [catalog, analysis, comparison, userCache, officialRatingValue]);
-
-  useEffect(() => {
-    if (!userCache || userCache.officialRating !== null || isLoading || isFetchingRating) {
-      return;
-    }
-    let active = true;
+  const ratingUser = userCache?.officialRating===null ? userCache.userId : null;
+  useEffect(()=>{
+    if(!ratingUser||isLoading)return;
+    const controller=new AbortController();
     setIsFetchingRating(true);
-    fetchOfficialAlgorithmRating(userCache.userId)
-      .then((info) => {
-        if (!active) return;
-        setUserCache((prev) => {
-          if (!prev || prev.userId.toLowerCase() !== userCache.userId.toLowerCase()) return prev;
-          const updated: UserCacheData = { ...prev, officialRating: info };
-          saveUserCache(updated);
-          return updated;
-        });
-      })
-      .finally(() => {
-        if (active) setIsFetchingRating(false);
+    fetchOfficialAlgorithmRating(ratingUser,fetch,controller.signal).then(info=>{
+      if(controller.signal.aborted)return;
+      setUserCache(prev=>{
+        if(!prev||prev.userId.toLowerCase()!==ratingUser.toLowerCase())return prev;
+        const updated={...prev,officialRating:info};saveUserCache(updated);return updated;
       });
-    return () => {
-      active = false;
-    };
-  }, [userCache, isLoading, isFetchingRating]);
-
+    }).catch(()=>{}).finally(()=>{if(!controller.signal.aborted)setIsFetchingRating(false)});
+    return()=>controller.abort();
+  },[ratingUser,isLoading]);
   const handleFetch = useCallback(
     async (userId: string, forceFullRefresh: boolean) => {
       abortRef.current?.abort();
@@ -216,11 +180,16 @@ export function App() {
             existingSubmissions: useIncremental ? userCache.submissions : [],
             fromSecond: useIncremental ? userCache.lastFetchedEpochSecond : 0,
             signal: controller.signal,
-            onProgress: (p) => setProgress(p),
+            onProgress: (p) => {if(abortRef.current===controller)setProgress(p)},
           }),
           ratingPromise,
         ]);
 
+        if (controller.signal.aborted || abortRef.current !== controller) return;
+        if (result.partialError && userCache) {
+          setError(result.partialError + ' 前回の取得データを保持しています。');
+          return;
+        }
         const nextCache: UserCacheData = {
           schemaVersion: USER_CACHE_SCHEMA_VERSION,
           userId,
@@ -236,8 +205,11 @@ export function App() {
         };
 
         setUserCache(nextCache);
+        setLocalMode(false);
+        setActivePage('home');
         const saveResult = saveUserCache(nextCache);
 
+        if (saveResult.warning) setNotice(saveResult.warning);
         if (result.partialError) {
           setError(`${result.partialError} 取得済みページまでを保持しています。`);
         } else if (result.submissions.length === 0) {
@@ -248,6 +220,7 @@ export function App() {
           setNotice(saveResult.warning);
         }
       } catch (err: unknown) {
+        if(abortRef.current!==controller)return;
         if (err instanceof DOMException && err.name === 'AbortError') {
           setNotice('データ取得を中断しました。既存のキャッシュは維持されています。');
         } else {
@@ -258,9 +231,9 @@ export function App() {
           );
         }
       } finally {
-        setIsLoading(false);
-        setIsFetchingRating(false);
-        setProgress(null);
+        if (abortRef.current === controller) {
+          setIsLoading(false); setIsFetchingRating(false); setProgress(null);
+        }
       }
     },
     [contests.length, userCache],
@@ -283,13 +256,11 @@ export function App() {
     setIsFetchingRating(true);
     try {
       const info = await fetchOfficialAlgorithmRating(userCache.userId);
-      const updated: UserCacheData = {
-        ...userCache,
-        officialRating: info,
-        participatedContestIds: info.participatedContestIds ?? userCache.participatedContestIds,
-      };
-      setUserCache(updated);
-      saveUserCache(updated);
+      setUserCache(prev=>{
+        if(!prev||prev.userId.toLowerCase()!==userCache.userId.toLowerCase())return prev;
+        const updated:UserCacheData={...prev,officialRating:info,participatedContestIds:info.participatedContestIds??prev.participatedContestIds};
+        saveUserCache(updated);return updated;
+      });
     } finally {
       setIsFetchingRating(false);
     }
@@ -306,9 +277,8 @@ export function App() {
     [userCache],
   );
 
-  const displayTier = getRatingTier(officialRatingValue ?? userCache?.manualRating ?? null);
+  const displayTier = getRatingTier(officialRatingValue ?? activeCache?.manualRating ?? null);
   const pageHeader = PAGE_TITLES[activePage];
-  const isOnboarding = userCache === null && activePage !== 'settings';
 
   return (
     <div className={styles.shell}>
@@ -329,13 +299,13 @@ export function App() {
           <span className={styles.mobileTitle}>AlgoNote</span>
         </div>
 
-        {userCache && (
+        {activeCache && (
           <div className={styles.mobileTopActions}>
             <button
               type="button"
               className={styles.mobileSyncBtn}
               disabled={isLoading}
-              onClick={() => handleFetch(userCache.userId, false)}
+              onClick={() => handleFetch(activeCache.userId, false)}
               aria-label="データを更新"
             >
               <RefreshIcon size={14} />
@@ -348,9 +318,9 @@ export function App() {
       <Sidebar
         activePage={activePage}
         onSelectPage={setActivePage}
-        userId={userCache?.userId ?? null}
-        officialRating={userCache?.officialRating ?? null}
-        manualRating={userCache?.manualRating ?? null}
+        userId={activeCache?.userId ?? null}
+        officialRating={activeCache?.officialRating ?? null}
+        manualRating={activeCache?.manualRating ?? null}
         historyCount={analysis?.learningHistory.length ?? 0}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
@@ -364,35 +334,14 @@ export function App() {
             </div>
           )}
 
-          {isOnboarding ? (
-            <>
-              {error && (
-                <div className={styles.errorBanner} role="alert">
-                  {error}
-                </div>
-              )}
-              {notice && (
-                <div className={styles.noticeBanner} role="status">
-                  {notice}
-                </div>
-              )}
-              <UserInput
-                initialUserId=""
-                isLoading={isLoading}
-                progress={progress}
-                onFetch={handleFetch}
-                onCancel={handleCancel}
-              />
-            </>
-          ) : (
-            <>
+          <>
               <header className={styles.pageHead}>
                 <div>
                   <h1 className={styles.pageTitle}>{pageHeader.title}</h1>
                   <p className={styles.pageSubtitle}>{pageHeader.subtitle}</p>
                 </div>
 
-                {userCache && (
+                {activeCache && (
                   <div className={styles.headActions}>
                     <span className={styles.userChip}>
                       <span
@@ -400,7 +349,7 @@ export function App() {
                         data-tier={displayTier.id}
                         aria-hidden="true"
                       />
-                      <span>{userCache.userId}</span>
+                      <span>{activeCache.userId}</span>
                     </span>
                     {isLoading ? (
                       <button
@@ -414,7 +363,7 @@ export function App() {
                       <button
                         type="button"
                         className={styles.iconButton}
-                        onClick={() => handleFetch(userCache.userId, false)}
+                        onClick={() => handleFetch(activeCache.userId, false)}
                         title="最新の提出履歴と公式レートを取得"
                       >
                         <RefreshIcon size={14} />
@@ -446,155 +395,29 @@ export function App() {
                 </div>
               )}
 
-              {activePage === 'home' &&
-                userCache &&
-                analysis &&
-                comparison &&
-                recommendation &&
-                catalog && (
-                  <>
-                    {/* 1. 現在のレートと次の色までの進捗 */}
-                    <RatingSummary
-                      officialRating={userCache.officialRating}
-                      manualRating={userCache.manualRating}
-                      estimatedRating={analysis.estimatedRating}
-                      isFetchingRating={isFetchingRating}
-                      onRetryOfficialRating={handleRetryOfficialRating}
-                      onSaveManualRating={handleSaveManualRating}
-                    />
+              {activePage === 'home' && !activeCache && <section className={styles.panel}>
+                  <h2 className={styles.panelTitle}>履歴を連携する（任意）</h2>
+                  <p>AtCoder ID を設定すると公開提出履歴を確認できます。ローカルの記録は特定IDに自動で紐付けません。</p>
+                  <button className={styles.secondaryButton} onClick={()=>setActivePage('settings')}>AtCoder ID の設定</button>
+              </section>}
 
-                    {/* 2. 優先して強化すべき分野 */}
-                    <section className={styles.sectionBlock} aria-label="優先して強化すべき分野">
-                      <div className={styles.sectionHeaderRow}>
-                        <h2 className={styles.sectionHeading}>優先して強化すべき分野</h2>
-                        <button
-                          type="button"
-                          className={styles.textButton}
-                          onClick={() => setActivePage('analysis')}
-                        >
-                          詳しい分析を見る →
-                        </button>
-                      </div>
+              {catalog && <StudyWorkspace key={activeCache?'user:'+activeCache.userId.toLowerCase():'guest'} page={activePage} onPage={setActivePage} catalog={catalog} contests={contests} userCache={activeCache} publicRating={officialRatingValue}/>}
+              {!catalog&&!catalogError&&activePage!=='settings'&&<p role="status">問題カタログを読み込み中です…</p>}
 
-                      {comparison.hasSufficientData ? (
-                        <div className={styles.focusGrid}>
-                          {comparison.priorityCategories.slice(0, 3).map((item, idx) => (
-                            <div key={item.categoryId} className={styles.focusCard}>
-                              <div className={styles.focusCardTop}>
-                                <span className={styles.focusRank}>優先 {idx + 1}</span>
-                                {item.rateGap !== null && (
-                                  <span className={styles.focusGap}>
-                                    {Math.round(item.rateGap * 100) > 0 ? '+' : ''}
-                                    {Math.round(item.rateGap * 100)} pt
-                                  </span>
-                                )}
-                              </div>
-                              <div className={styles.focusName}>{item.labelJa}</div>
-                              <div className={styles.focusStat}>
-                                解決率{' '}
-                                {item.userSolveRate !== null
-                                  ? `${Math.round(item.userSolveRate * 100)}%`
-                                  : '—'}{' '}
-                                · 未AC {item.userUnsolvedCount}問
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <div className={styles.panel}>
-                          <p className={styles.mutedText}>
-                            各分野 5 問以上の挑戦履歴が揃うと優先強化分野が表示されます。
-                          </p>
-                        </div>
-                      )}
-                    </section>
+              {activePage === 'home' && activeCache && analysis && <RatingSummary
+                officialRating={activeCache.officialRating} manualRating={activeCache.manualRating}
+                estimatedRating={analysis.estimatedRating} isFetchingRating={isFetchingRating}
+                onRetryOfficialRating={handleRetryOfficialRating} onSaveManualRating={handleSaveManualRating}
+              />}
+              {activePage === 'history' && analysis && catalog && <LearningHistory
+                items={analysis.learningHistory} dailyHistory={analysis.dailyHistory} tags={catalog.tags} canReveal={(id)=>{const p=catalog.problemById.get(id);return !!p&&ended(p,contests)}}
+              />}
 
-                    {/* 3. 今日のおすすめ問題 3 問 */}
-                    <Recommendations
-                      recommendation={recommendation}
-                      tags={catalog.tags}
-                    />
-
-                    {/* 4. 直近の学習状況 */}
-                    <section className={styles.panel} aria-label="直近の学習状況">
-                      <div className={styles.sectionHeaderRow} style={{ marginBottom: 10 }}>
-                        <h2 className={styles.panelTitle} style={{ margin: 0 }}>
-                          直近の学習状況
-                        </h2>
-                        <button
-                          type="button"
-                          className={styles.textButton}
-                          onClick={() => setActivePage('history')}
-                        >
-                          学習履歴をすべて見る →
-                        </button>
-                      </div>
-
-                      <div className={styles.recentStatsBar}>
-                        <span>
-                          ABC 解決{' '}
-                          <strong>
-                            {analysis.overall.solvedCount} / {analysis.overall.attemptedCount}
-                          </strong>{' '}
-                          問
-                        </span>
-                        <span>
-                          本番AC <strong>{analysis.overall.contestAcCount}</strong> 問
-                        </span>
-                        <span>
-                          練習・後日AC{' '}
-                          <strong>
-                            {analysis.overall.practiceAcCount + analysis.overall.upsolveAcCount}
-                          </strong>{' '}
-                          問
-                        </span>
-                        <span>
-                          未AC <strong>{analysis.overall.unsolvedCount}</strong> 問
-                        </span>
-                      </div>
-
-                      {analysis.learningHistory.length > 0 ? (
-                        <ul className={styles.recentList}>
-                          {analysis.learningHistory.slice(0, 4).map((item) => (
-                            <li key={item.problemId} className={styles.recentItem}>
-                              <div className={styles.recentLeft}>
-                                <span className={styles.mono}>{item.dateJst}</span>
-                                <a
-                                  href={item.officialUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className={styles.inlineLink}
-                                >
-                                  {item.contestName} {item.problemIndex} — {item.title}
-                                </a>
-                              </div>
-                              <span
-                                className={styles.statusBadge}
-                                data-status={item.status}
-                              >
-                                {RECENT_STATUS_LABELS[item.status]}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p className={styles.mutedText}>まだ学習履歴がありません。</p>
-                      )}
-                    </section>
-                  </>
-                )}
-
-              {activePage === 'analysis' && analysis && comparison && (
-                <Analysis analysis={analysis} comparison={comparison} />
-              )}
-
-              {activePage === 'history' && analysis && catalog && (
-                <LearningHistory
-                  items={analysis.learningHistory}
-                  dailyHistory={analysis.dailyHistory}
-                  tags={catalog.tags}
-                />
-              )}
+              {activePage === 'settings' && <section className={styles.panel}>
+                <h2 className={styles.panelTitle}>記録する利用者</h2>
+                <p>ローカル記録と各AtCoder IDの記録は分離しています。ID入力は本人認証ではありません。</p>
+                {userCache && <button className={styles.secondaryButton} onClick={()=>{setLocalMode(v=>!v);setActivePage('home')}}>{localMode?userCache.userId+' の記録に戻る':'ローカル（未紐付け）記録を開く'}</button>}
+              </section>}
 
               {activePage === 'settings' && (
                 <Settings
@@ -614,8 +437,7 @@ export function App() {
                   onSaveManualRating={handleSaveManualRating}
                 />
               )}
-            </>
-          )}
+          </>
         </div>
       </main>
     </div>

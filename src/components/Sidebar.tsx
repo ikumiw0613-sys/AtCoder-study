@@ -11,7 +11,7 @@ import {
 } from './Icons';
 import styles from '../App.module.css';
 
-export type PageId = 'home' | 'analysis' | 'history' | 'settings';
+export type PageId = 'home' | 'analysis' | 'history' | 'settings' | 'problems' | 'review' | 'practice';
 
 interface SidebarProps {
   activePage: PageId;
@@ -61,13 +61,14 @@ export function Sidebar({
     disabled?: boolean;
   }> = [
     { id: 'home', label: 'ホーム', icon: <HomeIcon /> },
-    { id: 'analysis', label: '分析', icon: <ChartIcon />, disabled: !userId },
+    { id: 'analysis', label: '苦手分析', icon: <ChartIcon /> },
+    { id: 'problems', label: '問題一覧', icon: <HomeIcon /> },
+    { id: 'review', label: '復習', icon: <HistoryIcon /> },
     {
       id: 'history',
       label: '学習履歴',
       icon: <HistoryIcon />,
       badge: userId && historyCount > 0 ? historyCount : undefined,
-      disabled: !userId,
     },
     { id: 'settings', label: '設定', icon: <SettingsIcon /> },
   ];
