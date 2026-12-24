@@ -4,7 +4,6 @@ import type { OfficialRatingInfo } from '../types';
 import styles from '../App.module.css';
 
 interface RatingSummaryProps {
-  userId: string;
   officialRating: OfficialRatingInfo | null;
   manualRating: number | null;
   estimatedRating: number | null;
@@ -14,7 +13,6 @@ interface RatingSummaryProps {
 }
 
 export function RatingSummary({
-  userId,
   officialRating,
   manualRating,
   estimatedRating,
@@ -32,6 +30,20 @@ export function RatingSummary({
   const tier = getRatingTier(displayedRatingValue);
   const pointsToNext = getPointsToNextColor(displayedRatingValue);
 
+  // Compute progress percentage inside current rating color band
+  let progressPercent = 0;
+  if (displayedRatingValue !== null) {
+    if (tier.nextTierMinRating !== null) {
+      const span = Math.max(1, tier.nextTierMinRating - tier.minRating);
+      progressPercent = Math.max(
+        0,
+        Math.min(100, Math.round(((displayedRatingValue - tier.minRating) / span) * 100)),
+      );
+    } else {
+      progressPercent = 100;
+    }
+  }
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const trimmed = draft.trim();
@@ -48,164 +60,183 @@ export function RatingSummary({
   };
 
   return (
-    <section className={styles.summaryGrid} aria-label="現在地と次の色">
-      <div className={styles.summaryCard}>
-        <div className={styles.summaryLabel}>対象ユーザー</div>
-        <div className={styles.summaryValue}>{userId}</div>
-        <div className={styles.summarySub}>
-          <a
-            href={`https://atcoder.jp/users/${encodeURIComponent(userId)}?contestType=algo`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.inlineLink}
-          >
-            AtCoder プロフィール（Algorithm）を開く ↗
-          </a>
-        </div>
-      </div>
-
-      <div className={styles.summaryCard}>
-        <div className={styles.summaryLabel}>
+    <section
+      className={styles.heroCard}
+      data-tier={tier.id}
+      aria-label="現在のレートと次の色までの進捗"
+    >
+      <div className={styles.heroLeft}>
+        <span className={styles.eyebrow}>
           公式 Algorithm レート
-          {confirmedOfficialValue === null && manualRating !== null ? '（手動設定・参考）' : ''}
-        </div>
+          {confirmedOfficialValue === null && manualRating !== null ? '（手動設定）' : ''}
+        </span>
 
-        <div className={styles.summaryValue}>
+        <div className={styles.ratingRow}>
           {isFetchingRating ? (
             <span className={styles.mutedText}>公式レートを取得中...</span>
           ) : confirmedOfficialValue !== null ? (
             <>
-              <span className={styles.tierPill} data-tier={tier.id}>
+              <span className={styles.ratingNumber} data-tier={tier.id}>
+                {confirmedOfficialValue}
+              </span>
+              <span className={styles.tierBadge} data-tier={tier.id}>
                 {tier.labelJa}
               </span>
-              <span>{confirmedOfficialValue}</span>
             </>
           ) : officialRating?.status === 'unrated' && manualRating === null ? (
             <>
-              <span className={styles.tierPill} data-tier="unrated">
+              <span className={styles.ratingFallbackText}>Unrated</span>
+              <span className={styles.tierBadge} data-tier="unrated">
                 未設定
               </span>
-              <span>Unrated</span>
             </>
           ) : manualRating !== null ? (
             <>
-              <span className={styles.tierPill} data-tier={tier.id}>
+              <span className={styles.ratingNumber} data-tier={tier.id}>
+                {manualRating}
+              </span>
+              <span className={styles.tierBadge} data-tier={tier.id}>
                 {tier.labelJa}
               </span>
-              <span>{manualRating}</span>
             </>
           ) : (
             <>
-              <span className={styles.tierPill} data-tier="unrated">
-                未取得
-              </span>
-              <span>
+              <span className={styles.ratingFallbackText}>
                 {officialRating?.status === 'not_found' ? 'ユーザー未発見' : '取得失敗'}
+              </span>
+              <span className={styles.tierBadge} data-tier="unrated">
+                未取得
               </span>
             </>
           )}
         </div>
 
-        <div className={styles.summarySub}>
+        <div className={styles.heroMeta}>
           {officialRating?.status === 'rated' && (
-            <div>
-              最高: {officialRating.highestRating ?? officialRating.rating} ／ Rated:{' '}
-              {officialRating.ratedMatches}回
-              {officialRating.lastContestName ? `（最新: ${officialRating.lastContestName}）` : ''}
-            </div>
+            <>
+              <span>最高 {officialRating.highestRating ?? officialRating.rating}</span>
+              <span>·</span>
+              <span>Rated {officialRating.ratedMatches}回</span>
+            </>
           )}
 
           {officialRating?.status === 'unrated' && (
-            <div>Algorithm の Rated 参加履歴がありません（Heuristic とは区別しています）。</div>
+            <span>Algorithm の Rated 参加履歴なし</span>
           )}
 
           {(officialRating === null ||
             officialRating.status === 'error' ||
             officialRating.status === 'not_found') && (
-            <div>
-              <div>
-                {officialRating?.errorMessage ?? '公式 Algorithm レートを取得できませんでした。'}
-              </div>
-              {estimatedRating !== null && manualRating === null && (
-                <div>
-                  ※ 公式レート未取得のため、問題推薦のみ提出履歴からの参考値（約 {estimatedRating}
-                  ）を使用しています（公式レートとしては扱いません）。
-                </div>
-              )}
-              <div className={styles.inlineForm}>
+            <>
+              <span>
+                {officialRating?.errorMessage ?? '公式レートを取得できませんでした。'}
+              </span>
+              <button
+                type="button"
+                className={styles.textButton}
+                onClick={onRetryOfficialRating}
+                disabled={isFetchingRating}
+              >
+                再取得
+              </button>
+              {!editing && (
                 <button
                   type="button"
                   className={styles.textButton}
-                  onClick={onRetryOfficialRating}
-                  disabled={isFetchingRating}
+                  onClick={() => {
+                    setDraft(manualRating !== null ? String(manualRating) : '');
+                    setEditing(true);
+                  }}
                 >
-                  公式レートを再取得
+                  手動入力（任意）
                 </button>
-                {!editing && (
-                  <button
-                    type="button"
-                    className={styles.textButton}
-                    onClick={() => {
-                      setDraft(manualRating !== null ? String(manualRating) : '');
-                      setEditing(true);
-                    }}
-                  >
-                    {manualRating !== null ? '手動レートを変更' : '手動入力（任意）'}
-                  </button>
-                )}
-              </div>
+              )}
+            </>
+          )}
+        </div>
+
+        {(officialRating === null || officialRating.status === 'error') &&
+          estimatedRating !== null &&
+          manualRating === null && (
+            <div className={styles.mutedText}>
+              ※ 問題推薦のみ提出履歴の参考値（約 {estimatedRating}）を使用（公式レートではありません）
             </div>
           )}
 
-          {editing && (
-            <form className={styles.inlineForm} onSubmit={handleSubmit}>
-              <input
-                type="number"
-                min={0}
-                max={5000}
-                step={1}
-                className={styles.smallInput}
-                placeholder="例: 1029"
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                aria-label="任意のレート入力"
-              />
-              <button type="submit" className={styles.smallPrimaryButton}>
-                保存
-              </button>
-              <button
-                type="button"
-                className={styles.smallSecondaryButton}
-                onClick={() => setEditing(false)}
-              >
-                閉じる
-              </button>
-            </form>
-          )}
-        </div>
+        {editing && (
+          <form className={styles.inlineForm} onSubmit={handleSubmit}>
+            <input
+              type="number"
+              min={0}
+              max={5000}
+              step={1}
+              className={styles.smallInput}
+              placeholder="例: 1029"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              aria-label="任意のレート入力"
+            />
+            <button type="submit" className={styles.smallPrimaryButton}>
+              保存
+            </button>
+            <button
+              type="button"
+              className={styles.smallSecondaryButton}
+              onClick={() => setEditing(false)}
+            >
+              閉じる
+            </button>
+          </form>
+        )}
       </div>
 
-      <div className={styles.summaryCard}>
-        <div className={styles.summaryLabel}>次の色までの目標（Algorithm）</div>
-        <div className={styles.summaryValue}>
-          {displayedRatingValue === null ? (
-            <span>
-              {officialRating?.status === 'unrated' ? '茶（400+）' : '公式レート未取得'}
-            </span>
-          ) : tier.nextTierLabelJa && tier.nextTierMinRating !== null ? (
-            <span>
-              {tier.nextTierLabelJa}（{tier.nextTierMinRating}+）
-            </span>
-          ) : (
-            <span>最上位帯（赤）</span>
-          )}
+      <div className={styles.heroRight}>
+        <div className={styles.goalHeader}>
+          <span className={styles.goalTitle}>
+            {displayedRatingValue === null
+              ? officialRating?.status === 'unrated'
+                ? '目標：茶色（400）'
+                : '次の色までの目標'
+              : tier.nextTierLabelJa && tier.nextTierMinRating !== null
+                ? `目標：${tier.nextTierLabelJa}色（${tier.nextTierMinRating}）`
+                : '最上位ランク（赤）'}
+          </span>
+          <span className={styles.goalRemaining}>
+            {pointsToNext !== null && tier.nextTierLabelJa
+              ? `あと ${pointsToNext} pt`
+              : displayedRatingValue !== null
+                ? '達成済み'
+                : '—'}
+          </span>
         </div>
-        <div className={styles.summarySub}>
-          {pointsToNext !== null && tier.nextTierLabelJa
-            ? `あと ${pointsToNext} pt（目標: ${tier.nextTierMinRating}）`
-            : officialRating?.status === 'unrated'
-              ? 'Rated コンテスト参加後に公式レートが表示されます'
-              : '公式レート取得成功時に目標との差分を表示します'}
+
+        <div
+          className={styles.progressTrack}
+          role="progressbar"
+          aria-label="次の色までの進捗"
+          aria-valuenow={progressPercent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
+          <div
+            className={styles.progressFill}
+            data-tier={tier.id}
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
+
+        <div className={styles.progressScale}>
+          <span>
+            {displayedRatingValue !== null ? `${tier.minRating} (${tier.labelJa})` : '0'}
+          </span>
+          <span>
+            {displayedRatingValue !== null ? `${progressPercent}%` : '公式レート未取得'}
+          </span>
+          <span>
+            {tier.nextTierMinRating !== null && tier.nextTierLabelJa
+              ? `${tier.nextTierMinRating} (${tier.nextTierLabelJa})`
+              : '2800+'}
+          </span>
         </div>
       </div>
     </section>

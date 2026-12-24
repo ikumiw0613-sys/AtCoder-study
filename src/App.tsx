@@ -19,17 +19,49 @@ import {
   saveUserCache,
   USER_CACHE_SCHEMA_VERSION,
 } from './services/storage';
-import { analyzeUserPerformance } from './domain/analyze';
+import {
+  analyzeUserPerformance,
+  type ProblemAttemptStatus,
+} from './domain/analyze';
 import { compareWithTarget, type BenchmarksPayload } from './domain/compare';
+import { getRatingTier } from './domain/difficulty';
 import { recommendProblems } from './domain/recommend';
+import { Sidebar, type PageId } from './components/Sidebar';
 import { UserInput } from './components/UserInput';
 import { RatingSummary } from './components/RatingSummary';
 import { Recommendations } from './components/Recommendations';
 import { Analysis } from './components/Analysis';
 import { LearningHistory } from './components/LearningHistory';
+import { Settings } from './components/Settings';
+import { MenuIcon, RefreshIcon } from './components/Icons';
 import styles from './App.module.css';
 
-type ActiveTab = 'home' | 'analysis' | 'history';
+const RECENT_STATUS_LABELS: Record<ProblemAttemptStatus, string> = {
+  contest_ac: '本番AC',
+  upsolve_ac: '後日AC',
+  practice_ac: '練習AC',
+  unsolved: '未AC',
+  unsubmitted: '未提出',
+};
+
+const PAGE_TITLES: Record<PageId, { title: string; subtitle: string }> = {
+  home: {
+    title: 'ホーム',
+    subtitle: '今日取り組むべき問題と次の色までの進捗',
+  },
+  analysis: {
+    title: '分析',
+    subtitle: '難易度別・分野別の成績と強化優先度',
+  },
+  history: {
+    title: '学習履歴',
+    subtitle: '問題単位に整理された取り組み記録（JST）',
+  },
+  settings: {
+    title: '設定',
+    subtitle: 'ユーザー切替・データ同期・キャッシュ管理',
+  },
+};
 
 export function App() {
   const [catalog, setCatalog] = useState<LoadedCatalog | null>(null);
@@ -42,7 +74,8 @@ export function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [isFetchingRating, setIsFetchingRating] = useState(false);
   const [progress, setProgress] = useState<FetchProgress | null>(null);
-  const [activeTab, setActiveTab] = useState<ActiveTab>('home');
+  const [activePage, setActivePage] = useState<PageId>('home');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -117,7 +150,6 @@ export function App() {
     );
   }, [catalog, analysis, comparison, userCache, officialRatingValue]);
 
-  // If loaded from an older cache without officialRating, fetch it automatically in the background
   useEffect(() => {
     if (!userCache || userCache.officialRating !== null || isLoading || isFetchingRating) {
       return;
@@ -162,11 +194,10 @@ export function App() {
         fetchedCount: 0,
         totalCount: useIncremental ? userCache.submissions.length : 0,
         mode: useIncremental ? 'incremental' : 'full',
-        message: useIncremental ? '前回の続きから差分を取得中...' : '提出履歴・公式レートを取得中...',
+        message: useIncremental ? '差分を取得中...' : '提出履歴・公式レートを取得中...',
       });
 
       try {
-        // Fetch official Algorithm rating and contests metadata (with 3-tier fallback)
         const ratingPromise = fetchOfficialAlgorithmRating(userId, fetch, controller.signal);
 
         if (contests.length === 0) {
@@ -242,6 +273,7 @@ export function App() {
   const handleClearCache = useCallback(() => {
     clearUserCache();
     setUserCache(null);
+    setActivePage('home');
     setNotice('保存済みキャッシュを削除しました。');
     setError(null);
   }, []);
@@ -274,175 +306,317 @@ export function App() {
     [userCache],
   );
 
+  const displayTier = getRatingTier(officialRatingValue ?? userCache?.manualRating ?? null);
+  const pageHeader = PAGE_TITLES[activePage];
+  const isOnboarding = userCache === null && activePage !== 'settings';
+
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <h1 className={styles.title}>AlgoNote</h1>
-          <p className={styles.subtitle}>
-            次の色に行くために、今の自分に何が足りないのかを明らかにする
-          </p>
+    <div className={styles.shell}>
+      <header className={styles.mobileTopBar}>
+        <div className={styles.mobileBrandGroup}>
+          <button
+            type="button"
+            className={styles.mobileMenuBtn}
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="メニューを開く"
+            aria-expanded={mobileMenuOpen}
+          >
+            <MenuIcon />
+          </button>
+          <span className={styles.mobileLogo} aria-hidden="true">
+            AN
+          </span>
+          <span className={styles.mobileTitle}>AlgoNote</span>
         </div>
-        {catalog && (
-          <div className={styles.catalogBadge}>
-            カタログ: {catalog.meta.contestRange}（{catalog.meta.totalProblems.toLocaleString()}問 /
-            タグ付き {catalog.meta.taggedProblems.toLocaleString()}問）
+
+        {userCache && (
+          <div className={styles.mobileTopActions}>
+            <button
+              type="button"
+              className={styles.mobileSyncBtn}
+              disabled={isLoading}
+              onClick={() => handleFetch(userCache.userId, false)}
+              aria-label="データを更新"
+            >
+              <RefreshIcon size={14} />
+              <span>{isLoading ? '更新中' : '更新'}</span>
+            </button>
           </div>
         )}
       </header>
 
-      <main className={styles.main}>
-        {catalogError && (
-          <div className={styles.errorBanner} role="alert">
-            {catalogError}
-          </div>
-        )}
+      <Sidebar
+        activePage={activePage}
+        onSelectPage={setActivePage}
+        userId={userCache?.userId ?? null}
+        officialRating={userCache?.officialRating ?? null}
+        manualRating={userCache?.manualRating ?? null}
+        historyCount={analysis?.learningHistory.length ?? 0}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+      />
 
-        <UserInput
-          initialUserId={userCache?.userId ?? ''}
-          isLoading={isLoading}
-          progress={progress}
-          hasCacheForCurrentUser={userCache !== null}
-          cacheUpdatedAt={userCache?.updatedAt ?? null}
-          onFetch={handleFetch}
-          onCancel={handleCancel}
-          onClearCache={handleClearCache}
-        />
+      <main className={styles.contentArea}>
+        <div className={styles.contentInner}>
+          {catalogError && (
+            <div className={styles.errorBanner} role="alert">
+              {catalogError}
+            </div>
+          )}
 
-        {error && (
-          <div className={styles.errorBanner} role="alert">
-            {error}
-          </div>
-        )}
+          {isOnboarding ? (
+            <>
+              {error && (
+                <div className={styles.errorBanner} role="alert">
+                  {error}
+                </div>
+              )}
+              {notice && (
+                <div className={styles.noticeBanner} role="status">
+                  {notice}
+                </div>
+              )}
+              <UserInput
+                initialUserId=""
+                isLoading={isLoading}
+                progress={progress}
+                onFetch={handleFetch}
+                onCancel={handleCancel}
+              />
+            </>
+          ) : (
+            <>
+              <header className={styles.pageHead}>
+                <div>
+                  <h1 className={styles.pageTitle}>{pageHeader.title}</h1>
+                  <p className={styles.pageSubtitle}>{pageHeader.subtitle}</p>
+                </div>
 
-        {notice && (
-          <div className={styles.noticeBanner} role="status">
-            {notice}
-          </div>
-        )}
+                {userCache && (
+                  <div className={styles.headActions}>
+                    <span className={styles.userChip}>
+                      <span
+                        className={styles.userChipDot}
+                        data-tier={displayTier.id}
+                        aria-hidden="true"
+                      />
+                      <span>{userCache.userId}</span>
+                    </span>
+                    {isLoading ? (
+                      <button
+                        type="button"
+                        className={styles.iconButton}
+                        onClick={handleCancel}
+                      >
+                        中断
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className={styles.iconButton}
+                        onClick={() => handleFetch(userCache.userId, false)}
+                        title="最新の提出履歴と公式レートを取得"
+                      >
+                        <RefreshIcon size={14} />
+                        <span>更新</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+              </header>
 
-        {userCache && analysis && comparison && recommendation && catalog && (
-          <>
-            <nav className={styles.tabBar} aria-label="表示領域の切り替え">
-              <button
-                type="button"
-                className={styles.tabButton}
-                aria-current={activeTab === 'home' ? 'page' : undefined}
-                onClick={() => setActiveTab('home')}
-              >
-                ホーム
-              </button>
-              <button
-                type="button"
-                className={styles.tabButton}
-                aria-current={activeTab === 'analysis' ? 'page' : undefined}
-                onClick={() => setActiveTab('analysis')}
-              >
-                分析
-              </button>
-              <button
-                type="button"
-                className={styles.tabButton}
-                aria-current={activeTab === 'history' ? 'page' : undefined}
-                onClick={() => setActiveTab('history')}
-              >
-                学習履歴 ({analysis.learningHistory.length})
-              </button>
-            </nav>
+              {isLoading && progress && (
+                <div className={styles.progressBarBox} role="status" aria-live="polite">
+                  <span className={styles.progressPill}>
+                    {progress.mode === 'incremental' ? '差分取得' : '全件取得'}
+                  </span>
+                  <span>{progress.message}</span>
+                </div>
+              )}
 
-            {activeTab === 'home' && (
-              <div className={styles.stack}>
-                <RatingSummary
-                  userId={userCache.userId}
-                  officialRating={userCache.officialRating}
-                  manualRating={userCache.manualRating}
-                  estimatedRating={analysis.estimatedRating}
+              {error && (
+                <div className={styles.errorBanner} role="alert">
+                  {error}
+                </div>
+              )}
+
+              {notice && (
+                <div className={styles.noticeBanner} role="status">
+                  {notice}
+                </div>
+              )}
+
+              {activePage === 'home' &&
+                userCache &&
+                analysis &&
+                comparison &&
+                recommendation &&
+                catalog && (
+                  <>
+                    {/* 1. 現在のレートと次の色までの進捗 */}
+                    <RatingSummary
+                      officialRating={userCache.officialRating}
+                      manualRating={userCache.manualRating}
+                      estimatedRating={analysis.estimatedRating}
+                      isFetchingRating={isFetchingRating}
+                      onRetryOfficialRating={handleRetryOfficialRating}
+                      onSaveManualRating={handleSaveManualRating}
+                    />
+
+                    {/* 2. 優先して強化すべき分野 */}
+                    <section className={styles.sectionBlock} aria-label="優先して強化すべき分野">
+                      <div className={styles.sectionHeaderRow}>
+                        <h2 className={styles.sectionHeading}>優先して強化すべき分野</h2>
+                        <button
+                          type="button"
+                          className={styles.textButton}
+                          onClick={() => setActivePage('analysis')}
+                        >
+                          詳しい分析を見る →
+                        </button>
+                      </div>
+
+                      {comparison.hasSufficientData ? (
+                        <div className={styles.focusGrid}>
+                          {comparison.priorityCategories.slice(0, 3).map((item, idx) => (
+                            <div key={item.categoryId} className={styles.focusCard}>
+                              <div className={styles.focusCardTop}>
+                                <span className={styles.focusRank}>優先 {idx + 1}</span>
+                                {item.rateGap !== null && (
+                                  <span className={styles.focusGap}>
+                                    {Math.round(item.rateGap * 100) > 0 ? '+' : ''}
+                                    {Math.round(item.rateGap * 100)} pt
+                                  </span>
+                                )}
+                              </div>
+                              <div className={styles.focusName}>{item.labelJa}</div>
+                              <div className={styles.focusStat}>
+                                解決率{' '}
+                                {item.userSolveRate !== null
+                                  ? `${Math.round(item.userSolveRate * 100)}%`
+                                  : '—'}{' '}
+                                · 未AC {item.userUnsolvedCount}問
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className={styles.panel}>
+                          <p className={styles.mutedText}>
+                            各分野 5 問以上の挑戦履歴が揃うと優先強化分野が表示されます。
+                          </p>
+                        </div>
+                      )}
+                    </section>
+
+                    {/* 3. 今日のおすすめ問題 3 問 */}
+                    <Recommendations
+                      recommendation={recommendation}
+                      tags={catalog.tags}
+                    />
+
+                    {/* 4. 直近の学習状況 */}
+                    <section className={styles.panel} aria-label="直近の学習状況">
+                      <div className={styles.sectionHeaderRow} style={{ marginBottom: 10 }}>
+                        <h2 className={styles.panelTitle} style={{ margin: 0 }}>
+                          直近の学習状況
+                        </h2>
+                        <button
+                          type="button"
+                          className={styles.textButton}
+                          onClick={() => setActivePage('history')}
+                        >
+                          学習履歴をすべて見る →
+                        </button>
+                      </div>
+
+                      <div className={styles.recentStatsBar}>
+                        <span>
+                          ABC 解決{' '}
+                          <strong>
+                            {analysis.overall.solvedCount} / {analysis.overall.attemptedCount}
+                          </strong>{' '}
+                          問
+                        </span>
+                        <span>
+                          本番AC <strong>{analysis.overall.contestAcCount}</strong> 問
+                        </span>
+                        <span>
+                          練習・後日AC{' '}
+                          <strong>
+                            {analysis.overall.practiceAcCount + analysis.overall.upsolveAcCount}
+                          </strong>{' '}
+                          問
+                        </span>
+                        <span>
+                          未AC <strong>{analysis.overall.unsolvedCount}</strong> 問
+                        </span>
+                      </div>
+
+                      {analysis.learningHistory.length > 0 ? (
+                        <ul className={styles.recentList}>
+                          {analysis.learningHistory.slice(0, 4).map((item) => (
+                            <li key={item.problemId} className={styles.recentItem}>
+                              <div className={styles.recentLeft}>
+                                <span className={styles.mono}>{item.dateJst}</span>
+                                <a
+                                  href={item.officialUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className={styles.inlineLink}
+                                >
+                                  {item.contestName} {item.problemIndex} — {item.title}
+                                </a>
+                              </div>
+                              <span
+                                className={styles.statusBadge}
+                                data-status={item.status}
+                              >
+                                {RECENT_STATUS_LABELS[item.status]}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className={styles.mutedText}>まだ学習履歴がありません。</p>
+                      )}
+                    </section>
+                  </>
+                )}
+
+              {activePage === 'analysis' && analysis && comparison && (
+                <Analysis analysis={analysis} comparison={comparison} />
+              )}
+
+              {activePage === 'history' && analysis && catalog && (
+                <LearningHistory
+                  items={analysis.learningHistory}
+                  dailyHistory={analysis.dailyHistory}
+                  tags={catalog.tags}
+                />
+              )}
+
+              {activePage === 'settings' && (
+                <Settings
+                  userCache={userCache}
+                  catalogMeta={catalog?.meta ?? null}
+                  contestsCount={contests.length}
+                  benchmarkStatus={
+                    benchmarks === null ? 'unloaded' : benchmarks.meta.status
+                  }
+                  isLoading={isLoading}
                   isFetchingRating={isFetchingRating}
+                  progress={progress}
+                  onFetch={handleFetch}
+                  onCancel={handleCancel}
+                  onClearCache={handleClearCache}
                   onRetryOfficialRating={handleRetryOfficialRating}
                   onSaveManualRating={handleSaveManualRating}
                 />
-
-                <Recommendations
-                  recommendation={recommendation}
-                  tags={catalog.tags}
-                />
-
-                <section className={styles.card}>
-                  <h2 className={styles.sectionTitle}>優先して強化する分野（第1階層）</h2>
-                  {comparison.hasSufficientData ? (
-                    <div className={styles.priorityRow}>
-                      {comparison.priorityCategories.slice(0, 3).map((item, idx) => (
-                        <div key={item.categoryId} className={styles.priorityCard}>
-                          <div className={styles.summaryLabel}>優先候補 {idx + 1}</div>
-                          <div className={styles.priorityTitle}>{item.labelJa}</div>
-                          <div className={styles.summarySub}>{item.reason}</div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className={styles.mutedText}>
-                      データ不足のため優先分野はまだ確定していません（各分野 5 問以上の挑戦で表示されます）。
-                    </p>
-                  )}
-                </section>
-
-                <section className={styles.card}>
-                  <h2 className={styles.sectionTitle}>学習サマリ</h2>
-                  <div className={styles.kpiRow}>
-                    <div className={styles.kpiItem}>
-                      <span className={styles.kpiLabel}>ABC 解決数</span>
-                      <strong className={styles.kpiValue}>
-                        {analysis.overall.solvedCount} / {analysis.overall.attemptedCount} 問
-                      </strong>
-                    </div>
-                    <div className={styles.kpiItem}>
-                      <span className={styles.kpiLabel}>本番AC</span>
-                      <strong className={styles.kpiValue}>{analysis.overall.contestAcCount} 問</strong>
-                    </div>
-                    <div className={styles.kpiItem}>
-                      <span className={styles.kpiLabel}>練習・後日AC</span>
-                      <strong className={styles.kpiValue}>
-                        {analysis.overall.practiceAcCount + analysis.overall.upsolveAcCount} 問
-                      </strong>
-                    </div>
-                    <div className={styles.kpiItem}>
-                      <span className={styles.kpiLabel}>未AC（挑戦済み）</span>
-                      <strong className={styles.kpiValue}>{analysis.overall.unsolvedCount} 問</strong>
-                    </div>
-                  </div>
-                  <div className={styles.quickLinks}>
-                    <button
-                      type="button"
-                      className={styles.secondaryButton}
-                      onClick={() => setActiveTab('analysis')}
-                    >
-                      分野別・難易度別の詳細を見る
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.secondaryButton}
-                      onClick={() => setActiveTab('history')}
-                    >
-                      最近の学習履歴を見る
-                    </button>
-                  </div>
-                </section>
-              </div>
-            )}
-
-            {activeTab === 'analysis' && (
-              <Analysis analysis={analysis} comparison={comparison} />
-            )}
-
-            {activeTab === 'history' && (
-              <LearningHistory
-                items={analysis.learningHistory}
-                dailyHistory={analysis.dailyHistory}
-                tags={catalog.tags}
-              />
-            )}
-          </>
-        )}
+              )}
+            </>
+          )}
+        </div>
       </main>
     </div>
   );

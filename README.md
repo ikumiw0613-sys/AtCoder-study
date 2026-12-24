@@ -30,7 +30,8 @@ AtCoder の提出履歴と問題カタログを組み合わせ、難易度別・
 
 - **問題カタログ管理**：ABC001〜ABC489（全 3,061 問）を事前変換した軽量 JSON で読み込み
 - **提出履歴の差分取得・キャッシュ**：AtCoder Problems API から 500 件単位・1.2 秒間隔で安全に取得し、LocalStorage に最小フィールドでキャッシュ
-- **現在地・次の色表示**：AtCoder 公式プロフィール（`?contestType=algo`）から Algorithm の最新 Rated レートを Vercel Functions（`/api/rating`）経由で自動取得し、現在の色・目標レート・残りポイントを表示（Heuristic と厳密に区別。取得失敗時に推定値を公式レートとして扱わない）
+- **現在地・次の色表示**：AtCoder 公式プロフィール（`?contestType=algo`）から Algorithm の最新 Rated レートを Vercel Functions（`/api/rating`）経由で自動取得し、AtCoder レーティングカラーと進捗プログレスバーで次の色までの距離を可視化（Heuristic と厳密に区別。取得失敗時に推定値を公式レートとして扱わない）
+- **SaaS ダッシュボード UI**：初期版 `main` の濃紺サイドバー（`#18192d`）・紫アクセント（`#5637cf`）・白パネル基調を継承し、初回オンボーディング・ホーム・分析・学習履歴・設定の 4 画面構成（モバイルは折りたたみドロワー対応）へ整理
 - **本人の成績分析**：問題単位の提出集約、5 状態分類（本番AC / 本番未AC→後日AC / 練習AC / 未AC / 未提出）、難易度帯別・分野別の解決実績、JST 学習履歴（日別・問題別）
 - **目標レート帯との比較分析**：目標群との解決率差・出題頻度・サンプル数・信頼性を踏まえた優先強化分野の算出、および比較統計未提供時の本人成績フォールバック
 - **根拠のある問題推薦**：弱点克服・得点安定化・ステップアップの 3 枠で未AC問題を決定論的に選定し、ネタバレ防止の折りたたみ理由付きで提示
@@ -102,11 +103,14 @@ flowchart LR
 │   └── generate_benchmarks.py # 目標レート帯統計集計・LOO/時系列交差検証スクリプト
 ├── src/
 │   ├── components/
+│   │   ├── Icons.tsx
+│   │   ├── Sidebar.tsx
 │   │   ├── UserInput.tsx
 │   │   ├── RatingSummary.tsx
 │   │   ├── Recommendations.tsx
 │   │   ├── Analysis.tsx
-│   │   └── LearningHistory.tsx
+│   │   ├── LearningHistory.tsx
+│   │   └── Settings.tsx
 │   ├── domain/
 │   │   ├── difficulty.ts
 │   │   ├── analyze.ts

@@ -1,6 +1,13 @@
 import { useState } from 'react';
-import type { RecommendationResult } from '../domain/recommend';
+import { getRatingTier } from '../domain/difficulty';
+import type { RecommendationResult, RecommendationSlotId } from '../domain/recommend';
 import type { TagDefinition } from '../types';
+import {
+  ExternalLinkIcon,
+  ShieldCheckIcon,
+  TargetIcon,
+  TrendUpIcon,
+} from './Icons';
 import styles from '../App.module.css';
 
 interface RecommendationsProps {
@@ -9,11 +16,17 @@ interface RecommendationsProps {
 }
 
 const SOURCE_LABELS: Record<RecommendationResult['baseRatingSource'], string> = {
-  official: '公式 Algorithm レート基準',
-  manual: '手動設定レート基準',
-  estimated_fallback: '提出履歴からの参考値基準（公式レート未取得時フォールバック）',
-  default_beginner: '入門基準（Difficulty 400 付近）',
+  official: '公式レート基準',
+  manual: '手動レート基準',
+  estimated_fallback: '提出履歴の参考値基準',
+  default_beginner: '入門基準',
 };
+
+function SlotIcon({ slotId }: { slotId: RecommendationSlotId }) {
+  if (slotId === 'weakness') return <TargetIcon size={13} />;
+  if (slotId === 'stabilize') return <ShieldCheckIcon size={13} />;
+  return <TrendUpIcon size={13} />;
+}
 
 export function Recommendations({
   recommendation,
@@ -22,15 +35,12 @@ export function Recommendations({
   const [revealedTags, setRevealedTags] = useState<Record<string, boolean>>({});
 
   return (
-    <section className={styles.card} aria-label="今日のおすすめ問題">
-      <div className={styles.sectionHeader}>
-        <div>
-          <h2 className={styles.sectionTitle}>今日のおすすめ問題（3 問）</h2>
-          <p className={styles.mutedText}>
-            選定基準: <strong>{SOURCE_LABELS[recommendation.baseRatingSource]}</strong>（
-            基準値 {recommendation.baseRatingUsed}）。ネタバレ防止のため、アルゴリズム名は既定で非表示にしています。
-          </p>
-        </div>
+    <section className={styles.sectionBlock} aria-label="今日のおすすめ問題">
+      <div className={styles.sectionHeaderRow}>
+        <h2 className={styles.sectionHeading}>今日のおすすめ問題</h2>
+        <span className={styles.sectionSubtle}>
+          {SOURCE_LABELS[recommendation.baseRatingSource]}（{recommendation.baseRatingUsed}）
+        </span>
       </div>
 
       {recommendation.shortfallMessage && (
@@ -43,40 +53,47 @@ export function Recommendations({
         <div className={styles.recGrid}>
           {recommendation.items.map((item) => {
             const showTags = Boolean(revealedTags[item.problem.problemId]);
+            const diffTier = getRatingTier(item.problem.displayDifficulty);
             return (
               <article key={item.problem.problemId} className={styles.recCard}>
                 <div className={styles.recTop}>
                   <span className={styles.slotBadge} data-slot={item.slotId}>
-                    {item.slotLabelJa}
+                    <SlotIcon slotId={item.slotId} />
+                    <span>{item.slotLabelJa}</span>
                   </span>
-                  <span className={styles.diffBadge}>
-                    Difficulty {item.problem.displayDifficulty ?? '未設定'}
+                  <span className={styles.diffPill}>
+                    <span className={styles.diffDot} data-tier={diffTier.id} aria-hidden="true" />
+                    <span>
+                      Diff {item.problem.displayDifficulty ?? '未設定'}
+                    </span>
                   </span>
                 </div>
 
-                <h3 className={styles.recTitle}>
-                  {item.problem.contestName} {item.problem.problemIndex} — {item.problem.title}
-                </h3>
+                <div className={styles.recCodeRow}>
+                  <span className={styles.problemCode}>
+                    {item.problem.contestName} {item.problem.problemIndex}
+                  </span>
+                  {item.previouslyAttempted && (
+                    <span className={styles.retryChip}>リベンジ</span>
+                  )}
+                </div>
+
+                <h3 className={styles.recTitle}>{item.problem.title}</h3>
 
                 <p className={styles.recPurpose}>{item.purposeSummary}</p>
 
-                {item.previouslyAttempted && (
-                  <p className={styles.retryNote}>※ 過去に提出済み・未AC のリベンジ問題</p>
-                )}
-
-                <div className={styles.recActions}>
-                  <a
-                    href={item.problem.officialUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.primaryLinkButton}
-                  >
-                    AtCoder で解きに行く ↗
-                  </a>
-                </div>
+                <a
+                  href={item.problem.officialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.solveLinkBtn}
+                >
+                  <span>問題を解く</span>
+                  <ExternalLinkIcon size={14} />
+                </a>
 
                 <details className={styles.recDetails}>
-                  <summary>推薦理由を見る（分野名を含む場合があります）</summary>
+                  <summary>推薦理由を見る（ネタバレ注意）</summary>
                   <p className={styles.recReason}>{item.reasonDetail}</p>
                   {item.relaxationNote && (
                     <p className={styles.mutedText}>補足: {item.relaxationNote}</p>
@@ -93,7 +110,7 @@ export function Recommendations({
                           }))
                         }
                       >
-                        {showTags ? '問題タグを隠す' : '問題タグ（ネタバレ）を表示する'}
+                        {showTags ? '問題タグを隠す' : '問題タグ（ネタバレ）を表示'}
                       </button>
                       {showTags && (
                         <div className={styles.tagList}>

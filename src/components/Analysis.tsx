@@ -101,19 +101,16 @@ export function Analysis({ analysis, comparison }: AnalysisProps) {
 
   return (
     <div className={styles.stack}>
-      <section className={styles.card}>
+      <section className={styles.panel}>
         <div className={styles.sectionHeader}>
           <div>
-            <h2 className={styles.sectionTitle}>
+            <h2 className={styles.panelTitle}>
               目標レート帯との比較・強化優先分野
             </h2>
             <p className={styles.mutedText}>
-              モード:{' '}
-              <strong>
-                {comparison.mode === 'benchmark_comparison'
-                  ? `目標レート帯比較（${comparison.targetLabel}）`
-                  : `本人成績フォールバック（${comparison.scopeLabel}基準）`}
-              </strong>
+              {comparison.mode === 'benchmark_comparison'
+                ? `目標レート帯比較（${comparison.targetLabel}）`
+                : `本人成績フォールバック（${comparison.scopeLabel}基準）`}
             </p>
           </div>
           {comparison.cohort && (
@@ -204,8 +201,8 @@ export function Analysis({ analysis, comparison }: AnalysisProps) {
         )}
       </section>
 
-      <section className={styles.card}>
-        <h2 className={styles.sectionTitle}>全体の解答実績（ABC 問題カタログ基準）</h2>
+      <section className={styles.panel}>
+        <h2 className={styles.panelTitle}>全体の解答実績（ABC 問題カタログ基準）</h2>
         <div className={styles.kpiRow}>
           <div className={styles.kpiItem}>
             <span className={styles.kpiLabel}>挑戦問題数</span>
@@ -238,8 +235,8 @@ export function Analysis({ analysis, comparison }: AnalysisProps) {
         </p>
       </section>
 
-      <section className={styles.card}>
-        <h2 className={styles.sectionTitle}>難易度帯別の成績</h2>
+      <section className={styles.panel}>
+        <h2 className={styles.panelTitle}>難易度帯別の成績</h2>
         <p className={styles.mutedText}>
           分母＝その難易度帯で1回以上提出した問題数、分子＝ACした問題数（未提出は分母に含みません）。
           難易度未設定の {analysis.missingDifficultyCount} 問は除外しています。
@@ -247,10 +244,10 @@ export function Analysis({ analysis, comparison }: AnalysisProps) {
         <BucketTable rows={analysis.byDifficultyBand} firstColumnLabel="Difficulty 帯" />
       </section>
 
-      <section className={styles.card}>
+      <section className={styles.panel}>
         <div className={styles.sectionHeader}>
           <div>
-            <h2 className={styles.sectionTitle}>分野別の問題解決実績</h2>
+            <h2 className={styles.panelTitle}>分野別の問題解決実績</h2>
             <p className={styles.mutedText}>
               {useScopedCategories && analysis.comparableScope
                 ? `現在地付近（${analysis.comparableScope.label}）に難易度を揃えて集計しています。`

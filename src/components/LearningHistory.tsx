@@ -55,8 +55,8 @@ export function LearningHistory({
 
   if (items.length === 0) {
     return (
-      <section className={styles.card}>
-        <h2 className={styles.sectionTitle}>学習履歴</h2>
+      <section className={styles.panel}>
+        <h2 className={styles.panelTitle}>学習履歴</h2>
         <p className={styles.mutedText}>
           ABC 問題カタログに一致する提出履歴がまだありません。
         </p>
@@ -66,12 +66,12 @@ export function LearningHistory({
 
   return (
     <div className={styles.stack}>
-      <section className={styles.card}>
+      <section className={styles.panel}>
         <div className={styles.sectionHeader}>
           <div>
-            <h2 className={styles.sectionTitle}>学習履歴（日本時間 / JST）</h2>
+            <h2 className={styles.panelTitle}>学習履歴（日本時間 / JST）</h2>
             <p className={styles.mutedText}>
-              同一問題への複数提出は 1 問として集約しています（全 {items.length.toLocaleString()} 問）。
+              同一問題への複数提出は 1 問として集約（全 {items.length.toLocaleString()} 問）
             </p>
           </div>
           <div className={styles.filterRow}>

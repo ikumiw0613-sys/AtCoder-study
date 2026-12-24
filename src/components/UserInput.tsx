@@ -6,22 +6,20 @@ interface UserInputProps {
   initialUserId: string;
   isLoading: boolean;
   progress: FetchProgress | null;
-  hasCacheForCurrentUser: boolean;
-  cacheUpdatedAt: string | null;
   onFetch: (userId: string, forceFullRefresh: boolean) => void;
   onCancel: () => void;
-  onClearCache: () => void;
 }
 
+/**
+ * Focused onboarding form shown on first visit before an AtCoder ID is registered.
+ * Once a user is registered, switching users and cache controls live in Settings.
+ */
 export function UserInput({
   initialUserId,
   isLoading,
   progress,
-  hasCacheForCurrentUser,
-  cacheUpdatedAt,
   onFetch,
   onCancel,
-  onClearCache,
 }: UserInputProps) {
   const [userId, setUserId] = useState(initialUserId);
 
@@ -32,43 +30,35 @@ export function UserInput({
     onFetch(trimmed, false);
   };
 
-  const trimmed = userId.trim();
-
   return (
-    <section className={styles.card} aria-label="AtCoder ID 入力">
-      <form className={styles.inputForm} onSubmit={handleSubmit}>
-        <div className={styles.inputGroup}>
-          <label htmlFor="atcoder-id-input" className={styles.label}>
-            AtCoder ID
-          </label>
+    <div className={styles.onboardingWrap}>
+      <section className={styles.onboardingCard} aria-label="AtCoder ID 入力">
+        <span className={styles.onboardingBadge}>AtCoder 色変支援</span>
+        <h1 className={styles.onboardingTitle}>次の色へ、今日解く3問を。</h1>
+        <p className={styles.onboardingDesc}>
+          AtCoder ID を入力するだけで、公式 Algorithm レートと提出履歴から強化すべき分野とおすすめ問題を提案します。
+        </p>
+
+        <form className={styles.onboardingForm} onSubmit={handleSubmit}>
           <input
             id="atcoder-id-input"
             type="text"
-            className={styles.textInput}
-            placeholder="例: chokudai"
+            className={styles.onboardingInput}
+            placeholder="AtCoder ID を入力（例: Ikupika）"
+            aria-label="AtCoder ID"
             value={userId}
             onChange={(e) => setUserId(e.target.value)}
             disabled={isLoading}
             autoComplete="username"
+            autoFocus
           />
-        </div>
-        <div className={styles.inputActions}>
           <button
             type="submit"
             className={styles.primaryButton}
-            disabled={isLoading || !trimmed}
+            disabled={isLoading || !userId.trim()}
           >
-            {isLoading ? '取得中...' : hasCacheForCurrentUser ? '差分を更新' : '分析を開始'}
+            {isLoading ? '取得中...' : '分析をはじめる'}
           </button>
-          {hasCacheForCurrentUser && !isLoading && (
-            <button
-              type="button"
-              className={styles.secondaryButton}
-              onClick={() => trimmed && onFetch(trimmed, true)}
-            >
-              全件再取得
-            </button>
-          )}
           {isLoading && (
             <button
               type="button"
@@ -78,35 +68,17 @@ export function UserInput({
               中断
             </button>
           )}
-          {hasCacheForCurrentUser && !isLoading && (
-            <button
-              type="button"
-              className={styles.ghostButton}
-              onClick={onClearCache}
-            >
-              キャッシュ削除
-            </button>
-          )}
-        </div>
-      </form>
+        </form>
 
-      {isLoading && progress && (
-        <div className={styles.progressBox} role="status" aria-live="polite">
-          <span className={styles.progressBadge}>
-            {progress.mode === 'incremental' ? '差分取得' : '全件取得'}
-          </span>
-          <span>{progress.message}</span>
-          <span className={styles.mutedText}>
-            （AtCoder Problems API の負荷配慮のため1.2秒間隔で取得します）
-          </span>
-        </div>
-      )}
-
-      {!isLoading && cacheUpdatedAt && (
-        <p className={styles.metaLine}>
-          キャッシュ最終更新: {new Date(cacheUpdatedAt).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' })} (JST)
-        </p>
-      )}
-    </section>
+        {isLoading && progress && (
+          <div className={styles.progressBarBox} role="status" aria-live="polite" style={{ marginTop: 14 }}>
+            <span className={styles.progressPill}>
+              {progress.mode === 'incremental' ? '差分取得' : '全件取得'}
+            </span>
+            <span>{progress.message}</span>
+          </div>
+        )}
+      </section>
+    </div>
   );
 }
