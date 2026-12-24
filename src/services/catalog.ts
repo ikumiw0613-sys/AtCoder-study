@@ -3,6 +3,7 @@ import type {
   ProblemCatalogPayload,
   TagCatalogPayload,
 } from '../types';
+import type { BenchmarksPayload } from '../domain/compare';
 
 export async function loadCatalog(
   fetchImpl: typeof fetch = fetch,
@@ -37,4 +38,20 @@ export async function loadCatalog(
     categories: tagsPayload.categories ?? [],
     tags: tagsPayload.tags ?? {},
   };
+}
+
+export async function loadBenchmarks(
+  fetchImpl: typeof fetch = fetch,
+): Promise<BenchmarksPayload | null> {
+  try {
+    const res = await fetchImpl('/data/benchmarks.json');
+    if (!res.ok) return null;
+    const payload = (await res.json()) as BenchmarksPayload;
+    if (!payload?.meta || !Array.isArray(payload.cohorts)) {
+      return null;
+    }
+    return payload;
+  } catch {
+    return null;
+  }
 }

@@ -4,10 +4,24 @@ import {
   type PerformanceBucket,
   type PersonalAnalysisResult,
 } from '../domain/analyze';
+import type { ComparisonResult, ReliabilityLevel } from '../domain/compare';
 import styles from '../App.module.css';
 
 interface AnalysisProps {
   analysis: PersonalAnalysisResult;
+  comparison: ComparisonResult;
+}
+
+const RELIABILITY_LABELS: Record<ReliabilityLevel, string> = {
+  high: '信頼性: 高',
+  medium: '信頼性: 中',
+  low: '信頼性: 低（参考）',
+};
+
+function formatGap(gap: number | null): string {
+  if (gap === null) return '—';
+  const pts = Math.round(gap * 100);
+  return `${pts > 0 ? '+' : ''}${pts} pt`;
 }
 
 function formatRate(rate: number | null): string {
@@ -76,7 +90,7 @@ function BucketTable({
   );
 }
 
-export function Analysis({ analysis }: AnalysisProps) {
+export function Analysis({ analysis, comparison }: AnalysisProps) {
   const [useScopedCategories, setUseScopedCategories] = useState(true);
   const [showTagBreakdown, setShowTagBreakdown] = useState(false);
 
@@ -87,6 +101,109 @@ export function Analysis({ analysis }: AnalysisProps) {
 
   return (
     <div className={styles.stack}>
+      <section className={styles.card}>
+        <div className={styles.sectionHeader}>
+          <div>
+            <h2 className={styles.sectionTitle}>
+              目標レート帯との比較・強化優先分野
+            </h2>
+            <p className={styles.mutedText}>
+              モード:{' '}
+              <strong>
+                {comparison.mode === 'benchmark_comparison'
+                  ? `目標レート帯比較（${comparison.targetLabel}）`
+                  : `本人成績フォールバック（${comparison.scopeLabel}基準）`}
+              </strong>
+            </p>
+          </div>
+          {comparison.cohort && (
+            <span className={styles.catalogBadge}>
+              比較対象: {comparison.cohort.sampleUsers}人 / {comparison.cohort.totalUserProblemPairs}ペア（概念実証規模）
+            </span>
+          )}
+        </div>
+
+        {comparison.mode === 'personal_fallback' && comparison.unavailableReason && (
+          <div className={styles.noticeBanner} role="status">
+            <strong>比較統計未ロード（フォールバック動作中）：</strong>
+            {comparison.unavailableReason}
+          </div>
+        )}
+
+        {!comparison.hasSufficientData ? (
+          <p className={styles.bodyText}>
+            データ不足のため優先ランキングを生成していません（{comparison.scopeLabel} で各分野{' '}
+            {MIN_SAMPLE_SIZE} 問以上の挑戦が必要です）。
+          </p>
+        ) : (
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>優先順位 / 分野</th>
+                  <th>本人解決率</th>
+                  <th>
+                    {comparison.mode === 'benchmark_comparison'
+                      ? '目標群解決率'
+                      : '同難易度帯平均'}
+                  </th>
+                  <th>差</th>
+                  <th>挑戦数 / 未AC</th>
+                  <th>根拠・信頼性</th>
+                </tr>
+              </thead>
+              <tbody>
+                {comparison.priorityCategories.map((item, idx) => (
+                  <tr key={item.categoryId}>
+                    <td>
+                      <strong>
+                        {idx + 1}. {item.labelJa}
+                      </strong>
+                    </td>
+                    <td className={styles.num}>
+                      {formatRate(
+                        comparison.mode === 'benchmark_comparison' &&
+                          item.userContestSolveRate !== null
+                          ? item.userContestSolveRate
+                          : item.userSolveRate,
+                      )}
+                    </td>
+                    <td className={styles.num}>{formatRate(item.baselineRate)}</td>
+                    <td className={styles.num}>
+                      <strong>{formatGap(item.rateGap)}</strong>
+                    </td>
+                    <td className={styles.num}>
+                      {item.userAttemptedCount}問 / 未AC {item.userUnsolvedCount}
+                    </td>
+                    <td>
+                      <div>{item.reason}</div>
+                      <span className={styles.insufficientTag}>
+                        {RELIABILITY_LABELS[item.reliability]}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {comparison.insufficientCategories.length > 0 && (
+          <details className={styles.detailsBox}>
+            <summary>
+              データ不足のためランキング対象外の分野（{comparison.insufficientCategories.length} 分野）
+            </summary>
+            <ul className={styles.bulletList}>
+              {comparison.insufficientCategories.map((item) => (
+                <li key={item.categoryId}>
+                  <strong>{item.labelJa}</strong>：{item.reason}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </section>
+
       <section className={styles.card}>
         <h2 className={styles.sectionTitle}>全体の解答実績（ABC 問題カタログ基準）</h2>
         <div className={styles.kpiRow}>

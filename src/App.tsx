@@ -5,7 +5,7 @@ import type {
   LoadedCatalog,
   UserCacheData,
 } from './types';
-import { loadCatalog } from './services/catalog';
+import { loadBenchmarks, loadCatalog } from './services/catalog';
 import { fetchContests, fetchUserSubmissions } from './services/atcoder';
 import {
   clearUserCache,
@@ -16,6 +16,7 @@ import {
   USER_CACHE_SCHEMA_VERSION,
 } from './services/storage';
 import { analyzeUserPerformance } from './domain/analyze';
+import { compareWithTarget, type BenchmarksPayload } from './domain/compare';
 import { UserInput } from './components/UserInput';
 import { RatingSummary } from './components/RatingSummary';
 import { Analysis } from './components/Analysis';
@@ -26,6 +27,7 @@ type ActiveTab = 'home' | 'analysis' | 'history';
 
 export function App() {
   const [catalog, setCatalog] = useState<LoadedCatalog | null>(null);
+  const [benchmarks, setBenchmarks] = useState<BenchmarksPayload | null>(null);
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const [contests, setContests] = useState<ContestInfo[]>([]);
   const [userCache, setUserCache] = useState<UserCacheData | null>(() => loadUserCache().data);
@@ -49,6 +51,10 @@ export function App() {
           );
         }
       });
+
+    loadBenchmarks().then((loadedBench) => {
+      if (active) setBenchmarks(loadedBench);
+    });
 
     const cachedContests = loadContestsCache();
     if (cachedContests) {
@@ -81,6 +87,11 @@ export function App() {
       participatedContestIds: userCache.participatedContestIds,
     });
   }, [catalog, userCache, contests]);
+
+  const comparison = useMemo(() => {
+    if (!analysis) return null;
+    return compareWithTarget(analysis, benchmarks);
+  }, [analysis, benchmarks]);
 
   const handleFetch = useCallback(
     async (userId: string, forceFullRefresh: boolean) => {
@@ -233,7 +244,7 @@ export function App() {
           </div>
         )}
 
-        {userCache && analysis && catalog && (
+        {userCache && analysis && comparison && catalog && (
           <>
             <nav className={styles.tabBar} aria-label="表示領域の切り替え">
               <button
@@ -270,6 +281,25 @@ export function App() {
                   estimatedRating={analysis.estimatedRating}
                   onSaveManualRating={handleSaveManualRating}
                 />
+
+                <section className={styles.card}>
+                  <h2 className={styles.sectionTitle}>優先して強化する分野（第1階層）</h2>
+                  {comparison.hasSufficientData ? (
+                    <div className={styles.priorityRow}>
+                      {comparison.priorityCategories.slice(0, 3).map((item, idx) => (
+                        <div key={item.categoryId} className={styles.priorityCard}>
+                          <div className={styles.summaryLabel}>優先候補 {idx + 1}</div>
+                          <div className={styles.priorityTitle}>{item.labelJa}</div>
+                          <div className={styles.summarySub}>{item.reason}</div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className={styles.mutedText}>
+                      データ不足のため優先分野はまだ確定していません（各分野 5 問以上の挑戦で表示されます）。
+                    </p>
+                  )}
+                </section>
 
                 <section className={styles.card}>
                   <h2 className={styles.sectionTitle}>学習サマリ</h2>
@@ -315,7 +345,9 @@ export function App() {
               </div>
             )}
 
-            {activeTab === 'analysis' && <Analysis analysis={analysis} />}
+            {activeTab === 'analysis' && (
+              <Analysis analysis={analysis} comparison={comparison} />
+            )}
 
             {activeTab === 'history' && (
               <LearningHistory

@@ -600,3 +600,24 @@ body {
   align-items: center;
   gap: 8px;
 }
+
+.priorityRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.priorityCard {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.priorityTitle {
+  font-size: 16px;
+  font-weight: 700;
+}
