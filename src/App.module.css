@@ -1,0 +1,356 @@
+:root {
+  color-scheme: light;
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --border: #d9dde8;
+  --ink: #171a26;
+  --muted: #52586e;
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --danger-bg: #fef2f2;
+  --danger-border: #f5b5b5;
+  --danger-ink: #8a1c1c;
+  --notice-bg: #eff6ff;
+  --notice-border: #bfdbfe;
+  --notice-ink: #1e3a8a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', Meiryo, sans-serif;
+  line-height: 1.55;
+  font-size: 14px;
+}
+
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.title {
+  margin: 0;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.catalogBadge {
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+.main {
+  display: grid;
+  gap: 16px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+
+.sectionTitle {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.bodyText {
+  margin: 0;
+}
+
+.inputForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.inputGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 220px;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.textInput {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 14px;
+  background: #fff;
+}
+
+.inputActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.primaryButton,
+.secondaryButton,
+.ghostButton,
+.smallPrimaryButton,
+.smallSecondaryButton,
+.textButton {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.primaryButton {
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.primaryButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.secondaryButton {
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.ghostButton {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.ghostButton:hover {
+  text-decoration: underline;
+}
+
+.progressBox {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--notice-bg);
+  border: 1px solid var(--notice-border);
+  border-radius: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.progressBadge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--primary);
+  color: #fff;
+}
+
+.mutedText {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.metaLine {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.errorBanner {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger-ink);
+  font-weight: 600;
+}
+
+.noticeBanner {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--notice-bg);
+  border: 1px solid var(--notice-border);
+  color: var(--notice-ink);
+  font-size: 13px;
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.summaryCard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.summaryLabel {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.summaryValue {
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.summarySub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.inlineLink {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.textButton {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--primary);
+  text-decoration: underline;
+  font-size: 12px;
+}
+
+.inlineForm {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.smallInput {
+  width: 96px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-size: 12px;
+}
+
+.smallPrimaryButton {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #fff;
+  font-size: 12px;
+}
+
+.smallSecondaryButton {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--ink);
+  font-size: 12px;
+}
+
+/* Colorblind-safe tier badges: always paired with explicit text labels (灰/茶/緑/水/青/黄/橙/赤) */
+.tierPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid currentColor;
+}
+
+.tierPill[data-tier='unrated'] {
+  color: #4b5563;
+  background: #f3f4f6;
+}
+.tierPill[data-tier='gray'] {
+  color: #4b5563;
+  background: #f3f4f6;
+}
+.tierPill[data-tier='brown'] {
+  color: #7c3f1d;
+  background: #fdf2ea;
+}
+.tierPill[data-tier='green'] {
+  color: #0b6b47;
+  background: #e6f6ef;
+}
+.tierPill[data-tier='cyan'] {
+  color: #0b6e87;
+  background: #e6f6fa;
+}
+.tierPill[data-tier='blue'] {
+  color: #1d4ed8;
+  background: #eaf0ff;
+}
+.tierPill[data-tier='yellow'] {
+  color: #8a6400;
+  background: #fef9e2;
+}
+.tierPill[data-tier='orange'] {
+  color: #b45309;
+  background: #fff3e6;
+}
+.tierPill[data-tier='red'] {
+  color: #b91c1c;
+  background: #feecec;
+}
