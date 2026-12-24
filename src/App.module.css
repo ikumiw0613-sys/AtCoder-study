@@ -621,3 +621,126 @@ body {
   font-size: 16px;
   font-weight: 700;
 }
+
+.recGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.recCard {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.recTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.slotBadge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 5px;
+  border: 1px solid currentColor;
+}
+
+.slotBadge[data-slot='weakness'] {
+  color: #9a3412;
+  background: #fff3e6;
+}
+
+.slotBadge[data-slot='stabilize'] {
+  color: #1d4ed8;
+  background: #eaf0ff;
+}
+
+.slotBadge[data-slot='step_up'] {
+  color: #0b6e87;
+  background: #e6f6fa;
+}
+
+.diffBadge {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 2px 8px;
+}
+
+.recTitle {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.recPurpose {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.retryNote {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9a3412;
+}
+
+.recActions {
+  margin-top: 2px;
+}
+
+.primaryLinkButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 6px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.primaryLinkButton:hover {
+  background: var(--primary-hover);
+}
+
+.recDetails {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.recDetails summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.recReason {
+  margin: 8px 0 4px;
+  color: var(--ink);
+}
+
+.spoilerTagArea {
+  margin-top: 8px;
+  display: grid;
+  gap: 6px;
+}

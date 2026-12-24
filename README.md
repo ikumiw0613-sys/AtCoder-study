@@ -33,7 +33,7 @@ AtCoder の提出履歴と問題カタログを組み合わせ、難易度別・
 - **現在地・次の色表示**：任意入力の公式レート（および Step 2 以降の推定値）から次の色までの差分を表示
 - **本人の成績分析**：問題単位の提出集約、5 状態分類（本番AC / 本番未AC→後日AC / 練習AC / 未AC / 未提出）、難易度帯別・分野別の解決実績、JST 学習履歴（日別・問題別）
 - **目標レート帯との比較分析**：目標群との解決率差・出題頻度・サンプル数・信頼性を踏まえた優先強化分野の算出、および比較統計未提供時の本人成績フォールバック
-- **根拠のある問題推薦**（Step 4 で実装予定）
+- **根拠のある問題推薦**：弱点克服・得点安定化・ステップアップの 3 枠で未AC問題を決定論的に選定し、ネタバレ防止の折りたたみ理由付きで提示
 
 ## 実装状況
 
@@ -42,7 +42,7 @@ AtCoder の提出履歴と問題カタログを組み合わせ、難易度別・
 | Step 1 | 基盤構築（Vite/React/TS/Vitest、カタログ変換、API 取得、キャッシュ、レート表示基盤） | 実装済み |
 | Step 2 | 本人の成績分析（問題単位集約、本番/練習分類、分野別・難易度別分析、学習履歴） | 実装済み |
 | Step 3 | 目標レート帯との比較分析（統計生成スクリプト、比較エンジン、フォールバック、LOO/時系列検証） | 実装済み（実ベンチマーク収集は `robots.txt` 制約により未実施・フォールバック稼働） |
-| Step 4 | 問題推薦（3 枠推薦、ネタバレ防止 UI、推薦理由） | 未実装 |
+| Step 4 | 問題推薦（3 枠推薦、段階的条件緩和、ネタバレ防止 UI、推薦理由） | 実装済み |
 
 ## 技術スタック
 
@@ -70,10 +70,13 @@ AtCoder の提出履歴と問題カタログを組み合わせ、難易度別・
 flowchart LR
   CSV["ABC_problem_catalog.csv"] --> Py["scripts/convert_catalog.py"]
   Py --> JSON["public/data/problems.json\npublic/data/tags.json"]
-  JSON --> App["React + TypeScript SPA"]
+  BenchPy["scripts/generate_benchmarks.py"] --> BJSON["public/data/benchmarks.json"]
+  JSON --> Domain["domain/\n(difficulty / analyze / compare / recommend)"]
+  BJSON --> Domain
   API["AtCoder Problems API\n(v3/user/submissions, contests.json)"] --> Svc["services/atcoder.ts\n(500件ページング・1.2s間隔)"]
   Svc --> Store["LocalStorage\n(最小提出履歴キャッシュ)"]
-  Store --> App
+  Store --> Domain
+  Domain --> UI["React SPA\n(ホーム / 分析 / 学習履歴)"]
 ```
 
 ## ディレクトリ構成
@@ -81,20 +84,43 @@ flowchart LR
 ```text
 .
 ├── public/data/
-│   ├── problems.json          # 正規化済み問題カタログ
-│   └── tags.json              # タグID・日本語表示名・大分類定義
+│   ├── problems.json          # 正規化済み問題カタログ（3,061問）
+│   ├── tags.json              # タグID・日本語表示名・大分類定義（108タグ / 9大分類）
+│   └── benchmarks.json        # 比較ベンチマーク統計（現在 robots.txt 制約により unavailable）
 ├── scripts/
-│   └── convert_catalog.py     # CSV→JSON 事前変換・検証スクリプト
+│   ├── convert_catalog.py     # CSV→JSON 事前変換・検証スクリプト
+│   └── generate_benchmarks.py # 目標レート帯統計集計・LOO/時系列交差検証スクリプト
 ├── src/
-│   ├── components/            # 画面表示・ユーザー操作
-│   ├── domain/                # 純粋なビジネスロジック（React/DOM/API非依存）
-│   ├── services/              # 外部通信・カタログ読込・LocalStorageキャッシュ
+│   ├── components/
+│   │   ├── UserInput.tsx
+│   │   ├── RatingSummary.tsx
+│   │   ├── Recommendations.tsx
+│   │   ├── Analysis.tsx
+│   │   └── LearningHistory.tsx
+│   ├── domain/
+│   │   ├── difficulty.ts
+│   │   ├── analyze.ts
+│   │   ├── compare.ts
+│   │   └── recommend.ts
+│   ├── services/
+│   │   ├── atcoder.ts
+│   │   ├── catalog.ts
+│   │   └── storage.ts
 │   ├── types.ts
 │   ├── App.tsx
 │   ├── App.module.css
 │   └── main.tsx
-├── tests/                     # Vitest 単体テスト
-├── docs/                      # 設計・データソース・検証ドキュメント
+├── tests/
+│   ├── step1.test.ts
+│   ├── step2.test.ts
+│   ├── step3.test.ts
+│   └── step4.test.ts
+├── docs/
+│   ├── architecture.md
+│   ├── data-sources.md
+│   ├── analysis.md
+│   ├── recommendation.md
+│   └── validation.md
 ├── package.json
 ├── tsconfig.json
 └── vite.config.ts
@@ -151,7 +177,10 @@ python scripts/convert_catalog.py --input <path-to-ABC_problem_catalog.csv> --ou
 
 ## 推薦アルゴリズム
 
-Step 4 で実装後に詳細を記載します。
+- 現在地（手動レート → 提出履歴推定 → 入門基準 400）を起点に、**「1. 弱点克服」「2. 得点安定化」「3. ステップアップ」**の 3 枠で未AC・難易度設定ありの問題を重複なし・決定論的に選定します。
+- 候補不足時は難易度幅・分類条件を段階的に緩和し、それでも 3 問未満の場合は水増しせず件数を正直に表示します。
+- ネタバレ防止のため、初期画面では問題名・Difficulty・目的要約・AtCoder 公式リンクのみを表示し、推薦理由およびアルゴリズムタグは段階的に開閉できます。
+- 詳細は [docs/recommendation.md](docs/recommendation.md) および [docs/architecture.md](docs/architecture.md) を参照してください。
 
 ## テスト方法
 
@@ -170,7 +199,7 @@ pnpm build
 
 ## 今後の開発ロードマップ
 
-- Step 2：本人の成績分析（本番/練習分類、分野別・難易度別分析、学習履歴）
-- Step 3：目標レート帯との比較分析（統計集計パイプライン・ギャップ比較・フォールバック）
-- Step 4：根拠のある 3 枠問題推薦・ネタバレ防止 UI
-- 将来構想：5 能力評価、振り返りメモ、別リポジトリの提出コード解析エンジン連携（MVP 対象外）
+- 同意済みユーザーデータまたは AtCoder 公式データセットを利用した実測ベンチマーク統計（`benchmarks.json`）の生成と実データ検証
+- 第三者由来分類（875 問）の再分類（公式解説ベース）または利用条件の明確化
+- 5 能力評価（知識力・発想力・応用力・実装力・再現性）・解答後振り返りメモ
+- 別リポジトリで開発中の提出コード解析エンジン（Python）との連携（MVP 後）

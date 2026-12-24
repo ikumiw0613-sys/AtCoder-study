@@ -17,8 +17,10 @@ import {
 } from './services/storage';
 import { analyzeUserPerformance } from './domain/analyze';
 import { compareWithTarget, type BenchmarksPayload } from './domain/compare';
+import { recommendProblems } from './domain/recommend';
 import { UserInput } from './components/UserInput';
 import { RatingSummary } from './components/RatingSummary';
+import { Recommendations } from './components/Recommendations';
 import { Analysis } from './components/Analysis';
 import { LearningHistory } from './components/LearningHistory';
 import styles from './App.module.css';
@@ -92,6 +94,11 @@ export function App() {
     if (!analysis) return null;
     return compareWithTarget(analysis, benchmarks);
   }, [analysis, benchmarks]);
+
+  const recommendation = useMemo(() => {
+    if (!catalog || !analysis || !comparison || !userCache) return null;
+    return recommendProblems(catalog, analysis, comparison, userCache.manualRating);
+  }, [catalog, analysis, comparison, userCache]);
 
   const handleFetch = useCallback(
     async (userId: string, forceFullRefresh: boolean) => {
@@ -244,7 +251,7 @@ export function App() {
           </div>
         )}
 
-        {userCache && analysis && comparison && catalog && (
+        {userCache && analysis && comparison && recommendation && catalog && (
           <>
             <nav className={styles.tabBar} aria-label="表示領域の切り替え">
               <button
@@ -280,6 +287,11 @@ export function App() {
                   manualRating={userCache.manualRating}
                   estimatedRating={analysis.estimatedRating}
                   onSaveManualRating={handleSaveManualRating}
+                />
+
+                <Recommendations
+                  recommendation={recommendation}
+                  tags={catalog.tags}
                 />
 
                 <section className={styles.card}>
