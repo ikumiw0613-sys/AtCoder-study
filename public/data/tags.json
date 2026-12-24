@@ -1,0 +1,1116 @@
+{
+  "meta": {
+    "schemaVersion": 1,
+    "generatedAt": "2026-12-24T05:04:21.699206+00:00",
+    "totalTags": 108,
+    "totalCategories": 9
+  },
+  "categories": [
+    {
+      "id": "基礎",
+      "labelJa": "基礎",
+      "problemCount": 1040
+    },
+    {
+      "id": "データ処理",
+      "labelJa": "データ処理",
+      "problemCount": 510
+    },
+    {
+      "id": "数学",
+      "labelJa": "数学",
+      "problemCount": 500
+    },
+    {
+      "id": "探索",
+      "labelJa": "探索",
+      "problemCount": 426
+    },
+    {
+      "id": "データ構造",
+      "labelJa": "データ構造",
+      "problemCount": 232
+    },
+    {
+      "id": "考察",
+      "labelJa": "考察",
+      "problemCount": 228
+    },
+    {
+      "id": "DP",
+      "labelJa": "DP",
+      "problemCount": 146
+    },
+    {
+      "id": "グラフ・木",
+      "labelJa": "グラフ・木",
+      "problemCount": 145
+    },
+    {
+      "id": "文字列",
+      "labelJa": "文字列",
+      "problemCount": 21
+    }
+  ],
+  "tags": {
+    "arithmetic": {
+      "id": "arithmetic",
+      "labelJa": "算術・数式",
+      "categories": [
+        "数学",
+        "考察",
+        "探索"
+      ],
+      "problemCount": 195
+    },
+    "base_conversion": {
+      "id": "base_conversion",
+      "labelJa": "基数変換",
+      "categories": [
+        "数学",
+        "探索",
+        "考察"
+      ],
+      "problemCount": 13
+    },
+    "basic_implementation": {
+      "id": "basic_implementation",
+      "labelJa": "基礎実装・条件判定",
+      "categories": [
+        "基礎",
+        "データ処理",
+        "探索"
+      ],
+      "problemCount": 721
+    },
+    "bellman_ford": {
+      "id": "bellman_ford",
+      "labelJa": "Bellman-Ford",
+      "categories": [
+        "グラフ・木",
+        "探索"
+      ],
+      "problemCount": 2
+    },
+    "bfs": {
+      "id": "bfs",
+      "labelJa": "幅優先探索",
+      "categories": [
+        "探索",
+        "グラフ・木",
+        "データ構造"
+      ],
+      "problemCount": 48
+    },
+    "binary_search": {
+      "id": "binary_search",
+      "labelJa": "二分探索",
+      "categories": [
+        "探索",
+        "データ処理",
+        "データ構造"
+      ],
+      "problemCount": 102
+    },
+    "bipartite": {
+      "id": "bipartite",
+      "labelJa": "二部グラフ",
+      "categories": [
+        "グラフ・木",
+        "探索",
+        "考察"
+      ],
+      "problemCount": 13
+    },
+    "bit_dp": {
+      "id": "bit_dp",
+      "labelJa": "bitDP",
+      "categories": [
+        "DP",
+        "グラフ・木",
+        "数学"
+      ],
+      "problemCount": 8
+    },
+    "bitmask_search": {
+      "id": "bitmask_search",
+      "labelJa": "bit全探索",
+      "categories": [
+        "探索",
+        "数学",
+        "考察"
+      ],
+      "problemCount": 24
+    },
+    "bitwise": {
+      "id": "bitwise",
+      "labelJa": "ビット演算",
+      "categories": [
+        "数学",
+        "探索",
+        "考察"
+      ],
+      "problemCount": 38
+    },
+    "bostan_mori": {
+      "id": "bostan_mori",
+      "labelJa": "Bostan–Mori法",
+      "categories": [
+        "数学"
+      ],
+      "problemCount": 2
+    },
+    "canonicalization": {
+      "id": "canonicalization",
+      "labelJa": "標準形・正規化",
+      "categories": [
+        "データ処理",
+        "データ構造",
+        "数学"
+      ],
+      "problemCount": 12
+    },
+    "casework": {
+      "id": "casework",
+      "labelJa": "場合分け",
+      "categories": [
+        "基礎",
+        "数学",
+        "考察"
+      ],
+      "problemCount": 133
+    },
+    "combinatorics": {
+      "id": "combinatorics",
+      "labelJa": "組合せ・数え上げ",
+      "categories": [
+        "数学",
+        "データ処理",
+        "探索"
+      ],
+      "problemCount": 97
+    },
+    "complete_search": {
+      "id": "complete_search",
+      "labelJa": "全探索",
+      "categories": [
+        "探索",
+        "数学",
+        "データ処理"
+      ],
+      "problemCount": 127
+    },
+    "compression": {
+      "id": "compression",
+      "labelJa": "座標圧縮",
+      "categories": [
+        "データ処理",
+        "探索",
+        "データ構造"
+      ],
+      "problemCount": 11
+    },
+    "connected_components": {
+      "id": "connected_components",
+      "labelJa": "連結成分",
+      "categories": [
+        "グラフ・木",
+        "データ構造",
+        "探索"
+      ],
+      "problemCount": 38
+    },
+    "construction": {
+      "id": "construction",
+      "labelJa": "構築",
+      "categories": [
+        "考察",
+        "数学",
+        "基礎"
+      ],
+      "problemCount": 51
+    },
+    "deduplication": {
+      "id": "deduplication",
+      "labelJa": "重複除去",
+      "categories": [
+        "データ処理",
+        "データ構造",
+        "探索"
+      ],
+      "problemCount": 17
+    },
+    "deque": {
+      "id": "deque",
+      "labelJa": "両端キュー",
+      "categories": [
+        "データ構造",
+        "探索",
+        "考察"
+      ],
+      "problemCount": 18
+    },
+    "dfs": {
+      "id": "dfs",
+      "labelJa": "深さ優先探索",
+      "categories": [
+        "探索",
+        "グラフ・木",
+        "DP"
+      ],
+      "problemCount": 68
+    },
+    "digit_dp": {
+      "id": "digit_dp",
+      "labelJa": "桁DP",
+      "categories": [
+        "DP",
+        "数学",
+        "考察"
+      ],
+      "problemCount": 8
+    },
+    "dijkstra": {
+      "id": "dijkstra",
+      "labelJa": "Dijkstra",
+      "categories": [
+        "グラフ・木",
+        "探索",
+        "データ構造"
+      ],
+      "problemCount": 11
+    },
+    "divide_conquer": {
+      "id": "divide_conquer",
+      "labelJa": "分割統治",
+      "categories": [
+        "探索",
+        "DP",
+        "数学"
+      ],
+      "problemCount": 6
+    },
+    "divisors": {
+      "id": "divisors",
+      "labelJa": "約数列挙",
+      "categories": [
+        "数学",
+        "探索",
+        "データ処理"
+      ],
+      "problemCount": 17
+    },
+    "doubling": {
+      "id": "doubling",
+      "labelJa": "ダブリング",
+      "categories": [
+        "グラフ・木",
+        "データ処理",
+        "探索"
+      ],
+      "problemCount": 5
+    },
+    "dp": {
+      "id": "dp",
+      "labelJa": "動的計画法",
+      "categories": [
+        "DP",
+        "探索",
+        "データ処理"
+      ],
+      "problemCount": 129
+    },
+    "euler_tour": {
+      "id": "euler_tour",
+      "labelJa": "Euler Tour",
+      "categories": [
+        "探索",
+        "グラフ・木",
+        "データ処理"
+      ],
+      "problemCount": 3
+    },
+    "exponentiation": {
+      "id": "exponentiation",
+      "labelJa": "繰り返し二乗法",
+      "categories": [
+        "数学",
+        "考察",
+        "グラフ・木"
+      ],
+      "problemCount": 14
+    },
+    "fenwick": {
+      "id": "fenwick",
+      "labelJa": "Fenwick Tree / BIT",
+      "categories": [
+        "データ構造",
+        "データ処理",
+        "探索"
+      ],
+      "problemCount": 16
+    },
+    "fft": {
+      "id": "fft",
+      "labelJa": "畳み込み・FFT",
+      "categories": [
+        "数学",
+        "データ処理",
+        "探索"
+      ],
+      "problemCount": 16
+    },
+    "floyd_warshall": {
+      "id": "floyd_warshall",
+      "labelJa": "Warshall-Floyd",
+      "categories": [
+        "グラフ・木",
+        "探索",
+        "データ処理"
+      ],
+      "problemCount": 9
+    },
+    "frequency": {
+      "id": "frequency",
+      "labelJa": "頻度集計",
+      "categories": [
+        "データ処理",
+        "数学",
+        "考察"
+      ],
+      "problemCount": 131
+    },
+    "functional_graph": {
+      "id": "functional_graph",
+      "labelJa": "関数グラフ・サイクル",
+      "categories": [
+        "グラフ・木",
+        "数学",
+        "探索"
+      ],
+      "problemCount": 13
+    },
+    "game": {
+      "id": "game",
+      "labelJa": "ゲーム理論",
+      "categories": [
+        "考察",
+        "探索",
+        "数学"
+      ],
+      "problemCount": 10
+    },
+    "gcd": {
+      "id": "gcd",
+      "labelJa": "GCD・LCM",
+      "categories": [
+        "数学",
+        "データ処理",
+        "探索"
+      ],
+      "problemCount": 30
+    },
+    "generating_function": {
+      "id": "generating_function",
+      "labelJa": "母関数・形式的冪級数",
+      "categories": [
+        "数学",
+        "データ処理",
+        "データ構造"
+      ],
+      "problemCount": 10
+    },
+    "geometry": {
+      "id": "geometry",
+      "labelJa": "幾何",
+      "categories": [
+        "数学",
+        "探索",
+        "データ処理"
+      ],
+      "problemCount": 62
+    },
+    "graph_pruning": {
+      "id": "graph_pruning",
+      "labelJa": "入次数による枝刈り",
+      "categories": [
+        "グラフ・木",
+        "データ構造",
+        "考察"
+      ],
+      "problemCount": 2
+    },
+    "greedy": {
+      "id": "greedy",
+      "labelJa": "貪欲法",
+      "categories": [
+        "考察",
+        "データ処理",
+        "数学"
+      ],
+      "problemCount": 125
+    },
+    "grid_scan": {
+      "id": "grid_scan",
+      "labelJa": "グリッド走査・座標処理",
+      "categories": [
+        "基礎",
+        "探索",
+        "考察"
+      ],
+      "problemCount": 39
+    },
+    "heap": {
+      "id": "heap",
+      "labelJa": "優先度付きキュー",
+      "categories": [
+        "データ構造",
+        "データ処理",
+        "考察"
+      ],
+      "problemCount": 19
+    },
+    "heavy_light": {
+      "id": "heavy_light",
+      "labelJa": "重軽分解・HL分解",
+      "categories": [
+        "グラフ・木",
+        "基礎"
+      ],
+      "problemCount": 1
+    },
+    "imos": {
+      "id": "imos",
+      "labelJa": "いもす法",
+      "categories": [
+        "データ処理",
+        "数学",
+        "考察"
+      ],
+      "problemCount": 17
+    },
+    "interactive": {
+      "id": "interactive",
+      "labelJa": "インタラクティブ問題",
+      "categories": [
+        "探索",
+        "考察"
+      ],
+      "problemCount": 1
+    },
+    "interval_dp": {
+      "id": "interval_dp",
+      "labelJa": "区間DP",
+      "categories": [
+        "DP",
+        "データ処理"
+      ],
+      "problemCount": 1
+    },
+    "invariant": {
+      "id": "invariant",
+      "labelJa": "不変量",
+      "categories": [
+        "考察",
+        "数学",
+        "データ処理"
+      ],
+      "problemCount": 12
+    },
+    "inverse_permutation": {
+      "id": "inverse_permutation",
+      "labelJa": "逆順列・逆置換",
+      "categories": [
+        "データ処理",
+        "基礎",
+        "考察"
+      ],
+      "problemCount": 6
+    },
+    "knapsack": {
+      "id": "knapsack",
+      "labelJa": "ナップサックDP",
+      "categories": [
+        "DP",
+        "探索",
+        "数学"
+      ],
+      "problemCount": 16
+    },
+    "lazy_segment_tree": {
+      "id": "lazy_segment_tree",
+      "labelJa": "遅延Segment Tree",
+      "categories": [
+        "データ構造",
+        "探索",
+        "データ処理"
+      ],
+      "problemCount": 8
+    },
+    "lazy_update": {
+      "id": "lazy_update",
+      "labelJa": "遅延更新・一括操作",
+      "categories": [
+        "考察",
+        "データ処理",
+        "基礎"
+      ],
+      "problemCount": 30
+    },
+    "lca": {
+      "id": "lca",
+      "labelJa": "最小共通祖先",
+      "categories": [
+        "グラフ・木",
+        "探索",
+        "データ処理"
+      ],
+      "problemCount": 8
+    },
+    "linear_basis": {
+      "id": "linear_basis",
+      "labelJa": "XOR線形基底・ガウス消去",
+      "categories": [
+        "数学"
+      ],
+      "problemCount": 1
+    },
+    "linear_search": {
+      "id": "linear_search",
+      "labelJa": "線形探索",
+      "categories": [
+        "探索",
+        "数学",
+        "基礎"
+      ],
+      "problemCount": 44
+    },
+    "linked_list": {
+      "id": "linked_list",
+      "labelJa": "連結リスト",
+      "categories": [
+        "データ構造",
+        "基礎",
+        "考察"
+      ],
+      "problemCount": 4
+    },
+    "lis": {
+      "id": "lis",
+      "labelJa": "LIS",
+      "categories": [
+        "DP",
+        "探索",
+        "データ処理"
+      ],
+      "problemCount": 5
+    },
+    "manacher": {
+      "id": "manacher",
+      "labelJa": "Manacherの回文探索",
+      "categories": [
+        "文字列",
+        "考察"
+      ],
+      "problemCount": 1
+    },
+    "matching": {
+      "id": "matching",
+      "labelJa": "マッチング",
+      "categories": [
+        "グラフ・木",
+        "探索",
+        "考察"
+      ],
+      "problemCount": 6
+    },
+    "matrix": {
+      "id": "matrix",
+      "labelJa": "行列・線形代数",
+      "categories": [
+        "数学",
+        "DP",
+        "考察"
+      ],
+      "problemCount": 7
+    },
+    "max_flow": {
+      "id": "max_flow",
+      "labelJa": "最大流",
+      "categories": [
+        "グラフ・木",
+        "考察",
+        "探索"
+      ],
+      "problemCount": 11
+    },
+    "median_optimization": {
+      "id": "median_optimization",
+      "labelJa": "中央値による最適化",
+      "categories": [
+        "数学",
+        "データ処理",
+        "データ構造"
+      ],
+      "problemCount": 8
+    },
+    "meet_in_middle": {
+      "id": "meet_in_middle",
+      "labelJa": "半分全列挙",
+      "categories": [
+        "探索",
+        "データ処理",
+        "数学"
+      ],
+      "problemCount": 4
+    },
+    "memoization": {
+      "id": "memoization",
+      "labelJa": "メモ化",
+      "categories": [
+        "DP",
+        "数学",
+        "探索"
+      ],
+      "problemCount": 9
+    },
+    "mergeable_segment_tree": {
+      "id": "mergeable_segment_tree",
+      "labelJa": "マージ可能Segment Tree",
+      "categories": [
+        "数学",
+        "データ構造",
+        "グラフ・木"
+      ],
+      "problemCount": 1
+    },
+    "min_cost_flow": {
+      "id": "min_cost_flow",
+      "labelJa": "最小費用流",
+      "categories": [
+        "グラフ・木"
+      ],
+      "problemCount": 2
+    },
+    "modular": {
+      "id": "modular",
+      "labelJa": "剰余・合同式",
+      "categories": [
+        "数学",
+        "データ処理",
+        "探索"
+      ],
+      "problemCount": 102
+    },
+    "monotonic_stack": {
+      "id": "monotonic_stack",
+      "labelJa": "単調スタック",
+      "categories": [
+        "データ構造",
+        "数学"
+      ],
+      "problemCount": 1
+    },
+    "mst": {
+      "id": "mst",
+      "labelJa": "最小全域木",
+      "categories": [
+        "グラフ・木",
+        "データ処理",
+        "データ構造"
+      ],
+      "problemCount": 6
+    },
+    "offline_query": {
+      "id": "offline_query",
+      "labelJa": "オフラインクエリ",
+      "categories": [
+        "データ処理",
+        "データ構造",
+        "グラフ・木"
+      ],
+      "problemCount": 4
+    },
+    "periodicity": {
+      "id": "periodicity",
+      "labelJa": "周期性",
+      "categories": [
+        "数学",
+        "基礎",
+        "データ処理"
+      ],
+      "problemCount": 27
+    },
+    "permutation_search": {
+      "id": "permutation_search",
+      "labelJa": "順列全探索",
+      "categories": [
+        "探索",
+        "データ処理",
+        "グラフ・木"
+      ],
+      "problemCount": 13
+    },
+    "pigeonhole": {
+      "id": "pigeonhole",
+      "labelJa": "鳩の巣原理",
+      "categories": [
+        "数学",
+        "考察",
+        "探索"
+      ],
+      "problemCount": 9
+    },
+    "polynomial_division": {
+      "id": "polynomial_division",
+      "labelJa": "多項式の除算・係数比較",
+      "categories": [
+        "数学",
+        "考察"
+      ],
+      "problemCount": 1
+    },
+    "polynomial_interpolation": {
+      "id": "polynomial_interpolation",
+      "labelJa": "多項式補間",
+      "categories": [
+        "数学"
+      ],
+      "problemCount": 1
+    },
+    "precomputation": {
+      "id": "precomputation",
+      "labelJa": "前計算・表引き",
+      "categories": [
+        "データ処理",
+        "探索",
+        "基礎"
+      ],
+      "problemCount": 13
+    },
+    "prefix_sum": {
+      "id": "prefix_sum",
+      "labelJa": "累積和",
+      "categories": [
+        "データ処理",
+        "探索",
+        "数学"
+      ],
+      "problemCount": 99
+    },
+    "primes": {
+      "id": "primes",
+      "labelJa": "素数・素因数分解",
+      "categories": [
+        "数学",
+        "探索",
+        "データ処理"
+      ],
+      "problemCount": 18
+    },
+    "probability": {
+      "id": "probability",
+      "labelJa": "確率・期待値",
+      "categories": [
+        "数学",
+        "DP",
+        "探索"
+      ],
+      "problemCount": 19
+    },
+    "queue": {
+      "id": "queue",
+      "labelJa": "キュー",
+      "categories": [
+        "データ構造",
+        "探索",
+        "考察"
+      ],
+      "problemCount": 12
+    },
+    "randomized": {
+      "id": "randomized",
+      "labelJa": "乱択アルゴリズム",
+      "categories": [
+        "探索",
+        "数学"
+      ],
+      "problemCount": 1
+    },
+    "recursion": {
+      "id": "recursion",
+      "labelJa": "再帰",
+      "categories": [
+        "基礎",
+        "DP",
+        "数学"
+      ],
+      "problemCount": 14
+    },
+    "rerooting": {
+      "id": "rerooting",
+      "labelJa": "全方位木DP",
+      "categories": [
+        "DP",
+        "探索",
+        "数学"
+      ],
+      "problemCount": 5
+    },
+    "reverse_processing": {
+      "id": "reverse_processing",
+      "labelJa": "逆順処理",
+      "categories": [
+        "考察",
+        "数学",
+        "データ処理"
+      ],
+      "problemCount": 18
+    },
+    "rolling_hash": {
+      "id": "rolling_hash",
+      "labelJa": "ローリングハッシュ",
+      "categories": [
+        "文字列"
+      ],
+      "problemCount": 1
+    },
+    "run_length": {
+      "id": "run_length",
+      "labelJa": "ランレングス圧縮・連続区間",
+      "categories": [
+        "文字列",
+        "基礎",
+        "データ処理"
+      ],
+      "problemCount": 8
+    },
+    "scc": {
+      "id": "scc",
+      "labelJa": "強連結成分",
+      "categories": [
+        "グラフ・木",
+        "DP",
+        "探索"
+      ],
+      "problemCount": 3
+    },
+    "segment_tree": {
+      "id": "segment_tree",
+      "labelJa": "Segment Tree",
+      "categories": [
+        "データ構造",
+        "データ処理",
+        "探索"
+      ],
+      "problemCount": 47
+    },
+    "set_map": {
+      "id": "set_map",
+      "labelJa": "集合・連想配列",
+      "categories": [
+        "データ構造",
+        "データ処理",
+        "基礎"
+      ],
+      "problemCount": 82
+    },
+    "shortest_path": {
+      "id": "shortest_path",
+      "labelJa": "最短路",
+      "categories": [
+        "グラフ・木",
+        "探索",
+        "データ構造"
+      ],
+      "problemCount": 47
+    },
+    "sieve_multiples": {
+      "id": "sieve_multiples",
+      "labelJa": "倍数列挙・篩",
+      "categories": [
+        "数学",
+        "考察",
+        "データ処理"
+      ],
+      "problemCount": 6
+    },
+    "simulation": {
+      "id": "simulation",
+      "labelJa": "シミュレーション",
+      "categories": [
+        "基礎",
+        "考察",
+        "データ構造"
+      ],
+      "problemCount": 83
+    },
+    "sorting": {
+      "id": "sorting",
+      "labelJa": "ソート",
+      "categories": [
+        "データ処理",
+        "探索",
+        "考察"
+      ],
+      "problemCount": 264
+    },
+    "sparse_table": {
+      "id": "sparse_table",
+      "labelJa": "Sparse Table",
+      "categories": [
+        "データ構造",
+        "数学",
+        "グラフ・木"
+      ],
+      "problemCount": 4
+    },
+    "stack": {
+      "id": "stack",
+      "labelJa": "スタック",
+      "categories": [
+        "データ構造",
+        "基礎",
+        "探索"
+      ],
+      "problemCount": 17
+    },
+    "string_basic": {
+      "id": "string_basic",
+      "labelJa": "文字列処理",
+      "categories": [
+        "基礎",
+        "考察",
+        "データ処理"
+      ],
+      "problemCount": 78
+    },
+    "suffix_array": {
+      "id": "suffix_array",
+      "labelJa": "接尾辞配列",
+      "categories": [
+        "文字列",
+        "DP",
+        "探索"
+      ],
+      "problemCount": 4
+    },
+    "sweep": {
+      "id": "sweep",
+      "labelJa": "掃き出し・走査線",
+      "categories": [
+        "データ処理",
+        "データ構造",
+        "数学"
+      ],
+      "problemCount": 12
+    },
+    "ternary_search": {
+      "id": "ternary_search",
+      "labelJa": "三分探索・単峰性最適化",
+      "categories": [
+        "探索",
+        "数学",
+        "データ処理"
+      ],
+      "problemCount": 3
+    },
+    "topological_sort": {
+      "id": "topological_sort",
+      "labelJa": "トポロジカルソート",
+      "categories": [
+        "グラフ・木",
+        "DP",
+        "考察"
+      ],
+      "problemCount": 6
+    },
+    "transposition": {
+      "id": "transposition",
+      "labelJa": "転置原理",
+      "categories": [
+        "数学",
+        "データ構造",
+        "グラフ・木"
+      ],
+      "problemCount": 1
+    },
+    "tree_diameter": {
+      "id": "tree_diameter",
+      "labelJa": "木の直径",
+      "categories": [
+        "グラフ・木",
+        "探索",
+        "DP"
+      ],
+      "problemCount": 6
+    },
+    "tree_dp": {
+      "id": "tree_dp",
+      "labelJa": "木DP",
+      "categories": [
+        "DP",
+        "探索",
+        "データ構造"
+      ],
+      "problemCount": 21
+    },
+    "trie": {
+      "id": "trie",
+      "labelJa": "Trie",
+      "categories": [
+        "文字列",
+        "基礎",
+        "探索"
+      ],
+      "problemCount": 4
+    },
+    "two_pointers": {
+      "id": "two_pointers",
+      "labelJa": "尺取り法",
+      "categories": [
+        "探索",
+        "データ処理",
+        "数学"
+      ],
+      "problemCount": 42
+    },
+    "two_sat": {
+      "id": "two_sat",
+      "labelJa": "2-SAT・充足可能性",
+      "categories": [
+        "グラフ・木"
+      ],
+      "problemCount": 1
+    },
+    "union_find": {
+      "id": "union_find",
+      "labelJa": "Union-Find",
+      "categories": [
+        "データ構造",
+        "グラフ・木",
+        "探索"
+      ],
+      "problemCount": 25
+    },
+    "z_algorithm": {
+      "id": "z_algorithm",
+      "labelJa": "Z Algorithm",
+      "categories": [
+        "文字列",
+        "探索",
+        "データ処理"
+      ],
+      "problemCount": 5
+    },
+    "zero_one_bfs": {
+      "id": "zero_one_bfs",
+      "labelJa": "0-1 BFS",
+      "categories": [
+        "グラフ・木",
+        "数学"
+      ],
+      "problemCount": 2
+    }
+  }
+}

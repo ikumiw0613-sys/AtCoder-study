@@ -1,0 +1,18 @@
+# Never upload experimental / local / account data with Vercel CLI.
+.git
+.vercel
+node_modules
+dist
+coverage
+data-private
+**/data-private/**
+.env
+.env.*
+**/.env
+**/.env.*
+*.local.json
+**/*.local.json
+*.pem
+*.key
+**/__pycache__/**
+.pytest_cache

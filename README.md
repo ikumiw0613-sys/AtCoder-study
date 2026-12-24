@@ -1,102 +1,228 @@
-# AlgoNote — AtCoder 学習ノート
+# AlgoNote — AtCoder 色変支援・学習分析サービス
 
-AtCoder の過去問をアルゴリズム別に整理し、自分の解答状況を分析しながら学習を進めるための Web アプリです。
+「次の色に行くために、今の自分に何が足りないのかを明らかにする」ための競技プログラミング学習支援 Web アプリです。
+
+> **2026-12-24 第1週** — 既存React版に「今日の1問 → 演習 → 本人結果保存 → 復習／再読込」を追加しました。解析器は独立リポジトリのまま未接続です。弱点順位の試案は合意まで非表示とし、観測可能な実績と根拠のみ表示します。詳細は [第1週の実装・検証](docs/week1.md) を参照してください。
+
+> Note: 従来の単一 `index.html` プロトタイプは `main` ブランチに保持されています。本ブランチでは TypeScript + React + Vite による Step 1〜4 検証用アプリを段階的に構築しています。
+
+## プロダクト概要
+
+AtCoder の提出履歴と問題カタログを組み合わせ、難易度別・分野別の成績分析、目標レート帯とのギャップ比較、根拠のある練習問題推薦を行う Web サービスです。AtCoder ID は任意で、ローカル記録と公開履歴を分離し、、ブラウザ完結型（Vercel で静的公開可能）として設計しています。
 
 ## 開発背景
 
-競技プログラミングでは、単に問題数をこなすだけでは、どのアルゴリズムへの理解が不足しているのか把握しにくいことがあります。
+競技プログラミングでは、単に問題数をこなすだけでは「いつ・どのアルゴリズムを学んだか」「次の色に向けてどの分野・難易度帯を優先すべきか」を客観的に判断しづらい課題があります。AlgoNote は、提出履歴と整理された問題カタログから、今日取り組むべき練習問題を迷わず判断できる体験を目指しています。
 
-AlgoNote は、問題探し・苦手分野の把握・解答時間の計測・復習を一つの画面で行えるようにし、次に何を学ぶべきか判断しやすくすることを目指しています。
+## 解決したい課題
+
+- 過去にいつ、どのアルゴリズムを学習したか分かりづらい
+- 自分の弱点を客観的に把握できない
+- 次の色に到達するために何が必要か分からない
+- 次に解く問題を選ぶ明確な根拠がない
+
+## ターゲットユーザー
+
+- AtCoder で次の色を目指している人（初期検証では緑 → 水色の色変を目指す層を主対象）
+- レートが伸び悩んでいる人
+- 自分の弱点を把握できていない人
+- 練習問題の選定に悩んでいる人
 
 ## 主な機能
 
-| 機能 | 内容 |
-| --- | --- |
-| 問題検索・絞り込み | 問題名、コンテスト、アルゴリズムタグで検索。難易度・進捗・AC 状況で絞り込み |
-| 分類データの取り込み | JSON、CSV、TSV、Markdown の表から問題とタグを登録・更新 |
-| AC 履歴の取得 | AtCoder のユーザー ID を入力し、公開提出履歴から問題ごとの最新 AC と日時（JST）を表示 |
-| 分野別分析・問題推薦 | タグごとの AC 率を集計し、未解決の問題がある分野を優先して推薦 |
-| 解答タイマー | 開始・一時停止・再開・終了・リセット。入力レートに基づく予想解答時間と比較 |
-| AI 質問文の作成 | ヒントのみ、デバッグ、詳しい解説を選択し、自分の考えやコードを含めた質問文を生成・コピー |
-| 復習・ブックマーク | 問題を未着手・解答済み・復習待ちに分け、後から見直す問題を管理 |
+- **問題カタログ管理**：ABC001〜ABC489（全 3,061 問）を事前変換した軽量 JSON で読み込み
+- **提出履歴の差分取得・キャッシュ**：AtCoder Problems API から 500 件単位・1.2 秒間隔で安全に取得し、LocalStorage に最小フィールドでキャッシュ
+- **現在地・次の色表示**：AtCoder 公式プロフィール（`?contestType=algo`）から Algorithm の最新 Rated レートを Vercel Functions（`/api/rating`）経由で自動取得し、AtCoder レーティングカラーと進捗プログレスバーで次の色までの距離を可視化（Heuristic と厳密に区別。取得失敗時に推定値を公式レートとして扱わない）
+- **SaaS ダッシュボード UI**：初期版 `main` の濃紺サイドバー（`#18192d`）・紫アクセント（`#5637cf`）・白パネル基調を継承し、ホーム・苦手分析・問題一覧・復習・学習履歴・設定と演習画面（モバイルは折りたたみドロワー対応）へ整理
+- **本人の成績分析**：問題単位の提出集約、5 状態分類（本番AC / 本番未AC→後日AC / 練習AC / 未AC / 未提出）、難易度帯別・分野別の解決実績、JST 学習履歴（日別・問題別）
+- **目標レート帯との比較分析（既存の検証用エンジン）**：比較用ロジックは保持。第1週の画面では未合意の優先順位を表示せず、確認済みタグの挑戦数・解決率・未計測を表示
+- **今日の1問と復習**：終了確認済み・未AC・直近未提示・復習対象外から難易度に合う1問を選定。固有タグを通常画面や質問文に入れず、苦手克服の明示選択だけ分野を表示
+- **本人演習記録**：タイマー、推定時間（任意取得）、自力AC／ヒントAC／解説AC／未解決、復習期限、ブックマーク、ローカルカタログ取込。結果と公開ACを別管理
 
-## 使い方
+## 実装状況
 
-1. アプリを開きます。初回は ABC・EDPC のサンプル12問を表示します。
-2. 右上の「分類を取り込む」から、分類データを読み込むか貼り付けます。
-3. 「AC履歴」で AtCoder のユーザー ID を入力し、公開提出履歴を取得します。
-4. 「分野別分析」で各分野の AC 率を確認し、問題を選びます。
-5. 問題ごとの「タイマー・AI質問」で解答時間を計測します。必要に応じて生成した質問文を外部の AI に貼り付けて利用できます。
-6. 解答後、進捗を記録し、復習したい問題を「復習待ち」に設定します。
+| Step | 内容 | 状態 |
+| --- | --- | --- |
+| Step 1 | 基盤構築（Vite/React/TS/Vitest、カタログ変換、API 取得、キャッシュ、レート表示基盤） | 実装済み |
+| Step 2 | 本人の成績分析（問題単位集約、本番/練習分類、分野別・難易度別分析、学習履歴） | 実装済み |
+| Step 3 | 目標レート帯との比較分析（統計生成スクリプト、比較エンジン、フォールバック、LOO/時系列検証） | 実装済み（実ベンチマーク収集は `robots.txt` 制約により未実施・フォールバック稼働） |
+| Step 4 | 問題推薦エンジン（3枠、段階的条件緩和） | 既存ロジック保持。第1週UIは今日の1問に変更 |
+| 第1週 | 学習記録・分析の根拠・演習・復習・移行 | 実装済み、固定データによるテストとブラウザ検証 |
 
-AC 履歴は手動で取得・更新します。進捗やブックマークは AC 履歴とは別に管理されます。
-
-### 分類データの形式
-
-CSV の例：
-
-```csv
-url,title,tags,difficulty
-https://atcoder.jp/contests/dp/tasks/dp_a,Frog 1,動的計画法 / 配列,入門
-```
-
-JSON の例：
-
-```json
-[
-  {
-    "url": "https://atcoder.jp/contests/dp/tasks/dp_a",
-    "title": "Frog 1",
-    "tags": ["動的計画法", "配列"],
-    "difficulty": "入門"
-  }
-]
-```
-
-- 必須項目は AtCoder の公式問題 URL です。
-- タイトル・タグ・難易度は任意で、複数のタグを登録できます。
-- 初回取り込み時はサンプルを入れ替え、以後は同じ問題 URL の分類を更新します。既存の進捗やブックマークは引き継ぎます。
-- 別途作成した ABC001〜489 の分類カタログ（全3,061問）は、現時点ではリポジトリに同梱していません。取り込む際は必要に応じて上記の形式に変換してください。現行のアプリではタグの出典や確認状態を保持しないため、元の分類カタログも別途保存し、暫定分類と確認済み分類を区別してください。再配布する場合は各出典の利用条件を確認してください。
-
-## 分析・推薦の仕組み
-
-- 各アルゴリズムの AC 率は、登録された問題のうち AC 履歴が確認できた問題数の割合です。履歴を取得していない場合は、手動の解答済み記録を利用します。
-- 複数のタグを持つ問題は、それぞれの分野で集計します。
-- 3問以上ある分野のうち、AC 率が低く未解決問題のある分野を優先します。該当しない場合は未解決問題から推薦します。
-- 未挑戦の問題も分母に含むため、AC 率は苦手分野を探すための目安であり、習熟度そのものではありません。
-- 予想解答時間は AtCoder Problems が提供する時間推定モデルと入力レーティングを利用します。モデルが存在しない問題は予想時間を表示できません。
-
-## 技術構成
+## 技術スタック
 
 | 技術 | 用途 |
 | --- | --- |
-| HTML / CSS / Vanilla JavaScript | UI、検索、分類データの取り込み、分析、タイマー |
-| Fetch API | AtCoder Problems の公開提出履歴・問題モデルの取得 |
-| LocalStorage | 問題データ、進捗、ブックマーク、タイマー、取得した AC 履歴のブラウザ内保存 |
+| TypeScript (`strict: true`) | 型安全なドメインロジック・UI 実装 |
+| React 19 + Vite 6 | フロントエンド SPA 構築・高速ビルド |
+| CSS Modules | 最小限のスコープ付きスタイリング |
+| Fetch API | AtCoder Problems API・静的 JSON の取得 |
+| LocalStorage | 直近の公開提出履歴キャッシュと利用者別の演習記録・設定、旧記録の安全移行 |
+| Python 3 | CSV 問題カタログの検証・JSON 変換、統計集計 |
+| Vitest | `domain/`・`services/` の単体テスト |
+| pnpm | 依存関係管理 |
+| Vercel（静的ホスティング + 最小限の Vercel Functions） | フロントエンド配信および CORS 制約回避用の `/api/rating`・`/api/contests` |
 
-現時点では、単一の `index.html` で動作する構成です。バックエンド、データベース、外部 AI API や API キーは不要です。AtCoder Problems への通信にはインターネット接続が必要です。取得制限に達した場合は時間をおいて再試行してください。
+## 技術選定の理由
 
-## ローカルで起動
+- **原則フロントエンド完結＋最小限の Vercel Functions**：提出履歴（`v3/user/submissions`）はブラウザから直接取得しつつ、CORS 未許可の AtCoder 公式 Algorithm レート取得（`/api/rating`）と CloudFront CORS キャッシュ不整合のあったコンテスト開催日時取得（`/api/contests`）の 2 エンドポイントのみを、追加フレームワーク不要な Web 標準 `GET(request)` の Vercel Functions として配置しました。ローカル開発（`pnpm dev` / `pnpm preview`）でも Vite ミドルウェアで同じハンドラを共有しています。
+- **最小限の依存関係**：状態管理ライブラリ・ルーティング・UI ライブラリ・バックエンドフレームワークを導入せず、React 標準フックと Fetch API のみで保守性とビルド速度を優先しています。
+- **事前変換 JSON**：3,061 問の CSV パースやタグ正規化を Python スクリプトで事前に完了させることで、ブラウザ負荷とパースバグを排除しています。
 
-```bash
-git clone https://github.com/ikumiw0613-sys/AtCoder-study.git
-cd AtCoder-study
-python -m http.server 8000
+## システム構成図
+
+```mermaid
+flowchart LR
+  CSV["ABC_problem_catalog.csv"] --> Py["scripts/convert_catalog.py"]
+  Py --> JSON["public/data/problems.json\npublic/data/tags.json"]
+  BenchPy["scripts/generate_benchmarks.py"] --> BJSON["public/data/benchmarks.json"]
+  SyncPy["scripts/sync_contests.py"] --> CJSON["public/data/contests.json\n(フォールバック)"]
+  AtCoderWeb["AtCoder 公式\n/users/{id}?contestType=algo"] --> ApiRating["Vercel Function / Vite MW\nGET /api/rating"]
+  ContestsAPI["AtCoder Problems\ncontests.json"] --> ApiContests["Vercel Function / Vite MW\nGET /api/contests"]
+  ApiRating --> App["React SPA + Domain\n(difficulty / analyze / compare / recommend)"]
+  ApiContests --> App
+  CJSON -. "フォールバック" .-> App
+  JSON --> App
+  BJSON --> App
+  SubAPI["AtCoder Problems API\nv3/user/submissions"] --> Svc["services/atcoder.ts\n(500件ページング・1.2s間隔)"]
+  Svc --> Store["LocalStorage\n(最小提出履歴キャッシュ)"]
+  Store --> App
 ```
 
-ブラウザで [http://localhost:8000](http://localhost:8000) を開きます。Python はローカルの HTTP サーバーとしてのみ使用しており、アプリの実装言語ではありません。ビルドやパッケージのインストールは不要です。
+## ディレクトリ構成
 
-## 今後の改善候補
+```text
+.
+├── api/
+│   ├── rating.ts              # Vercel Function: AtCoder 公式 Algorithm レート取得
+│   └── contests.ts            # Vercel Function: コンテスト開催日時プロキシ
+├── public/data/
+│   ├── problems.json          # 正規化済み問題カタログ（3,061問）
+│   ├── tags.json              # タグID・日本語表示名・大分類定義（108タグ / 9大分類）
+│   ├── contests.json          # コンテスト開催日時ベースライン（ABC/ARC/AGC 801大会）
+│   └── benchmarks.json        # 比較ベンチマーク統計（現在 robots.txt 制約により unavailable）
+├── scripts/
+│   ├── convert_catalog.py     # CSV→JSON 事前変換・検証スクリプト
+│   ├── sync_contests.py       # コンテスト開催日時ベースライン生成スクリプト
+│   └── generate_benchmarks.py # 目標レート帯統計集計・LOO/時系列交差検証スクリプト
+├── src/
+│   ├── components/
+│   │   ├── Icons.tsx
+│   │   ├── Sidebar.tsx
+│   │   ├── UserInput.tsx
+│   │   ├── RatingSummary.tsx
+│   │   ├── Recommendations.tsx
+│   │   ├── Analysis.tsx
+│   │   ├── LearningHistory.tsx
+│   │   └── Settings.tsx
+│   ├── domain/
+│   │   ├── difficulty.ts
+│   │   ├── analyze.ts
+│   │   ├── compare.ts
+│   │   └── recommend.ts
+│   ├── services/
+│   │   ├── atcoder.ts
+│   │   ├── catalog.ts
+│   │   └── storage.ts
+│   ├── types.ts
+│   ├── App.tsx
+│   ├── App.module.css
+│   └── main.tsx
+├── tests/
+│   ├── step1.test.ts
+│   ├── step2.test.ts
+│   ├── step3.test.ts
+│   └── step4.test.ts
+├── docs/
+│   ├── architecture.md
+│   ├── data-sources.md
+│   ├── analysis.md
+│   ├── recommendation.md
+│   └── validation.md
+├── package.json
+├── tsconfig.json
+└── vite.config.ts
+```
 
-- 未挑戦と不正解を区別し、難易度や挑戦回数を考慮した苦手分析
-- 分類タグの確認状態・出典を利用した推薦精度の改善
-- 復習間隔や再挑戦履歴を使った学習計画
-- 初見演習でタグを伏せ、復習時に解法を確認するモード
+## 環境構築
 
-## データ・利用上の注意
+- Node.js 22+（確認環境：v24.11.1）
+- pnpm
+- Python 3.11+（確認環境：3.13）
 
-- [AtCoder](https://atcoder.jp/)：問題・提出結果へのリンク
-- [AtCoder Problems](https://kenkoooo.com/atcoder/)（[API ドキュメント](https://github.com/kenkoooo/AtCoderProblems/blob/main/doc/api.md)）：公開提出履歴、問題の時間推定モデル
-- 本アプリは非公式の学習支援ツールです。問題文や公式解説の再配布は行いません。
-- データ取得・AI の利用は各サービスの利用規約および AtCoder のコンテストルールに従ってください。AI 質問文の機能はコンテスト終了後の学習・復習を想定しています。
-- 学習データは使用中のブラウザに保存されるため、別端末への自動同期はありません。ブラウザのサイトデータを削除すると記録が失われます。
+```bash
+pnpm install
+```
+
+## 起動方法
+
+```bash
+pnpm dev
+```
+
+本番ビルドおよびプレビュー：
+
+```bash
+pnpm build
+pnpm preview
+```
+
+## データ取得元
+
+- **AtCoder Problems API**（[公式ドキュメント](https://github.com/kenkoooo/AtCoderProblems/blob/master/doc/api.md)）
+  - 提出履歴：`https://kenkoooo.com/atcoder/atcoder-api/v3/user/submissions`
+  - コンテスト情報：`https://kenkoooo.com/atcoder/resources/contests.json`
+- **問題カタログ**：`ABC_problem_catalog.csv`（ABC001〜ABC489、3,061 問）
+- 利用条件・ライセンス・`robots.txt` の調査詳細は [docs/data-sources.md](docs/data-sources.md) を参照してください。
+
+## データ変換方法
+
+```bash
+python scripts/convert_catalog.py --input <path-to-ABC_problem_catalog.csv> --output-dir public/data
+```
+
+- 問題 ID の重複・必須列を検証します。
+- `Fenwick Tree / BIT` など区切り文字 `/` を含むラベルを破壊せずに正規化します。
+- 再配布ライセンスが未明示の第三者由来分類（875 問）は、公開用 JSON では既定でタグを除外（`third_party_excluded`）し、問題メタデータのみ保持します。
+
+## 分析アルゴリズム
+
+- 難易度は AtCoder Problems 準拠の 400 未満指数補正 `round(400 / exp((400 - raw) / 400))` で正規化し、難易度未設定は `null` として分離します。
+- 提出履歴は `submissionId` で重複排除したうえで**問題単位**に集約し、本番時間 `[start, start + duration)` に基づき「本番AC」「本番未AC→後日AC」「練習AC」「未AC」「未提出（参加・不参加・参加不明を区別）」の 5 状態に分類します。
+- 分野別実績は難易度交絡を避けるため既定で現在地周辺（`±300`）に難易度を揃えて集計し、挑戦数 5 問未満は「サンプル不足」として苦手と断定しません。
+- 比較分析（`src/domain/compare.ts`）は、目標群ベンチマークがある場合は「目標群解決率との差 × 出題頻度重み」で優先分野を算出し、比較統計がない場合は「本人の同一難易度帯平均との差・未AC率・非AC摩擦・出題比率」によるフォールバック分析へ自動切替します。
+- 詳細は [docs/analysis.md](docs/analysis.md) および [docs/validation.md](docs/validation.md) を参照してください。
+
+## 推薦アルゴリズム
+
+- 現在地（手動レート → 提出履歴推定 → 入門基準 400）を起点に、**「1. 弱点克服」「2. 得点安定化」「3. ステップアップ」**の 3 枠で未AC・難易度設定ありの問題を重複なし・決定論的に選定します。
+- 候補不足時は難易度幅・分類条件を段階的に緩和し、それでも 3 問未満の場合は水増しせず件数を正直に表示します。
+- ネタバレ防止のため、初期画面では問題名・Difficulty・目的要約・AtCoder 公式リンクのみを表示し、推薦理由およびアルゴリズムタグは段階的に開閉できます。
+- 詳細は [docs/recommendation.md](docs/recommendation.md) および [docs/architecture.md](docs/architecture.md) を参照してください。
+
+## テスト方法
+
+```bash
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm build
+```
+
+## 制約・既知の課題
+
+- **AtCoder 公式 Algorithm レート取得**：`https://atcoder.jp/users/{userId}?contestType=algo&lang=en` を `/api/rating`（Vercel Functions / Vite ミドルウェア）経由で取得し、最新の Rated Algorithm 結果を使用します（`atcoder.jp/robots.txt` で `Disallow` されている `/users/*/history/` にはアクセスしません）。取得失敗時は「取得失敗」と明示し、推定値を公式レートとして扱いません。
+- **コンテスト開催日時の安定化**：`/api/contests` → 直接 `kenkoooo.com/atcoder/resources/contests.json` → 静的 `public/data/contests.json` の 3 段フォールバックにより、CloudFront CORS キャッシュ不整合による取得失敗を解消しています。
+- **第三者由来タグの除外**：利用・再配布ライセンスが明示されていない 875 問の分類タグは公開成果物から除外しています（詳細は [docs/data-sources.md](docs/data-sources.md)）。
+- **初回取得時間**：提出件数が多いユーザーは 500 件ごとに 1.2 秒のウェイトが入るため、初回取得に数秒〜数十秒かかる場合があります（2 回目以降は差分取得）。
+
+## 今後の開発ロードマップ
+
+- 同意済みユーザーデータまたは AtCoder 公式データセットを利用した実測ベンチマーク統計（`benchmarks.json`）の生成と実データ検証
+- 第三者由来分類（875 問）の再分類（公式解説ベース）または利用条件の明確化
+- 5 能力評価（知識力・発想力・応用力・実装力・再現性）・解答後振り返りメモ
+- 別リポジトリで開発中の提出コード解析エンジン（Python）との連携（MVP 後）
+
+## Vercel 公開
+
+現行React版は [Vercel公開手順](docs/deploy-vercel.md) の設定で配備可能。公開ビルドは `pnpm build:vercel` でデータ検査も実施します。ローカルおよび公開URLのブラウザ保存領域は別です。

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npx --yes pnpm@12.15.0 install --frozen-lockfile",
+  "buildCommand": "npx --yes pnpm@12.15.0 run build:vercel",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/rating.ts": {
+      "maxDuration": 20
+    },
+    "api/contests.ts": {
+      "maxDuration": 20
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ]
+}
