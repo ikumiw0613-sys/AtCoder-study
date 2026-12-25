@@ -17,6 +17,11 @@ export interface CatalogProblem {
   classificationStatus: ClassificationStatus;
   categories: string[];
   tagIds: string[];
+  /** Optional role-separated tag IDs preserved from source CSV when available */
+  mainTagIds?: string[];
+  auxTagIds?: string[];
+  altTagIds?: string[];
+  provisionalTagIds?: string[];
   officialUrl: string;
 }
 
