@@ -23,6 +23,7 @@ import { StudyWorkspace } from './components/StudyWorkspace';
 import { ended } from './domain/study';
 import { LearningHistory } from './components/LearningHistory';
 import { Settings } from './components/Settings';
+import { TemporaryCodeAnalysis } from './components/TemporaryCodeAnalysis';
 import { MenuIcon, RefreshIcon } from './components/Icons';
 import styles from './App.module.css';
 
@@ -41,6 +42,10 @@ const PAGE_TITLES: Record<PageId, { title: string; subtitle: string }> = {
   history: {
     title: '学習履歴',
     subtitle: '問題単位に整理された取り組み記録（JST）',
+  },
+  'code-analysis': {
+    title: 'コード解析',
+    subtitle: '静的解析器の動作確認用（コードと結果は保存しません）',
   },
   settings: {
     title: '設定',
@@ -453,9 +458,12 @@ export function App() {
                 publicRating={officialRatingValue}
               />
             )}
-            {!catalog && !catalogError && activePage !== 'settings' && (
-              <p role="status">問題カタログを読み込み中です…</p>
-            )}
+            {!catalog &&
+              !catalogError &&
+              activePage !== 'settings' &&
+              activePage !== 'code-analysis' && <p role="status">問題カタログを読み込み中です…</p>}
+
+            {activePage === 'code-analysis' && <TemporaryCodeAnalysis />}
 
             {activePage === 'home' && activeCache && analysis && (
               <RatingSummary
