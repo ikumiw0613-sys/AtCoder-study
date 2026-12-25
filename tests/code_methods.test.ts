@@ -144,6 +144,25 @@ describe('固定した algorithm-detector との接続', () => {
     expect(result.algorithms.map((a) => [a.id, a.level])).toEqual([['bfs', 'high']]);
     expect(JSON.stringify(result)).not.toContain('SECRET_NAME');
   });
+  it('隣接マスをリストで並べた BFS も候補に出る', () => {
+    const source = [
+      'from collections import deque',
+      'dist = [[-1] * w for _ in range(h)]',
+      'dist[0][0] = 0',
+      'q = deque([[0, 0]])',
+      'while q:',
+      '    r, c = q.popleft()',
+      '    for nr, nc in [[r, c + 1], [r, c - 1], [r + 1, c], [r - 1, c]]:',
+      '        if 0 <= nr < h and 0 <= nc < w and dist[nr][nc] == -1:',
+      '            dist[nr][nc] = dist[r][c] + 1',
+      '            q.append([nr, nc])',
+    ].join('\n');
+    const result = toAnalyzerResult(
+      study().attempts[0]!,
+      analyzer.analyze({ language: 'python', source }),
+    )!;
+    expect(result.algorithms.map((a) => a.id)).toEqual(['bfs']);
+  });
   it('対象外のコードは候補なし、構文エラーは種類だけを返す', () => {
     const run = (source: string) => analyzer.analyze({ language: 'python', source });
     expect(toAnalyzerResult(study().attempts[0]!, run('print(1)'))?.algorithms).toEqual([]);
