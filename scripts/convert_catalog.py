@@ -106,8 +106,11 @@ def convert_catalog(
             raise ValueError(f"Missing required CSV columns: {sorted(missing_cols)}")
         rows = list(reader)
 
-    # Pass 1: Build reliable tagId -> Japanese label mapping from non-excluded rows
+    # Pass 1: Build canonical label <-> tagId mapping from non-third-party rows
     tag_label_votes: dict[str, collections.Counter[str]] = collections.defaultdict(
+        collections.Counter
+    )
+    label_to_tag_votes: dict[str, collections.Counter[str]] = collections.defaultdict(
         collections.Counter
     )
     tag_category_votes: dict[str, collections.Counter[str]] = collections.defaultdict(
@@ -115,6 +118,32 @@ def convert_catalog(
     )
     tag_problem_counts: collections.Counter[str] = collections.Counter()
     category_counts: collections.Counter[str] = collections.Counter()
+
+    for row in rows:
+        raw_status = row["分類状態"].strip()
+        if raw_status == "第三者データ・暫定" and not include_third_party:
+            continue
+        tids = dedupe_preserve_order(split_delimited(row["全タグID"]))
+        jps: list[str] = []
+        for col in ("主解法", "補助技法", "別解", "暫定タグ"):
+            jps.extend(split_delimited(row[col]))
+        jps = dedupe_preserve_order(jps)
+        if len(tids) == len(jps):
+            for tid, lbl in zip(tids, jps):
+                tag_label_votes[tid][lbl] += 1
+                label_to_tag_votes[lbl][tid] += 1
+
+    canonical_label_to_tid = {
+        lbl: votes.most_common(1)[0][0] for lbl, votes in label_to_tag_votes.items()
+    }
+
+    def map_role_tags(raw_val: str, allowed_tids: set[str]) -> list[str]:
+        mapped: list[str] = []
+        for lbl in split_delimited(raw_val):
+            tid = canonical_label_to_tid.get(lbl)
+            if tid and tid in allowed_tids:
+                mapped.append(tid)
+        return dedupe_preserve_order(mapped)
 
     seen_ids: set[str] = set()
     problems: list[dict[str, Any]] = []
@@ -156,22 +185,21 @@ def convert_catalog(
             classification_status = "third_party_excluded"
             categories: list[str] = []
             tag_ids: list[str] = []
+            main_tag_ids: list[str] = []
+            aux_tag_ids: list[str] = []
+            alt_tag_ids: list[str] = []
+            provisional_tag_ids: list[str] = []
         else:
             classification_status = mapped_status
             categories = dedupe_preserve_order(split_delimited(row["大分類"]))
             tag_ids = dedupe_preserve_order(split_delimited(row["全タグID"]))
+            allowed_tid_set = set(tag_ids)
+            main_tag_ids = map_role_tags(row["主解法"], allowed_tid_set)
+            aux_tag_ids = map_role_tags(row["補助技法"], allowed_tid_set)
+            alt_tag_ids = map_role_tags(row["別解"], allowed_tid_set)
+            provisional_tag_ids = map_role_tags(row["暫定タグ"], allowed_tid_set)
             if tag_ids:
                 tagged_problem_count += 1
-
-            # Extract Japanese labels cleanly
-            jp_labels: list[str] = []
-            for col in ("主解法", "補助技法", "別解", "暫定タグ"):
-                jp_labels.extend(split_delimited(row[col]))
-            jp_labels = dedupe_preserve_order(jp_labels)
-
-            if len(tag_ids) == len(jp_labels):
-                for tid, lbl in zip(tag_ids, jp_labels):
-                    tag_label_votes[tid][lbl] += 1
 
             for cat in categories:
                 category_counts[cat] += 1
@@ -195,6 +223,10 @@ def convert_catalog(
                 "classificationStatus": classification_status,
                 "categories": categories,
                 "tagIds": tag_ids,
+                "mainTagIds": main_tag_ids,
+                "auxTagIds": aux_tag_ids,
+                "altTagIds": alt_tag_ids,
+                "provisionalTagIds": provisional_tag_ids,
                 "officialUrl": official_url,
             }
         )

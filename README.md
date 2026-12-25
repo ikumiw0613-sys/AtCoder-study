@@ -4,14 +4,14 @@
 
 AlgoNote は、AtCoder の提出履歴と自分で記録した演習結果から、次に解く1問を選ぶための Web アプリです。緑から水色を目指す学習者を最初の対象とし、レートに表れにくい成長も追えることを目指します。
 
-**AtCoder ID なしで始められます。** 提出履歴の同期は任意です。現在の分野別分析は問題タグと学習記録に基づきます。提出コードの自動取得・解法の静的解析は未実装です。
+**AtCoder ID なしで始められます。** 提出履歴の同期は任意です。現在の分野別分析・能力評価は問題タグと提出・学習記録に基づきます。提出コードの自動取得・解法の静的解析は未実装です。
 
 ## 使い方
 
 1. **ホーム**で「今日の1問」を選びます。過去の公開提出を反映する場合は、先に設定から AtCoder ID を指定して同期します。
 2. **演習**で公式問題を開き、必要に応じてタイマーや質問文作成を使います。通常と復習では解法タグを伏せます。分野を指定する場合だけ、苦手分析から「苦手克服」を明示的に選びます。
 3. **結果を記録**します。解説AC・未解決は翌日、ヒントACは3日後に復習候補となり、自力ACで復習待ちを解除します。
-4. **苦手分析・学習履歴**で挑戦数、解決状況、初回の自力ACを確認します。データ不足の分野は苦手と断定しません。
+4. **苦手分析・学習履歴**で5軸ステータス、挑戦数、解決状況、初回の自力ACを確認します。データ不足の分野・能力は苦手や低評価と断定しません。
 
 ## 実装の基準
 
@@ -19,17 +19,18 @@ AlgoNote は、AtCoder の提出履歴と自分で記録した演習結果から
 
 | 区分 | 対象 |
 | --- | --- |
-| 実装済み | React 版の演習・復習・履歴同期・10分野50項目の分類・解析結果の受け取り契約 |
+| 実装済み | React 版の演習・復習・履歴同期・10分野50項目の分類・解析結果の受け取り契約・目標非依存の5軸能力評価エンジン（v2）とステータス画面（詳細／検証モーダル含む） |
 | 設計決定・未実装 | 任意の端末内静的解析、IndexedDB への移行、バックアップ、工場による成長表示 |
-| 検証中・未確定 | 弱点の判定閾値、目標レート帯との実測比較、工場の進化条件、解析精度 |
+| 検証中・未確定 | 弱点の判定閾値、目標レート帯との実測比較、5軸内部レートの暫定パラメータおよびUIランク基準のキャリブレーション、工場の進化条件、解析精度 |
 | 保留 | 提出詳細の自動巡回、拡張機能、クラウド同期 |
 
 ## 現在の機能
 
-- **問題カタログ管理**：ABC001〜ABC489（全 3,061 問）を事前変換した軽量 JSON で読み込み
+- **問題カタログ管理**：ABC001〜ABC489（全 3,061 問）を事前変換した軽量 JSON で読み込み（主解法・補助技法・別解・暫定タグの役割を保持、第三者除外 875 問はタグ非公開）
 - **提出履歴の差分取得・キャッシュ**：AtCoder Problems API から 500 件単位・1.2 秒間隔で取得し、LocalStorage に最小フィールドでキャッシュ
 - **現在地・次の色表示**：AtCoder 公式プロフィール（`?contestType=algo`）から Algorithm の最新 Rated レートを Vercel Functions（`/api/rating`）経由で自動取得し、AtCoder レーティングカラーと進捗プログレスバーで次の色までの距離を可視化（Heuristic と厳密に区別。取得失敗時に推定値を公式レートとして扱わない）
 - **画面**：ホーム、苦手分析、問題一覧、復習、学習履歴、設定、演習。モバイルではメニューを折りたたみます。
+- **ステータス画面（5軸能力評価エンジン v2）**：提出コード解析なしで、5軸（知識力・発想力・応用力・実装精度・再現性）の目標非依存な暫定内部レートと UI 暫定ランク（S〜E、未計測はランクなし）、比率対応レーダーチャート（目標変更時アニメーション・`prefers-reduced-motion` 対応）、強化ポイント最大1件を表示。各能力の詳細モーダル（計算式・制約は折りたたみ）および開発者向けの検証情報モーダル（v1 比較・タグ分類切替・カタログ内訳）を分離
 - **本人の成績分析**：問題単位の提出集約、5 状態分類（本番AC / 本番未AC→後日AC / 練習AC / 未AC / 未提出）、難易度帯別・分野別の解決実績、JST 学習履歴（日別・問題別）
 - **目標レート帯との比較分析（既存の検証用エンジン）**：比較用ロジックは保持。第1週の画面では未合意の優先順位を表示せず、確認済みタグの挑戦数・解決率・未計測を表示
 - **今日の1問と復習**：終了確認済み・未AC・直近未提示・復習対象外から難易度に合う1問を選定。固有タグを通常画面や質問文に入れず、苦手克服の明示選択だけ分野を表示
@@ -48,6 +49,15 @@ AlgoNote は、AtCoder の提出履歴と自分で記録した演習結果から
 - 難易度は AtCoder Problems 準拠の 400 未満指数補正 `round(400 / exp((400 - raw) / 400))` で正規化し、難易度未設定は `null` として分離します。
 - 提出履歴は `submissionId` で重複排除したうえで**問題単位**に集約し、本番時間 `[start, start + duration)` に基づき「本番AC」「本番未AC→後日AC」「練習AC」「未AC」「未提出（参加・不参加・参加不明を区別）」の 5 状態に分類します。
 
+### 5軸能力評価エンジン v2（`src/domain/abilities/v2/` / `2.0.0-mvp`）
+
+提出コードの静的解析を行わずに、問題カタログと提出履歴・本人演習記録から、**能力そのものの測定（内部レート）と目標比較を 3 段階に分離**して算出します。
+
+1. **Stage 1（根拠抽出 `v2/extract.ts`）**：提出 ID 重複排除・問題単位集約・独立複数技法判定（別解 `altTagIds`・基礎タグ・単一技法の標準構成ペアを除外し、カタログ内の独立複数技法問題を 653 問 → 230 問に厳格化）。
+2. **Stage 2（目標非依存の内部レート算出 `v2/evaluate.ts`）**：`targetRating` も `currentRating` も受け取らず、AtCoder Difficulty との対応を意識した AlgoNote 独自の暫定内部レート 5 種を算出。固定 150 点上限と不連続な難易度閾値を廃止し、連続指数時間減衰（軸別半減期＋長期下限）、Kish 有効サンプル数、外挿上限付き重み付きロジスティック最尤推定を採用。
+3. **Stage 3（目標比較 `v2/compare.ts`）**：独立関数 `compareAbilitiesToTarget` で目標比較値を算出（目標変更時に内部レート・サンプル数・信頼度・未評価状態は再計算されず一切変化しない）。各能力値は AtCoder 公式レートと同等の統計的意味を持つものではなく、比較値・UI ランクも実力の割合や昇格確率を示すものではありません。
+- **v1 比較検証**：旧方式（`src/domain/abilities/evaluate.ts`）は比較用に保持し、ステータス画面フッターの「検証情報」モーダル内から v2 と並べて確認できます。
+
 **今日の1問**は [chooseProblem](src/domain/study.ts) が選びます。終了確認済みの大会から、解決済み・復習待ち・24時間以内に提示した問題を除き、目標難易度に近い順で選びます。苦手克服では確認済みの対象タグで絞ります。分野の開示は別の演習や再読み込みに引き継ぎません。問題名そのものがヒントになる場合は番号表示を使えます。
 
 [比較分析](src/domain/compare.ts) と [3枠の推薦](src/domain/recommend.ts) は従来の検証用ロジックです。目標群の実測データは未収集で、現在の画面には弱点順位を表示しません。設計の詳細は [分析](docs/analysis.md)・[検証](docs/validation.md)・[推薦](docs/recommendation.md)・[構成](docs/architecture.md) を参照してください。
@@ -62,7 +72,7 @@ AlgoNote は、AtCoder の提出履歴と自分で記録した演習結果から
 | Fetch API | AtCoder Problems API・静的 JSON の取得 |
 | LocalStorage | 直近の公開提出履歴キャッシュと利用者別の演習記録・設定、旧記録の安全移行 |
 | Python 3 | CSV 問題カタログの検証・JSON 変換、統計集計 |
-| Vitest | `domain/`・`services/` の単体テスト |
+| Vitest | `domain/`・`services/`・UI 設定の単体テスト |
 | pnpm | 依存関係管理 |
 | Vercel（静的ホスティング + 最小限の Vercel Functions） | フロントエンド配信および CORS 制約回避用の `/api/rating`・`/api/contests` |
 
@@ -82,7 +92,7 @@ flowchart LR
   SyncPy["scripts/sync_contests.py"] --> CJSON["public/data/contests.json\n(フォールバック)"]
   AtCoderWeb["AtCoder 公式\n/users/{id}?contestType=algo"] --> ApiRating["Vercel Function / Vite MW\nGET /api/rating"]
   ContestsAPI["AtCoder Problems\ncontests.json"] --> ApiContests["Vercel Function / Vite MW\nGET /api/contests"]
-  ApiRating --> App["React SPA + Domain\n(difficulty / analyze / compare / recommend)"]
+  ApiRating --> App["React SPA + Domain\n(difficulty / analyze / abilities v2 / compare / recommend)"]
   ApiContests --> App
   CJSON -. "フォールバック" .-> App
   JSON --> App
@@ -138,7 +148,7 @@ flowchart LR
 │   ├── rating.ts              # Vercel Function: AtCoder 公式 Algorithm レート取得
 │   └── contests.ts            # Vercel Function: コンテスト開催日時プロキシ
 ├── public/data/
-│   ├── problems.json          # 正規化済み問題カタログ（3,061問）
+│   ├── problems.json          # 正規化済み問題カタログ（3,061問・タグ役割保持）
 │   ├── tags.json              # タグID・日本語表示名・大分類定義（108タグ / 9大分類）
 │   ├── contests.json          # コンテスト開催日時ベースライン（ABC/ARC/AGC 801大会）
 │   └── benchmarks.json        # 比較ベンチマーク統計（現在 robots.txt 制約により unavailable）
@@ -154,10 +164,14 @@ flowchart LR
 │   │   ├── RatingSummary.tsx
 │   │   ├── Recommendations.tsx
 │   │   ├── Analysis.tsx
+│   │   ├── AbilityEvaluationPanel.tsx
+│   │   ├── AbilityRadarChart.tsx
+│   │   ├── abilityUiConfig.ts
 │   │   ├── LearningHistory.tsx
 │   │   ├── StudyWorkspace.tsx
 │   │   └── Settings.tsx
 │   ├── domain/
+│   │   ├── abilities/         # 5軸能力評価エンジン（v2 目標非依存内部レート + v1 比較用）
 │   │   ├── difficulty.ts
 │   │   ├── analyze.ts
 │   │   ├── compare.ts
@@ -177,7 +191,12 @@ flowchart LR
 │   ├── step1.test.ts
 │   ├── step2.test.ts
 │   ├── step3.test.ts
-│   └── step4.test.ts
+│   ├── step4.test.ts
+│   ├── rating_and_contests.test.ts
+│   ├── week1.test.ts
+│   ├── abilities.test.ts
+│   ├── abilities_v2.test.ts
+│   └── ability_ui_config.test.ts
 ├── docs/
 │   ├── architecture.md
 │   ├── data-sources.md
@@ -228,7 +247,7 @@ python scripts/convert_catalog.py --input <path-to-ABC_problem_catalog.csv> --ou
 
 - 問題 ID の重複・必須列を検証します。
 - `Fenwick Tree / BIT` など区切り文字 `/` を含むラベルを破壊せずに正規化します。
-- 再配布ライセンスが未明示の第三者由来分類（875 問）は、公開用 JSON では既定でタグを除外（`third_party_excluded`）し、問題メタデータのみ保持します。
+- 主解法・補助技法・別解・暫定タグの役割を保持し、再配布ライセンスが未明示の第三者由来分類（875 問）は公開用 JSON からタグを除外（`third_party_excluded`）して問題メタデータのみ保持します。
 
 ## 検証記録と再現方法
 
@@ -237,6 +256,7 @@ python scripts/convert_catalog.py --input <path-to-ABC_problem_catalog.csv> --ou
 | [第1週の記録](docs/week1.md) | Vitest 40件、型検査、Lint、本番ビルド成功 | 変更前24件に16件追加 |
 | 第1週のブラウザ検証 | Chromium 1280px / 375px で演習、保存・再読込、復習、ID切替、失敗時の表示を確認。仮入力は localStorage に残らなかった | 外部APIは固定応答。同梱3,061問で一覧・分析・演習を確認。実機スマホや学習効果は未検証 |
 | [レートAPI修正 #2](https://github.com/ikumiw0613-sys/AtCoder-study/pull/2) | Node ESM のモジュール解決エラーを修正。HTTP回帰テスト3件を加え計43件、Lint、公開用ビルド成功 | コンパイル後の Node で HTTP 400 / 200 を確認。公開先の実応答は別途確認が必要 |
+| 5軸能力評価エンジン v2・ステータス画面リデザイン（2026-12-25） | Vitest 9ファイル計65件（目標変更不変性・合成ユーザー12パターン・UIランク選定含む）、型検査（App/API）、Lint、本番ビルド、`verify-public`（3,061問・第三者除外875問）、隔離 Chromium ブラウザ確認（1440 / 1280 / 768 / 375px・全計測／一部未計測／全未計測／目標超過／目標変更／詳細＆検証モーダル開閉・既存 `browser_week1` および `--real-catalog`）すべて成功 | 外部APIは固定応答。内部レートの暫定パラメータとUIランク閾値は実ユーザー集団データでの較正および実機スマホ確認が未実施 |
 
 上記は各変更時点の記録です。解析器の安全性や精度はまだ検証していません。
 

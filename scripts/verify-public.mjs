@@ -11,7 +11,7 @@ const {meta,problems}=await read('problems.json');
 assert.equal(meta.includesThirdPartyTags,false,'Third-party classifications cannot be publicly redistributed');
 assert.equal(meta.totalProblems,problems.length);
 assert.equal(new Set(problems.map(p=>p.problemId)).size,problems.length);
-const approvedFields=['problemId','contestId','contestName','problemIndex','title','rawDifficulty','displayDifficulty','classificationStatus','categories','tagIds','officialUrl'];
+const approvedFields=['problemId','contestId','contestName','problemIndex','title','rawDifficulty','displayDifficulty','classificationStatus','categories','tagIds','mainTagIds','auxTagIds','altTagIds','provisionalTagIds','officialUrl'];
 let exclusions=0;
 for(const p of problems){
  assert.ok(Object.keys(p).every(k=>approvedFields.includes(k)),'Unknown or private problem field');
@@ -20,7 +20,7 @@ for(const p of problems){
  assert.ok(!url.username&&!url.password&&!url.search&&!url.hash&&/^\/contests\/[a-z0-9_-]+\/tasks\/[a-z0-9_-]+$/i.test(url.pathname),'Invalid problem URL');
  assert.notEqual(p.classificationStatus,'third_party_provisional','Unapproved third-party tag');
  assert.ok(Array.isArray(p.categories)&&Array.isArray(p.tagIds));
- if(p.classificationStatus==='third_party_excluded'){exclusions++;assert.equal(p.categories.length,0);assert.equal(p.tagIds.length,0)}
+ if(p.classificationStatus==='third_party_excluded'){exclusions++;assert.equal(p.categories.length,0);assert.equal(p.tagIds.length,0);assert.equal((p.mainTagIds??[]).length,0);assert.equal((p.auxTagIds??[]).length,0);assert.equal((p.altTagIds??[]).length,0);assert.equal((p.provisionalTagIds??[]).length,0)}
 }
 assert.equal(exclusions,meta.excludedThirdPartyCount);
 const benchmark=await read('benchmarks.json');
