@@ -167,8 +167,8 @@ importers:
   .:
     dependencies:
       algorithm-detector:
-        specifier: github:ikumiw0613-sys/algorithm-detector#79262e7eec7713c874d5e12d97f9791da488f8a7
-        version: https://codeload.github.com/ikumiw0613-sys/algorithm-detector/tar.gz/79262e7eec7713c874d5e12d97f9791da488f8a7
+        specifier: github:ikumiw0613-sys/algorithm-detector#1981025b264073248be12d9e70701190c1b32f61
+        version: https://codeload.github.com/ikumiw0613-sys/algorithm-detector/tar.gz/1981025b264073248be12d9e70701190c1b32f61
       react:
         specifier: ^19.1.0
         version: 19.3.1
@@ -835,8 +835,8 @@ packages:
   ajv@6.15.0:
     resolution: {integrity: sha512-fgFx7Hfoq60ytK2c7DhnF8jIvzYgOMxfugjLOSMHjLIPgenqa7S7oaagATUq99mV6IYvN2tRmC0wnTYX6iPbMw==}
 
-  algorithm-detector@https://codeload.github.com/ikumiw0613-sys/algorithm-detector/tar.gz/79262e7eec7713c874d5e12d97f9791da488f8a7:
-    resolution: {gitHosted: true, integrity: sha512-oj1j24GnBPRW5bMPwvA77sgYGyuhGJtSxSyS0k0yjmG6LyeQ40ycCOiuBa5LQ++zja529TjN0olvim5tN9x1kQ==, tarball: https://codeload.github.com/ikumiw0613-sys/algorithm-detector/tar.gz/79262e7eec7713c874d5e12d97f9791da488f8a7}
+  algorithm-detector@https://codeload.github.com/ikumiw0613-sys/algorithm-detector/tar.gz/1981025b264073248be12d9e70701190c1b32f61:
+    resolution: {gitHosted: true, integrity: sha512-bTKtm2DvBkTow9f8XX/D5bqI1cFoGN06/tg2OSVtIet+3EmKWcXB1OMpk1gAcsYNcV0OvEkOXkDL8FK3hSisiA==, tarball: https://codeload.github.com/ikumiw0613-sys/algorithm-detector/tar.gz/1981025b264073248be12d9e70701190c1b32f61}
     version: 0.1.0
     engines: {node: 24.x}
 
@@ -2027,7 +2027,7 @@ snapshots:
       json-schema-traverse: 0.4.1
       uri-js: 4.4.1
 
-  algorithm-detector@https://codeload.github.com/ikumiw0613-sys/algorithm-detector/tar.gz/79262e7eec7713c874d5e12d97f9791da488f8a7:
+  algorithm-detector@https://codeload.github.com/ikumiw0613-sys/algorithm-detector/tar.gz/1981025b264073248be12d9e70701190c1b32f61:
     dependencies:
       tree-sitter-python: 0.25.0
       web-tree-sitter: 0.27.3

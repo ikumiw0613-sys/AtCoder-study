@@ -17,7 +17,7 @@
     "build:vercel": "node scripts/verify-public.mjs && pnpm run typecheck:api && tsc --noEmit && vite build && node scripts/verify-public.mjs --dist"
   },
   "dependencies": {
-    "algorithm-detector": "github:ikumiw0613-sys/algorithm-detector#79262e7eec7713c874d5e12d97f9791da488f8a7",
+    "algorithm-detector": "github:ikumiw0613-sys/algorithm-detector#1981025b264073248be12d9e70701190c1b32f61",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "tree-sitter-python": "0.25.0",
