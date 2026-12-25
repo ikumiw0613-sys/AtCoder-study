@@ -1,9 +1,5 @@
 import type { ClassificationStatus } from '../../types';
-import type {
-  TagInclusionMode,
-  TargetBenchmarkConfig,
-  TargetRatingValue,
-} from './types';
+import type { TagInclusionMode, TargetBenchmarkConfig, TargetRatingValue } from './types';
 
 /**
  * PROVISIONAL HYPOTHESIS CONFIGURATIONS (Verification MVP).

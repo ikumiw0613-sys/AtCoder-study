@@ -1,13 +1,7 @@
-import type {
-  LoadedCatalog,
-  ProblemCatalogPayload,
-  TagCatalogPayload,
-} from '../types';
+import type { LoadedCatalog, ProblemCatalogPayload, TagCatalogPayload } from '../types';
 import type { BenchmarksPayload } from '../domain/compare';
 
-export async function loadCatalog(
-  fetchImpl: typeof fetch = fetch,
-): Promise<LoadedCatalog> {
+export async function loadCatalog(fetchImpl: typeof fetch = fetch): Promise<LoadedCatalog> {
   const [problemsRes, tagsRes] = await Promise.all([
     fetchImpl('/data/problems.json'),
     fetchImpl('/data/tags.json'),
@@ -27,9 +21,7 @@ export async function loadCatalog(
     throw new Error('問題カタログのJSON形式が不正です');
   }
 
-  const problemById = new Map(
-    problemsPayload.problems.map((p) => [p.problemId, p]),
-  );
+  const problemById = new Map(problemsPayload.problems.map((p) => [p.problemId, p]));
 
   return {
     meta: problemsPayload.meta,

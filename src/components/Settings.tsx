@@ -1,10 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import type {
-  CatalogMeta,
-  FetchProgress,
-  OfficialRatingInfo,
-  UserCacheData,
-} from '../types';
+import type { CatalogMeta, FetchProgress, OfficialRatingInfo, UserCacheData } from '../types';
 import { RefreshIcon } from './Icons';
 import styles from '../App.module.css';
 
@@ -100,11 +95,7 @@ export function Settings({
               <span>{userCache ? 'ID を反映・差分更新' : '取得を開始'}</span>
             </button>
             {isLoading && (
-              <button
-                type="button"
-                className={styles.secondaryButton}
-                onClick={onCancel}
-              >
+              <button type="button" className={styles.secondaryButton} onClick={onCancel}>
                 中断
               </button>
             )}
@@ -166,7 +157,8 @@ export function Settings({
         <section className={styles.panel}>
           <h2 className={styles.panelTitle}>公式 Algorithm レート設定</h2>
           <p className={styles.panelDesc}>
-            通常は AtCoder 公式プロフィール（Algorithm）から自動取得します。手動入力は必須ではありません。
+            通常は AtCoder
+            公式プロフィール（Algorithm）から自動取得します。手動入力は必須ではありません。
           </p>
 
           <div className={styles.settingsMetaRow}>

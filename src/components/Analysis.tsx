@@ -104,9 +104,7 @@ export function Analysis({ analysis, comparison }: AnalysisProps) {
       <section className={styles.panel}>
         <div className={styles.sectionHeader}>
           <div>
-            <h2 className={styles.panelTitle}>
-              目標レート帯との比較・強化優先分野
-            </h2>
+            <h2 className={styles.panelTitle}>目標レート帯との比較・強化優先分野</h2>
             <p className={styles.mutedText}>
               {comparison.mode === 'benchmark_comparison'
                 ? `目標レート帯比較（${comparison.targetLabel}）`
@@ -115,7 +113,8 @@ export function Analysis({ analysis, comparison }: AnalysisProps) {
           </div>
           {comparison.cohort && (
             <span className={styles.catalogBadge}>
-              比較対象: {comparison.cohort.sampleUsers}人 / {comparison.cohort.totalUserProblemPairs}ペア（概念実証規模）
+              比較対象: {comparison.cohort.sampleUsers}人 /{' '}
+              {comparison.cohort.totalUserProblemPairs}ペア（概念実証規模）
             </span>
           )}
         </div>
@@ -140,9 +139,7 @@ export function Analysis({ analysis, comparison }: AnalysisProps) {
                   <th>優先順位 / 分野</th>
                   <th>本人解決率</th>
                   <th>
-                    {comparison.mode === 'benchmark_comparison'
-                      ? '目標群解決率'
-                      : '同難易度帯平均'}
+                    {comparison.mode === 'benchmark_comparison' ? '目標群解決率' : '同難易度帯平均'}
                   </th>
                   <th>差</th>
                   <th>挑戦数 / 未AC</th>
@@ -188,7 +185,8 @@ export function Analysis({ analysis, comparison }: AnalysisProps) {
         {comparison.insufficientCategories.length > 0 && (
           <details className={styles.detailsBox}>
             <summary>
-              データ不足のためランキング対象外の分野（{comparison.insufficientCategories.length} 分野）
+              データ不足のためランキング対象外の分野（{comparison.insufficientCategories.length}{' '}
+              分野）
             </summary>
             <ul className={styles.bulletList}>
               {comparison.insufficientCategories.map((item) => (
@@ -231,7 +229,8 @@ export function Analysis({ analysis, comparison }: AnalysisProps) {
         </div>
         <p className={styles.metaLine}>
           確認できた参加大会（本番提出あり）: {analysis.overall.participatedContestCount} 大会 ／
-          カタログ一致提出: {analysis.matchedSubmissions.toLocaleString()} 件（ABC外等: {analysis.unmatchedSubmissions.toLocaleString()} 件）
+          カタログ一致提出: {analysis.matchedSubmissions.toLocaleString()} 件（ABC外等:{' '}
+          {analysis.unmatchedSubmissions.toLocaleString()} 件）
         </p>
       </section>
 
@@ -261,7 +260,9 @@ export function Analysis({ analysis, comparison }: AnalysisProps) {
               className={styles.secondaryButton}
               onClick={() => setUseScopedCategories((v) => !v)}
             >
-              {useScopedCategories ? '全難易度で表示' : `${analysis.comparableScope.label} に揃える`}
+              {useScopedCategories
+                ? '全難易度で表示'
+                : `${analysis.comparableScope.label} に揃える`}
             </button>
           )}
         </div>
@@ -272,18 +273,21 @@ export function Analysis({ analysis, comparison }: AnalysisProps) {
           <summary>集計ルールと注意点（第3階層・分析根拠）</summary>
           <ul className={styles.bulletList}>
             <li>
-              <strong>分野別の問題解決実績</strong>として集計しています。問題に複数解法が存在するため、
-              特定のタグ付き問題を AC していても、そのアルゴリズムを使用した・理解しているとは断定しません。
+              <strong>分野別の問題解決実績</strong>
+              として集計しています。問題に複数解法が存在するため、 特定のタグ付き問題を AC
+              していても、そのアルゴリズムを使用した・理解しているとは断定しません。
             </li>
             <li>
               <strong>複数タグ・複数大分類の扱い</strong>：1 問に複数の大分類が付与されている場合、
               該当する各分野に 1 問ずつ計上します。
             </li>
             <li>
-              <strong>未提出の扱い</strong>：未提出の問題は無条件に未 AC とみなさず、解決率の分母に含めていません。
+              <strong>未提出の扱い</strong>：未提出の問題は無条件に未 AC
+              とみなさず、解決率の分母に含めていません。
             </li>
             <li>
-              <strong>第三者データの除外</strong>：再配布ライセンス未明示の {analysis.excludedThirdPartyCount} 問は
+              <strong>第三者データの除外</strong>：再配布ライセンス未明示の{' '}
+              {analysis.excludedThirdPartyCount} 問は
               分類タグを持たないため分野別集計から除外されています（難易度別集計には含まれます）。
             </li>
           </ul>

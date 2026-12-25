@@ -1,15 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { analyzeUserPerformance } from '../src/domain/analyze';
-import {
-  compareWithTarget,
-  type BenchmarksPayload,
-} from '../src/domain/compare';
-import type {
-  CachedSubmission,
-  CatalogProblem,
-  ContestInfo,
-  LoadedCatalog,
-} from '../src/types';
+import { compareWithTarget, type BenchmarksPayload } from '../src/domain/compare';
+import type { CachedSubmission, CatalogProblem, ContestInfo, LoadedCatalog } from '../src/types';
 
 function buildFixtureCatalog(): LoadedCatalog {
   const problems: CatalogProblem[] = [];
@@ -62,7 +54,12 @@ function buildFixtureCatalog(): LoadedCatalog {
     ],
     tags: {
       dp: { id: 'dp', labelJa: '動的計画法', categories: ['DP'], problemCount: 10 },
-      segment_tree: { id: 'segment_tree', labelJa: 'Segment Tree', categories: ['データ構造'], problemCount: 10 },
+      segment_tree: {
+        id: 'segment_tree',
+        labelJa: 'Segment Tree',
+        categories: ['データ構造'],
+        problemCount: 10,
+      },
     },
   };
 }

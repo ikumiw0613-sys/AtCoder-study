@@ -171,7 +171,13 @@ describe('Step 1: LocalStorage cache resilience', () => {
     schemaVersion: USER_CACHE_SCHEMA_VERSION,
     userId: 'alice',
     submissions: [
-      { submissionId: 1, problemId: 'abc300_a', contestId: 'abc300', epochSecond: 1700000000, result: 'AC' },
+      {
+        submissionId: 1,
+        problemId: 'abc300_a',
+        contestId: 'abc300',
+        epochSecond: 1700000000,
+        result: 'AC',
+      },
     ],
     lastFetchedEpochSecond: 1700000000,
     isComplete: true,
@@ -197,7 +203,10 @@ describe('Step 1: LocalStorage cache resilience', () => {
     expect(loadedCorrupt.data).toBeNull();
     expect(loadedCorrupt.warning).toMatch(/破損/);
 
-    storage.setItem('algonote:v1:userCache', JSON.stringify({ ...sampleCache, schemaVersion: 999 }));
+    storage.setItem(
+      'algonote:v1:userCache',
+      JSON.stringify({ ...sampleCache, schemaVersion: 999 }),
+    );
     const loadedOld = loadUserCache(storage);
     expect(loadedOld.data).toBeNull();
     expect(loadedOld.warning).toMatch(/形式/);

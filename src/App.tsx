@@ -1,10 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type {
-  ContestInfo,
-  FetchProgress,
-  LoadedCatalog,
-  UserCacheData,
-} from './types';
+import type { ContestInfo, FetchProgress, LoadedCatalog, UserCacheData } from './types';
 import { loadBenchmarks, loadCatalog } from './services/catalog';
 import {
   fetchContests,
@@ -40,9 +35,9 @@ const PAGE_TITLES: Record<PageId, { title: string; subtitle: string }> = {
     title: '苦手分析',
     subtitle: '観測した実績・分類の根拠・判断できない範囲',
   },
-  problems: {title:'問題一覧',subtitle:'解法を伏せて問題を探す'},
-  review: {title:'復習',subtitle:'期限が来た問題を解き直す'},
-  practice: {title:'演習',subtitle:'タイマー・質問文・本人の学習記録'},
+  problems: { title: '問題一覧', subtitle: '解法を伏せて問題を探す' },
+  review: { title: '復習', subtitle: '期限が来た問題を解き直す' },
+  practice: { title: '演習', subtitle: 'タイマー・質問文・本人の学習記録' },
   history: {
     title: '学習履歴',
     subtitle: '問題単位に整理された取り組み記録（JST）',
@@ -64,8 +59,20 @@ export function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [isFetchingRating, setIsFetchingRating] = useState(false);
   const [progress, setProgress] = useState<FetchProgress | null>(null);
-  const [localMode, setLocalMode] = useState(()=>{try{return localStorage.getItem('algonote:v2:activeScope')==='guest'}catch{return false}});
-  useEffect(()=>{try{localStorage.setItem('algonote:v2:activeScope',localMode?'guest':'account')}catch{/* scope persistence is optional */}},[localMode]);
+  const [localMode, setLocalMode] = useState(() => {
+    try {
+      return localStorage.getItem('algonote:v2:activeScope') === 'guest';
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem('algonote:v2:activeScope', localMode ? 'guest' : 'account');
+    } catch {
+      /* scope persistence is optional */
+    }
+  }, [localMode]);
   const [activePage, setActivePage] = useState<PageId>('home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
@@ -93,7 +100,13 @@ export function App() {
       setContests(cachedContests);
     } else {
       // Local verified baseline makes offline practice available before remote refresh.
-      fetch('/data/contests.json').then(r=>r.ok?r.json():[]).then((list:ContestInfo[])=>{if(active&&Array.isArray(list))setContests(previous=>previous.length?previous:list)}).catch(()=>{});
+      fetch('/data/contests.json')
+        .then((r) => (r.ok ? r.json() : []))
+        .then((list: ContestInfo[]) => {
+          if (active && Array.isArray(list))
+            setContests((previous) => (previous.length ? previous : list));
+        })
+        .catch(() => {});
       fetchContests()
         .then((list) => {
           if (active) {
@@ -118,26 +131,37 @@ export function App() {
   const analysis = useMemo(() => {
     if (!catalog || !activeCache) return null;
     return analyzeUserPerformance({
-      catalog, submissions:activeCache.submissions, contests,
-      officialRating:officialRatingValue,manualRating:activeCache.manualRating,
-      participatedContestIds:activeCache.officialRating?.participatedContestIds??activeCache.participatedContestIds,
+      catalog,
+      submissions: activeCache.submissions,
+      contests,
+      officialRating: officialRatingValue,
+      manualRating: activeCache.manualRating,
+      participatedContestIds:
+        activeCache.officialRating?.participatedContestIds ?? activeCache.participatedContestIds,
     });
   }, [catalog, activeCache, contests, officialRatingValue]);
 
-  const ratingUser = userCache?.officialRating===null ? userCache.userId : null;
-  useEffect(()=>{
-    if(!ratingUser||isLoading)return;
-    const controller=new AbortController();
+  const ratingUser = userCache?.officialRating === null ? userCache.userId : null;
+  useEffect(() => {
+    if (!ratingUser || isLoading) return;
+    const controller = new AbortController();
     setIsFetchingRating(true);
-    fetchOfficialAlgorithmRating(ratingUser,fetch,controller.signal).then(info=>{
-      if(controller.signal.aborted)return;
-      setUserCache(prev=>{
-        if(!prev||prev.userId.toLowerCase()!==ratingUser.toLowerCase())return prev;
-        const updated={...prev,officialRating:info};saveUserCache(updated);return updated;
+    fetchOfficialAlgorithmRating(ratingUser, fetch, controller.signal)
+      .then((info) => {
+        if (controller.signal.aborted) return;
+        setUserCache((prev) => {
+          if (!prev || prev.userId.toLowerCase() !== ratingUser.toLowerCase()) return prev;
+          const updated = { ...prev, officialRating: info };
+          saveUserCache(updated);
+          return updated;
+        });
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!controller.signal.aborted) setIsFetchingRating(false);
       });
-    }).catch(()=>{}).finally(()=>{if(!controller.signal.aborted)setIsFetchingRating(false)});
-    return()=>controller.abort();
-  },[ratingUser,isLoading]);
+    return () => controller.abort();
+  }, [ratingUser, isLoading]);
   const handleFetch = useCallback(
     async (userId: string, forceFullRefresh: boolean) => {
       abortRef.current?.abort();
@@ -170,7 +194,9 @@ export function App() {
             setContests(list);
             saveContestsCache(list);
           } catch {
-            setNotice('コンテスト開催日時の取得に失敗しました。本番・練習の判定が一部制限されます。');
+            setNotice(
+              'コンテスト開催日時の取得に失敗しました。本番・練習の判定が一部制限されます。',
+            );
           }
         }
 
@@ -180,7 +206,9 @@ export function App() {
             existingSubmissions: useIncremental ? userCache.submissions : [],
             fromSecond: useIncremental ? userCache.lastFetchedEpochSecond : 0,
             signal: controller.signal,
-            onProgress: (p) => {if(abortRef.current===controller)setProgress(p)},
+            onProgress: (p) => {
+              if (abortRef.current === controller) setProgress(p);
+            },
           }),
           ratingPromise,
         ]);
@@ -220,7 +248,7 @@ export function App() {
           setNotice(saveResult.warning);
         }
       } catch (err: unknown) {
-        if(abortRef.current!==controller)return;
+        if (abortRef.current !== controller) return;
         if (err instanceof DOMException && err.name === 'AbortError') {
           setNotice('データ取得を中断しました。既存のキャッシュは維持されています。');
         } else {
@@ -232,7 +260,9 @@ export function App() {
         }
       } finally {
         if (abortRef.current === controller) {
-          setIsLoading(false); setIsFetchingRating(false); setProgress(null);
+          setIsLoading(false);
+          setIsFetchingRating(false);
+          setProgress(null);
         }
       }
     },
@@ -256,10 +286,15 @@ export function App() {
     setIsFetchingRating(true);
     try {
       const info = await fetchOfficialAlgorithmRating(userCache.userId);
-      setUserCache(prev=>{
-        if(!prev||prev.userId.toLowerCase()!==userCache.userId.toLowerCase())return prev;
-        const updated:UserCacheData={...prev,officialRating:info,participatedContestIds:info.participatedContestIds??prev.participatedContestIds};
-        saveUserCache(updated);return updated;
+      setUserCache((prev) => {
+        if (!prev || prev.userId.toLowerCase() !== userCache.userId.toLowerCase()) return prev;
+        const updated: UserCacheData = {
+          ...prev,
+          officialRating: info,
+          participatedContestIds: info.participatedContestIds ?? prev.participatedContestIds,
+        };
+        saveUserCache(updated);
+        return updated;
       });
     } finally {
       setIsFetchingRating(false);
@@ -335,108 +370,153 @@ export function App() {
           )}
 
           <>
-              <header className={styles.pageHead}>
-                <div>
-                  <h1 className={styles.pageTitle}>{pageHeader.title}</h1>
-                  <p className={styles.pageSubtitle}>{pageHeader.subtitle}</p>
-                </div>
+            <header className={styles.pageHead}>
+              <div>
+                <h1 className={styles.pageTitle}>{pageHeader.title}</h1>
+                <p className={styles.pageSubtitle}>{pageHeader.subtitle}</p>
+              </div>
 
-                {activeCache && (
-                  <div className={styles.headActions}>
-                    <span className={styles.userChip}>
-                      <span
-                        className={styles.userChipDot}
-                        data-tier={displayTier.id}
-                        aria-hidden="true"
-                      />
-                      <span>{activeCache.userId}</span>
-                    </span>
-                    {isLoading ? (
-                      <button
-                        type="button"
-                        className={styles.iconButton}
-                        onClick={handleCancel}
-                      >
-                        中断
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        className={styles.iconButton}
-                        onClick={() => handleFetch(activeCache.userId, false)}
-                        title="最新の提出履歴と公式レートを取得"
-                      >
-                        <RefreshIcon size={14} />
-                        <span>更新</span>
-                      </button>
-                    )}
-                  </div>
-                )}
-              </header>
-
-              {isLoading && progress && (
-                <div className={styles.progressBarBox} role="status" aria-live="polite">
-                  <span className={styles.progressPill}>
-                    {progress.mode === 'incremental' ? '差分取得' : '全件取得'}
+              {activeCache && (
+                <div className={styles.headActions}>
+                  <span className={styles.userChip}>
+                    <span
+                      className={styles.userChipDot}
+                      data-tier={displayTier.id}
+                      aria-hidden="true"
+                    />
+                    <span>{activeCache.userId}</span>
                   </span>
-                  <span>{progress.message}</span>
+                  {isLoading ? (
+                    <button type="button" className={styles.iconButton} onClick={handleCancel}>
+                      中断
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className={styles.iconButton}
+                      onClick={() => handleFetch(activeCache.userId, false)}
+                      title="最新の提出履歴と公式レートを取得"
+                    >
+                      <RefreshIcon size={14} />
+                      <span>更新</span>
+                    </button>
+                  )}
                 </div>
               )}
+            </header>
 
-              {error && (
-                <div className={styles.errorBanner} role="alert">
-                  {error}
-                </div>
-              )}
+            {isLoading && progress && (
+              <div className={styles.progressBarBox} role="status" aria-live="polite">
+                <span className={styles.progressPill}>
+                  {progress.mode === 'incremental' ? '差分取得' : '全件取得'}
+                </span>
+                <span>{progress.message}</span>
+              </div>
+            )}
 
-              {notice && (
-                <div className={styles.noticeBanner} role="status">
-                  {notice}
-                </div>
-              )}
+            {error && (
+              <div className={styles.errorBanner} role="alert">
+                {error}
+              </div>
+            )}
 
-              {activePage === 'home' && !activeCache && <section className={styles.panel}>
-                  <h2 className={styles.panelTitle}>履歴を連携する（任意）</h2>
-                  <p>AtCoder ID を設定すると公開提出履歴を確認できます。ローカルの記録は特定IDに自動で紐付けません。</p>
-                  <button className={styles.secondaryButton} onClick={()=>setActivePage('settings')}>AtCoder ID の設定</button>
-              </section>}
+            {notice && (
+              <div className={styles.noticeBanner} role="status">
+                {notice}
+              </div>
+            )}
 
-              {catalog && <StudyWorkspace key={activeCache?'user:'+activeCache.userId.toLowerCase():'guest'} page={activePage} onPage={setActivePage} catalog={catalog} contests={contests} userCache={activeCache} publicRating={officialRatingValue}/>}
-              {!catalog&&!catalogError&&activePage!=='settings'&&<p role="status">問題カタログを読み込み中です…</p>}
+            {activePage === 'home' && !activeCache && (
+              <section className={styles.panel}>
+                <h2 className={styles.panelTitle}>履歴を連携する（任意）</h2>
+                <p>
+                  AtCoder ID
+                  を設定すると公開提出履歴を確認できます。ローカルの記録は特定IDに自動で紐付けません。
+                </p>
+                <button
+                  className={styles.secondaryButton}
+                  onClick={() => setActivePage('settings')}
+                >
+                  AtCoder ID の設定
+                </button>
+              </section>
+            )}
 
-              {activePage === 'home' && activeCache && analysis && <RatingSummary
-                officialRating={activeCache.officialRating} manualRating={activeCache.manualRating}
-                estimatedRating={analysis.estimatedRating} isFetchingRating={isFetchingRating}
-                onRetryOfficialRating={handleRetryOfficialRating} onSaveManualRating={handleSaveManualRating}
-              />}
-              {activePage === 'history' && analysis && catalog && <LearningHistory
-                items={analysis.learningHistory} dailyHistory={analysis.dailyHistory} tags={catalog.tags} canReveal={(id)=>{const p=catalog.problemById.get(id);return !!p&&ended(p,contests)}}
-              />}
+            {catalog && (
+              <StudyWorkspace
+                key={activeCache ? 'user:' + activeCache.userId.toLowerCase() : 'guest'}
+                page={activePage}
+                onPage={setActivePage}
+                catalog={catalog}
+                contests={contests}
+                userCache={activeCache}
+                publicRating={officialRatingValue}
+              />
+            )}
+            {!catalog && !catalogError && activePage !== 'settings' && (
+              <p role="status">問題カタログを読み込み中です…</p>
+            )}
 
-              {activePage === 'settings' && <section className={styles.panel}>
+            {activePage === 'home' && activeCache && analysis && (
+              <RatingSummary
+                officialRating={activeCache.officialRating}
+                manualRating={activeCache.manualRating}
+                estimatedRating={analysis.estimatedRating}
+                isFetchingRating={isFetchingRating}
+                onRetryOfficialRating={handleRetryOfficialRating}
+                onSaveManualRating={handleSaveManualRating}
+              />
+            )}
+            {activePage === 'history' && analysis && catalog && (
+              <LearningHistory
+                items={analysis.learningHistory}
+                dailyHistory={analysis.dailyHistory}
+                tags={catalog.tags}
+                canReveal={(id) => {
+                  const p = catalog.problemById.get(id);
+                  return !!p && ended(p, contests);
+                }}
+              />
+            )}
+
+            {activePage === 'settings' && (
+              <section className={styles.panel}>
                 <h2 className={styles.panelTitle}>記録する利用者</h2>
-                <p>ローカル記録と各AtCoder IDの記録は分離しています。ID入力は本人認証ではありません。</p>
-                {userCache && <button className={styles.secondaryButton} onClick={()=>{setLocalMode(v=>!v);setActivePage('home')}}>{localMode?userCache.userId+' の記録に戻る':'ローカル（未紐付け）記録を開く'}</button>}
-              </section>}
+                <p>
+                  ローカル記録と各AtCoder IDの記録は分離しています。ID入力は本人認証ではありません。
+                </p>
+                {userCache && (
+                  <button
+                    className={styles.secondaryButton}
+                    onClick={() => {
+                      setLocalMode((v) => !v);
+                      setActivePage('home');
+                    }}
+                  >
+                    {localMode
+                      ? userCache.userId + ' の記録に戻る'
+                      : 'ローカル（未紐付け）記録を開く'}
+                  </button>
+                )}
+              </section>
+            )}
 
-              {activePage === 'settings' && (
-                <Settings
-                  userCache={userCache}
-                  catalogMeta={catalog?.meta ?? null}
-                  contestsCount={contests.length}
-                  benchmarkStatus={
-                    benchmarks === null ? 'unloaded' : benchmarks.meta.status
-                  }
-                  isLoading={isLoading}
-                  isFetchingRating={isFetchingRating}
-                  progress={progress}
-                  onFetch={handleFetch}
-                  onCancel={handleCancel}
-                  onClearCache={handleClearCache}
-                  onRetryOfficialRating={handleRetryOfficialRating}
-                  onSaveManualRating={handleSaveManualRating}
-                />
-              )}
+            {activePage === 'settings' && (
+              <Settings
+                userCache={userCache}
+                catalogMeta={catalog?.meta ?? null}
+                contestsCount={contests.length}
+                benchmarkStatus={benchmarks === null ? 'unloaded' : benchmarks.meta.status}
+                isLoading={isLoading}
+                isFetchingRating={isFetchingRating}
+                progress={progress}
+                onFetch={handleFetch}
+                onCancel={handleCancel}
+                onClearCache={handleClearCache}
+                onRetryOfficialRating={handleRetryOfficialRating}
+                onSaveManualRating={handleSaveManualRating}
+              />
+            )}
           </>
         </div>
       </main>

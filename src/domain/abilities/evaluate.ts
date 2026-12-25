@@ -33,8 +33,7 @@ export * from './benchmarks';
  * - Tracks full verification diagnostics (counts by classification status & exclusion reasons).
  */
 export function evaluateAbilities(input: AbilityEvaluationInput): AbilityEvaluationResult {
-  const targetRating =
-    input.targetRating ?? resolveDefaultTargetRating(input.currentRating);
+  const targetRating = input.targetRating ?? resolveDefaultTargetRating(input.currentRating);
   const targetBenchmark = getTargetBenchmark(targetRating);
   const tagMode = input.tagMode ?? 'weighted_by_confidence';
   const syncComplete = input.syncComplete ?? true;
@@ -115,7 +114,8 @@ export function evaluateAbilities(input: AbilityEvaluationInput): AbilityEvaluat
   }
   if (excludedThirdParty > 0) {
     excludedReasons.push({
-      reason: '第三者由来タグ除外済み（third_party_excluded：難易度評価には利用可・タグ評価対象外）',
+      reason:
+        '第三者由来タグ除外済み（third_party_excluded：難易度評価には利用可・タグ評価対象外）',
       count: excludedThirdParty,
     });
   }

@@ -11,16 +11,12 @@ import type { StudyData } from '../study';
 export const ABILITY_ENGINE_VERSION = '0.1.0-mvp';
 
 export type AbilityAxisId =
-  | 'knowledge'
-  | 'insight'
-  | 'application'
-  | 'implementation'
-  | 'reproducibility';
+  'knowledge' | 'insight' | 'application' | 'implementation' | 'reproducibility';
 
 export type EvaluationStatus =
-  | 'measured'       // 実績が確認できている
-  | 'estimated'      // 間接的なデータから推定している
-  | 'insufficient'   // データが不足している（未評価）
+  | 'measured' // 実績が確認できている
+  | 'estimated' // 間接的なデータから推定している
+  | 'insufficient' // データが不足している（未評価）
   | 'unexperienced'; // 未経験（未評価）
 
 export type ConfidenceLevel = 'high' | 'medium' | 'low' | 'none';

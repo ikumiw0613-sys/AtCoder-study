@@ -127,8 +127,14 @@ export function parseAlgorithmRatingFromProfileHtml(
   for (const tableMatch of html.matchAll(tableRe)) {
     const tableHtml = tableMatch[1] ?? '';
     for (const m of tableHtml.matchAll(rowRe)) {
-      const key = m[1]!.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-      const valText = m[2]!.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      const key = m[1]!
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const valText = m[2]!
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
       if (key === 'Rating') {
         const numMatch = valText.match(/\b(\d{1,4})\b/);
         if (numMatch?.[1]) rating = Number(numMatch[1]);

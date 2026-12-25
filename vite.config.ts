@@ -16,9 +16,7 @@ interface NodeLikeResponse {
   end(body?: string): void;
 }
 
-function attachApiRoutes(
-  middlewares: ViteDevServer['middlewares'] | PreviewServer['middlewares'],
-) {
+function attachApiRoutes(middlewares: ViteDevServer['middlewares'] | PreviewServer['middlewares']) {
   middlewares.use(async (rawReq, rawRes, next) => {
     const req = rawReq as unknown as NodeLikeRequest;
     const res = rawRes as unknown as NodeLikeResponse;

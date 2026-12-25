@@ -150,11 +150,7 @@ export function evaluateKnowledge(
       : verifiedCount >= 10 && unverifiedShare <= 0.4;
   const status = isMeasured ? 'measured' : 'estimated';
   const confidence =
-    isMeasured && eligibleAc.length >= 15
-      ? 'high'
-      : eligibleAc.length >= 10
-        ? 'medium'
-        : 'low';
+    isMeasured && eligibleAc.length >= 15 ? 'high' : eligibleAc.length >= 10 ? 'medium' : 'low';
 
   return {
     axis: 'knowledge',

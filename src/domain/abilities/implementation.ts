@@ -1,9 +1,5 @@
 import { clampScore, formatPct, makeEvidence } from './evidence';
-import type {
-  AbilityScore,
-  EvaluatedProblemRecord,
-  TargetBenchmarkConfig,
-} from './types';
+import type { AbilityScore, EvaluatedProblemRecord, TargetBenchmarkConfig } from './types';
 
 /**
  * ④ 実装精度（Implementation）
@@ -26,7 +22,9 @@ export function evaluateImplementation(
     '解けなかった挑戦問題（未AC）も分母に含め、AC済み問題のみの集計による過大評価を防いでいます。',
   ];
   if (!syncComplete) {
-    limitations.push('公開提出履歴の同期が不完全なため、初回提出AC率・誤提出回数が不正確な可能性があります。');
+    limitations.push(
+      '公開提出履歴の同期が不完全なため、初回提出AC率・誤提出回数が不正確な可能性があります。',
+    );
   }
 
   const rangeMin = Math.max(0, benchmark.difficultyFloor);
@@ -135,10 +133,7 @@ export function evaluateImplementation(
   const firstAcRatio = effectiveFirstAcRate / benchmark.implementation.targetFirstSubAcRate;
 
   const score = clampScore(100 * (0.6 * firstAcRatio + 0.4 * cleanlinessRatio));
-  const confidence =
-    attemptedInRange.length >= 20 && syncComplete
-      ? 'medium'
-      : 'low';
+  const confidence = attemptedInRange.length >= 20 && syncComplete ? 'medium' : 'low';
 
   return {
     axis: 'implementation',

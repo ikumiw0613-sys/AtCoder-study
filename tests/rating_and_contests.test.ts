@@ -4,10 +4,7 @@ import {
   isValidAtCoderUserId,
   parseAlgorithmRatingFromProfileHtml,
 } from '../src/services/ratingParser';
-import {
-  fetchContests,
-  fetchOfficialAlgorithmRating,
-} from '../src/services/atcoder';
+import { fetchContests, fetchOfficialAlgorithmRating } from '../src/services/atcoder';
 import { getPointsToNextColor, getRatingTier } from '../src/domain/difficulty';
 
 describe('Official Algorithm rating parser & client', () => {
@@ -170,15 +167,24 @@ describe('Rating function HTTP contract', () => {
   });
 
   it('returns official rating and cache headers from a valid profile', async () => {
-    const upstream = vi.fn(async () => new Response(
-      '<script>var rating_history=[{"EndTime":1797774000,"NewRating":1029}];</script>',
-    ));
+    const upstream = vi.fn(
+      async () =>
+        new Response(
+          '<script>var rating_history=[{"EndTime":1797774000,"NewRating":1029}];</script>',
+        ),
+    );
     vi.stubGlobal('fetch', upstream);
-    const response = await handleRatingGet(new Request('https://example.test/api/rating?user=Ikupika'));
+    const response = await handleRatingGet(
+      new Request('https://example.test/api/rating?user=Ikupika'),
+    );
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toContain('application/json');
     expect(response.headers.get('cache-control')).toContain('s-maxage=900');
-    expect(await response.json()).toMatchObject({ status: 'rated', rating: 1029, contestType: 'algo' });
+    expect(await response.json()).toMatchObject({
+      status: 'rated',
+      rating: 1029,
+      contestType: 'algo',
+    });
     expect(upstream).toHaveBeenCalledWith(
       'https://atcoder.jp/users/Ikupika?contestType=algo&lang=en',
       expect.any(Object),
@@ -186,8 +192,13 @@ describe('Rating function HTTP contract', () => {
   });
 
   it('preserves upstream failure rather than inventing a rating', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('busy', { status: 503 })));
-    const response = await handleRatingGet(new Request('https://example.test/api/rating?user=Ikupika'));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('busy', { status: 503 })),
+    );
+    const response = await handleRatingGet(
+      new Request('https://example.test/api/rating?user=Ikupika'),
+    );
     expect(response.status).toBe(502);
     expect(await response.json()).toMatchObject({ status: 'error', rating: null });
   });

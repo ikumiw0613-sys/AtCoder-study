@@ -1,8 +1,4 @@
-import type {
-  CatalogProblem,
-  ClassificationStatus,
-  LoadedCatalog,
-} from '../types';
+import type { CatalogProblem, ClassificationStatus, LoadedCatalog } from '../types';
 import type { PersonalAnalysisResult, ProblemPerformance } from './analyze';
 import type { ComparisonResult } from './compare';
 import { getRatingTier } from './difficulty';
@@ -44,9 +40,7 @@ const TRUST_WEIGHT: Record<ClassificationStatus, number> = {
 function isSolved(perf: ProblemPerformance | undefined): boolean {
   if (!perf) return false;
   return (
-    perf.status === 'contest_ac' ||
-    perf.status === 'upsolve_ac' ||
-    perf.status === 'practice_ac'
+    perf.status === 'contest_ac' || perf.status === 'upsolve_ac' || perf.status === 'practice_ac'
   );
 }
 
@@ -243,18 +237,24 @@ export function recommendProblems(
   // Look for a difficulty band at or slightly below current rating where contest misses or unsolved attempts exist
   const candidateStabilizeBands = analysis.byDifficultyBand
     .filter((b) => {
-      const bandMid = b.id === '0-399' ? 200
-        : b.id === '400-799' ? 600
-        : b.id === '800-1199' ? 1000
-        : b.id === '1200-1599' ? 1400
-        : b.id === '1600-1999' ? 1800
-        : 2200;
+      const bandMid =
+        b.id === '0-399'
+          ? 200
+          : b.id === '400-799'
+            ? 600
+            : b.id === '800-1199'
+              ? 1000
+              : b.id === '1200-1599'
+                ? 1400
+                : b.id === '1600-1999'
+                  ? 1800
+                  : 2200;
       return bandMid <= baseRating + 200;
     })
-    .filter((b) => (b.contestAttemptedCount > b.contestAcCount) || b.unsolvedCount > 0)
+    .filter((b) => b.contestAttemptedCount > b.contestAcCount || b.unsolvedCount > 0)
     .sort((a, b) => {
-      const aMiss = (a.contestAttemptedCount - a.contestAcCount) + a.unsolvedCount;
-      const bMiss = (b.contestAttemptedCount - b.contestAcCount) + b.unsolvedCount;
+      const aMiss = a.contestAttemptedCount - a.contestAcCount + a.unsolvedCount;
+      const bMiss = b.contestAttemptedCount - b.contestAcCount + b.unsolvedCount;
       return bMiss - aMiss;
     });
 

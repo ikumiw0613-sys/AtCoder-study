@@ -1,27 +1,16 @@
-import type {
-  CachedSubmission,
-  CatalogProblem,
-  ContestInfo,
-  LoadedCatalog,
-} from '../types';
-import {
-  DIFFICULTY_BANDS,
-  getDifficultyBand,
-} from './difficulty';
+import type { CachedSubmission, CatalogProblem, ContestInfo, LoadedCatalog } from '../types';
+import { DIFFICULTY_BANDS, getDifficultyBand } from './difficulty';
 
 export const MIN_SAMPLE_SIZE = 5;
 
 export type ProblemAttemptStatus =
-  | 'contest_ac'       // 本番AC
-  | 'upsolve_ac'       // 本番未AC・後日AC
-  | 'practice_ac'      // 練習AC
-  | 'unsolved'         // 未AC（提出あり・ACなし）
-  | 'unsubmitted';     // 未提出
+  | 'contest_ac' // 本番AC
+  | 'upsolve_ac' // 本番未AC・後日AC
+  | 'practice_ac' // 練習AC
+  | 'unsolved' // 未AC（提出あり・ACなし）
+  | 'unsubmitted'; // 未提出
 
-export type ContestParticipationStatus =
-  | 'participated'
-  | 'not_participated'
-  | 'unknown';
+export type ContestParticipationStatus = 'participated' | 'not_participated' | 'unknown';
 
 export type SampleSufficiency = 'sufficient' | 'insufficient' | 'none';
 
@@ -147,10 +136,7 @@ export function formatDateTimeJst(epochSecond: number): string {
   return `${y}-${m}-${day} ${hh}:${mm}`;
 }
 
-export function isInContestWindow(
-  epochSecond: number,
-  contest: ContestInfo | undefined,
-): boolean {
+export function isInContestWindow(epochSecond: number, contest: ContestInfo | undefined): boolean {
   if (!contest) return false;
   return (
     epochSecond >= contest.startEpochSecond &&
@@ -163,15 +149,10 @@ export function isInContestWindow(
  * Uses the 80th percentile of the 50 most recently solved problems (minimum 5 solved problems).
  * Explicitly labeled in UI as a reference estimate, never an official AtCoder rating.
  */
-export function estimateWorkingRating(
-  performances: Iterable<ProblemPerformance>,
-): number | null {
+export function estimateWorkingRating(performances: Iterable<ProblemPerformance>): number | null {
   const solvedWithDiff: Array<{ acEpoch: number; diff: number }> = [];
   for (const perf of performances) {
-    if (
-      perf.firstAcEpochSecond !== null &&
-      perf.problem.displayDifficulty !== null
-    ) {
+    if (perf.firstAcEpochSecond !== null && perf.problem.displayDifficulty !== null) {
       solvedWithDiff.push({
         acEpoch: perf.firstAcEpochSecond,
         diff: perf.problem.displayDifficulty,
@@ -182,7 +163,10 @@ export function estimateWorkingRating(
     return null;
   }
   solvedWithDiff.sort((a, b) => b.acEpoch - a.acEpoch);
-  const recent = solvedWithDiff.slice(0, 50).map((x) => x.diff).sort((a, b) => a - b);
+  const recent = solvedWithDiff
+    .slice(0, 50)
+    .map((x) => x.diff)
+    .sort((a, b) => a - b);
   const idx = Math.min(recent.length - 1, Math.floor(recent.length * 0.8));
   return Math.round(recent[idx]!);
 }
@@ -304,9 +288,7 @@ function finalizeBucket(b: MutableBucket): PerformanceBucket {
   };
 }
 
-export function analyzeUserPerformance(
-  options: AnalyzeUserOptions,
-): PersonalAnalysisResult {
+export function analyzeUserPerformance(options: AnalyzeUserOptions): PersonalAnalysisResult {
   const { catalog, submissions, contests } = options;
   const officialRating = options.officialRating ?? null;
   const manualRating = options.manualRating ?? null;

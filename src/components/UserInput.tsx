@@ -36,7 +36,8 @@ export function UserInput({
         <span className={styles.onboardingBadge}>AtCoder 色変支援</span>
         <h1 className={styles.onboardingTitle}>次の色へ、今日解く3問を。</h1>
         <p className={styles.onboardingDesc}>
-          AtCoder ID を入力するだけで、公式 Algorithm レートと提出履歴から強化すべき分野とおすすめ問題を提案します。
+          AtCoder ID を入力するだけで、公式 Algorithm
+          レートと提出履歴から強化すべき分野とおすすめ問題を提案します。
         </p>
 
         <form className={styles.onboardingForm} onSubmit={handleSubmit}>
@@ -60,18 +61,19 @@ export function UserInput({
             {isLoading ? '取得中...' : '分析をはじめる'}
           </button>
           {isLoading && (
-            <button
-              type="button"
-              className={styles.secondaryButton}
-              onClick={onCancel}
-            >
+            <button type="button" className={styles.secondaryButton} onClick={onCancel}>
               中断
             </button>
           )}
         </form>
 
         {isLoading && progress && (
-          <div className={styles.progressBarBox} role="status" aria-live="polite" style={{ marginTop: 14 }}>
+          <div
+            className={styles.progressBarBox}
+            role="status"
+            aria-live="polite"
+            style={{ marginTop: 14 }}
+          >
             <span className={styles.progressPill}>
               {progress.mode === 'incremental' ? '差分取得' : '全件取得'}
             </span>

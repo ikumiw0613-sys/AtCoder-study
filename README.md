@@ -73,6 +73,7 @@ AlgoNote は、AtCoder の提出履歴と自分で記録した演習結果から
 | LocalStorage | 直近の公開提出履歴キャッシュと利用者別の演習記録・設定、旧記録の安全移行 |
 | Python 3 | CSV 問題カタログの検証・JSON 変換、統計集計 |
 | Vitest | `domain/`・`services/`・UI 設定の単体テスト |
+| Prettier | コード整形（Markdown・生成データ・ロックファイルは対象外） |
 | pnpm | 依存関係管理 |
 | Vercel（静的ホスティング + 最小限の Vercel Functions） | フロントエンド配信および CORS 制約回避用の `/api/rating`・`/api/contests` |
 
@@ -264,13 +265,14 @@ python scripts/convert_catalog.py --input <path-to-ABC_problem_catalog.csv> --ou
 pnpm typecheck
 pnpm typecheck:api
 pnpm lint
+pnpm format:check
 pnpm test
 pnpm build:vercel
 node scripts/browser_week1.mjs
 node scripts/browser_week1.mjs --real-catalog
 ```
 
-ブラウザ検証には Chrome を使います。必要なら環境変数 `CHROME_PATH` に実行ファイルのパスを指定してください。
+整形は `pnpm format` で適用します。ブラウザ検証には Chrome を使います。必要なら環境変数 `CHROME_PATH` に実行ファイルのパスを指定してください。
 
 ## 制約・既知の課題
 

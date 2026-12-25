@@ -11,7 +11,8 @@ import {
 } from './Icons';
 import styles from '../App.module.css';
 
-export type PageId = 'home' | 'analysis' | 'history' | 'settings' | 'problems' | 'review' | 'practice';
+export type PageId =
+  'home' | 'analysis' | 'history' | 'settings' | 'problems' | 'review' | 'practice';
 
 interface SidebarProps {
   activePage: PageId;
@@ -43,8 +44,7 @@ export function Sidebar({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileOpen, onCloseMobile]);
 
-  const confirmedRating =
-    officialRating?.status === 'rated' ? officialRating.rating : null;
+  const confirmedRating = officialRating?.status === 'rated' ? officialRating.rating : null;
   const displayRating = confirmedRating ?? manualRating;
   const tier = getRatingTier(displayRating);
 
@@ -76,22 +76,14 @@ export function Sidebar({
   return (
     <>
       {mobileOpen && (
-        <div
-          className={styles.sidebarBackdrop}
-          onClick={onCloseMobile}
-          aria-hidden="true"
-        />
+        <div className={styles.sidebarBackdrop} onClick={onCloseMobile} aria-hidden="true" />
       )}
       <aside
         className={`${styles.sidebar} ${mobileOpen ? styles.sidebarOpen : ''}`}
         aria-label="メインナビゲーション"
       >
         <div className={styles.sidebarHead}>
-          <button
-            type="button"
-            className={styles.brand}
-            onClick={() => handleNav('home')}
-          >
+          <button type="button" className={styles.brand} onClick={() => handleNav('home')}>
             <span className={styles.logo} aria-hidden="true">
               AN
             </span>
@@ -122,9 +114,7 @@ export function Sidebar({
             >
               <span className={styles.navIcon}>{item.icon}</span>
               <span className={styles.navLabel}>{item.label}</span>
-              {item.badge !== undefined && (
-                <span className={styles.navCount}>{item.badge}</span>
-              )}
+              {item.badge !== undefined && <span className={styles.navCount}>{item.badge}</span>}
             </button>
           ))}
         </nav>
@@ -137,11 +127,7 @@ export function Sidebar({
               onClick={() => handleNav('settings')}
               title="ユーザー設定を開く"
             >
-              <span
-                className={styles.sideAvatar}
-                data-tier={tier.id}
-                aria-hidden="true"
-              >
+              <span className={styles.sideAvatar} data-tier={tier.id} aria-hidden="true">
                 {userId.slice(0, 1).toUpperCase()}
               </span>
               <span className={styles.sideUserInfo}>

@@ -1,9 +1,5 @@
 import { clampScore, formatPct, makeEvidence } from './evidence';
-import type {
-  AbilityScore,
-  EvaluatedProblemRecord,
-  TargetBenchmarkConfig,
-} from './types';
+import type { AbilityScore, EvaluatedProblemRecord, TargetBenchmarkConfig } from './types';
 
 /**
  * ② 発想力（Insight）
@@ -24,7 +20,9 @@ export function evaluateInsight(
     '本番AC実績による評価は、思考過程や考察時間を含まない間接的な推定です。',
   ];
   if (!syncComplete) {
-    limitations.push('公開提出履歴の同期が不完全なため、本番実績の一部が欠けている可能性があります。');
+    limitations.push(
+      '公開提出履歴の同期が不完全なため、本番実績の一部が欠けている可能性があります。',
+    );
   }
 
   // Signal A: Manual first-attempt recorded outcomes (in/above floor difficulty)
@@ -124,9 +122,7 @@ export function evaluateInsight(
 
   // Compute contest-based score component
   const contestRateComponent =
-    contestZoneAcRate !== null
-      ? contestZoneAcRate / benchmark.insight.targetContestAcRate
-      : 0;
+    contestZoneAcRate !== null ? contestZoneAcRate / benchmark.insight.targetContestAcRate : 0;
   const upperBonusComponent = Math.min(
     1.5,
     upperContestAc.length / benchmark.insight.targetUpperContestAcCount,
@@ -152,12 +148,11 @@ export function evaluateInsight(
   // Direct self-AC measurement requires sufficient manual study records; public contest AC alone is 'estimated'
   const isMeasured = manualCore.length >= 8;
   const status = isMeasured ? 'measured' : 'estimated';
-  const confidence =
-    isMeasured
-      ? 'high'
-      : totalObservations >= 12 && syncComplete
-        ? 'medium'
-        : 'low';
+  const confidence = isMeasured
+    ? 'high'
+    : totalObservations >= 12 && syncComplete
+      ? 'medium'
+      : 'low';
 
   const evidence = [
     makeEvidence(

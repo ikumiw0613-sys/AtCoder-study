@@ -107,7 +107,10 @@ export function evaluateApplication(
       }
       if (isApplied) {
         catApplied.set(cat, (catApplied.get(cat) ?? 0) + 1);
-        catUpperWeight.set(cat, (catUpperWeight.get(cat) ?? 0) + r.tagWeight * r.difficultyRelevance);
+        catUpperWeight.set(
+          cat,
+          (catUpperWeight.get(cat) ?? 0) + r.tagWeight * r.difficultyRelevance,
+        );
       }
     }
 
@@ -156,12 +159,11 @@ export function evaluateApplication(
   const isMeasured =
     tagMode === 'verified_only' && eligibleAc.length >= 10 && roleSeparatedAcCount >= 5;
   const status = isMeasured ? 'measured' : 'estimated';
-  const confidence =
-    isMeasured
-      ? 'high'
-      : appliedCategoriesCount >= 3 && eligibleAc.length >= 12
-        ? 'medium'
-        : 'low';
+  const confidence = isMeasured
+    ? 'high'
+    : appliedCategoriesCount >= 3 && eligibleAc.length >= 12
+      ? 'medium'
+      : 'low';
 
   return {
     axis: 'application',

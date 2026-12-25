@@ -39,11 +39,7 @@ export function evaluateKnowledgeV2(
   ];
 
   const contributing = records.filter(
-    (r) =>
-      r.anyAc &&
-      r.difficulty !== null &&
-      r.tagWeight > 0 &&
-      r.problem.categories.length > 0,
+    (r) => r.anyAc && r.difficulty !== null && r.tagWeight > 0 && r.problem.categories.length > 0,
   );
 
   if (contributing.length === 0) {
@@ -107,7 +103,9 @@ export function evaluateKnowledgeV2(
   const nEff = computeEffectiveSampleSize(weights);
   const recency = computeRecencyMetrics(datedWeights, nowEpochSecond, V2_CONFIG.recentWindowDays);
   const coveredCategories = catEntries.size;
-  const repeatedCategories = Array.from(catEntries.values()).filter((list) => list.length >= 2).length;
+  const repeatedCategories = Array.from(catEntries.values()).filter(
+    (list) => list.length >= 2,
+  ).length;
 
   if (contributing.length < cfg.minProblems || nEff < cfg.minEffectiveSample) {
     return {
@@ -167,13 +165,10 @@ export function evaluateKnowledgeV2(
   const topCats = sortedCats.slice(0, 6);
   const supportSum = topCats.reduce((acc, c) => acc + c.support, 0);
   const depthLevel =
-    supportSum > 0
-      ? topCats.reduce((acc, c) => acc + c.level * c.support, 0) / supportSum
-      : 0;
+    supportSum > 0 ? topCats.reduce((acc, c) => acc + c.level * c.support, 0) / supportSum : 0;
 
   // Smooth breadth multiplier: 1 category ≈ 0.74, 4 categories ≈ 0.90, 8 categories ≈ 0.97
-  const breadthMultiplier =
-    0.65 + 0.35 * (1 - Math.exp(-effectiveBreadth / cfg.breadthDecayScale));
+  const breadthMultiplier = 0.65 + 0.35 * (1 - Math.exp(-effectiveBreadth / cfg.breadthDecayScale));
 
   // Modest tag-diversity bonus scaled by depthLevel so low-difficulty tags cannot inflate rating
   const effectiveDistinctTags = Array.from(tagMaxWeight.values()).reduce((a, b) => a + b, 0);

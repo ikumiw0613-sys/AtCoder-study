@@ -35,8 +35,7 @@ export function evaluateInternalAbilities(
 ): InternalAbilityEvaluationResult {
   const tagMode = input.tagMode ?? 'weighted_by_confidence';
   const syncComplete = input.syncComplete ?? true;
-  const evaluatedAtEpochSecond =
-    input.nowEpochSecond ?? Math.floor(Date.now() / 1000);
+  const evaluatedAtEpochSecond = input.nowEpochSecond ?? Math.floor(Date.now() / 1000);
 
   const classificationCounts: Record<ClassificationStatus, number> = {
     editorial_verified: 0,

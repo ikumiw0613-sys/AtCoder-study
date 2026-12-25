@@ -59,13 +59,7 @@ export function compareAbilitiesToTarget(
       implementation,
       reproducibility,
     },
-    comparisonList: [
-      knowledge,
-      insight,
-      application,
-      implementation,
-      reproducibility,
-    ],
+    comparisonList: [knowledge, insight, application, implementation, reproducibility],
     cautionNote:
       '達成度（内部レート ÷ 目標レート × 100）は比較用の暫定指標です。レートは比例尺度ではないため、実力の割合や昇格確率を示すものではありません。',
   };
