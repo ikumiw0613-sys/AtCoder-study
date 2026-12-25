@@ -119,7 +119,7 @@ export function StudyWorkspace({
     );
   }
   const problem = session ? byId.get(session.problemId) : null;
-  if (page === 'settings') return null;
+  if (page === 'settings' || page === 'code-analysis') return null;
   return (
     <div className={styles.stack}>
       {warning && (

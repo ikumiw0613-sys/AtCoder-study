@@ -4,6 +4,7 @@ import type { OfficialRatingInfo } from '../types';
 import {
   ChartIcon,
   CloseIcon,
+  CodeIcon,
   ExternalLinkIcon,
   HistoryIcon,
   HomeIcon,
@@ -12,7 +13,14 @@ import {
 import styles from '../App.module.css';
 
 export type PageId =
-  'home' | 'analysis' | 'history' | 'settings' | 'problems' | 'review' | 'practice';
+  | 'home'
+  | 'analysis'
+  | 'history'
+  | 'code-analysis'
+  | 'settings'
+  | 'problems'
+  | 'review'
+  | 'practice';
 
 interface SidebarProps {
   activePage: PageId;
@@ -70,6 +78,7 @@ export function Sidebar({
       icon: <HistoryIcon />,
       badge: userId && historyCount > 0 ? historyCount : undefined,
     },
+    { id: 'code-analysis', label: 'コード解析', icon: <CodeIcon /> },
     { id: 'settings', label: '設定', icon: <SettingsIcon /> },
   ];
 
