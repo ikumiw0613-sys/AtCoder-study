@@ -36,6 +36,7 @@ AtCoder の提出履歴と問題カタログを組み合わせ、難易度別・
 - **SaaS ダッシュボード UI**：初期版 `main` の濃紺サイドバー（`#18192d`）・紫アクセント（`#5637cf`）・白パネル基調を継承し、ホーム・苦手分析・問題一覧・復習・学習履歴・設定と演習画面（モバイルは折りたたみドロワー対応）へ整理
 - **本人の成績分析**：問題単位の提出集約、5 状態分類（本番AC / 本番未AC→後日AC / 練習AC / 未AC / 未提出）、難易度帯別・分野別の解決実績、JST 学習履歴（日別・問題別）
 - **目標レート帯との比較分析（既存の検証用エンジン）**：比較用ロジックは保持。第1週の画面では未合意の優先順位を表示せず、確認済みタグの挑戦数・解決率・未計測を表示
+- **ステータス画面（能力評価 UI）**：初期表示を「現在のレート・目標レート・5軸レーダーチャート・コンパクトな5能力一覧（能力値・暫定ランク S〜E・短いバー）・強化ポイント最大1件」に厳選し、詳細モーダル（計算式・技術制約は折りたたみ）および開発用検証モーダル（v1 比較・タグ分類設定・カタログ内訳）へ分離
 - **今日の1問と復習**：終了確認済み・未AC・直近未提示・復習対象外から難易度に合う1問を選定。固有タグを通常画面や質問文に入れず、苦手克服の明示選択だけ分野を表示
 - **本人演習記録**：タイマー、推定時間（任意取得）、自力AC／ヒントAC／解説AC／未解決、復習期限、ブックマーク、ローカルカタログ取込。結果と公開ACを別管理
 
@@ -48,6 +49,8 @@ AtCoder の提出履歴と問題カタログを組み合わせ、難易度別・
 | Step 3 | 目標レート帯との比較分析（統計生成スクリプト、比較エンジン、フォールバック、LOO/時系列検証） | 実装済み（実ベンチマーク収集は `robots.txt` 制約により未実施・フォールバック稼働） |
 | Step 4 | 問題推薦エンジン（3枠、段階的条件緩和） | 既存ロジック保持。第1週UIは今日の1問に変更 |
 | 第1週 | 学習記録・分析の根拠・演習・復習・移行 | 実装済み、固定データによるテストとブラウザ検証 |
+| 初期能力評価 MVP (v1) | 5軸能力評価エンジン旧方式（目標基準・信頼度管理・主解法/補助技法/別解の保持） | 検証比較用として保持（診断ドロワー内で比較可能） |
+| 能力評価エンジン v2 | 3段階分離（根拠抽出・目標非依存の5軸内部レート・目標比較）、指数時間減衰、有効サンプル数、独立複数技法判定、12合成ユーザー比較検証 | 実装済み（暫定パラメータによる検証フェーズ） |
 
 ## 技術スタック
 
@@ -113,13 +116,35 @@ flowchart LR
 │   │   ├── RatingSummary.tsx
 │   │   ├── Recommendations.tsx
 │   │   ├── Analysis.tsx
+│   │   ├── AbilityEvaluationPanel.tsx
+│   │   ├── AbilityRadarChart.tsx
+│   │   ├── abilityUiConfig.ts
+│   │   ├── StudyWorkspace.tsx
 │   │   ├── LearningHistory.tsx
 │   │   └── Settings.tsx
 │   ├── domain/
+│   │   ├── abilities/
+│   │   │   ├── v2/
+│   │   │   │   ├── types.ts
+│   │   │   │   ├── config.ts
+│   │   │   │   ├── stats.ts
+│   │   │   │   ├── extract.ts
+│   │   │   │   ├── knowledge.ts
+│   │   │   │   ├── insight.ts
+│   │   │   │   ├── application.ts
+│   │   │   │   ├── implementation.ts
+│   │   │   │   ├── reproducibility.ts
+│   │   │   │   ├── evaluate.ts
+│   │   │   │   └── compare.ts
+│   │   │   ├── types.ts       # v1（比較検証用に保持）
+│   │   │   └── evaluate.ts    # v1（比較検証用に保持）
 │   │   ├── difficulty.ts
 │   │   ├── analyze.ts
 │   │   ├── compare.ts
-│   │   └── recommend.ts
+│   │   ├── recommend.ts
+│   │   ├── study.ts
+│   │   ├── taxonomy.ts
+│   │   └── analyzerContract.ts
 │   ├── services/
 │   │   ├── atcoder.ts
 │   │   ├── catalog.ts
@@ -132,7 +157,11 @@ flowchart LR
 │   ├── step1.test.ts
 │   ├── step2.test.ts
 │   ├── step3.test.ts
-│   └── step4.test.ts
+│   ├── step4.test.ts
+│   ├── rating_and_contests.test.ts
+│   ├── week1.test.ts
+│   ├── abilities.test.ts
+│   └── abilities_v2.test.ts
 ├── docs/
 │   ├── architecture.md
 │   ├── data-sources.md
@@ -192,6 +221,21 @@ python scripts/convert_catalog.py --input <path-to-ABC_problem_catalog.csv> --ou
 - 分野別実績は難易度交絡を避けるため既定で現在地周辺（`±300`）に難易度を揃えて集計し、挑戦数 5 問未満は「サンプル不足」として苦手と断定しません。
 - 比較分析（`src/domain/compare.ts`）は、目標群ベンチマークがある場合は「目標群解決率との差 × 出題頻度重み」で優先分野を算出し、比較統計がない場合は「本人の同一難易度帯平均との差・未AC率・非AC摩擦・出題比率」によるフォールバック分析へ自動切替します。
 - 詳細は [docs/analysis.md](docs/analysis.md) および [docs/validation.md](docs/validation.md) を参照してください。
+
+### 初期能力評価エンジン v2（`src/domain/abilities/v2/` / `2.0.0-mvp`）
+
+提出コードの静的解析を行わずに、問題カタログ（`mainTagIds` / `auxTagIds` / `altTagIds` / `provisionalTagIds` を含む）と提出履歴・本人演習記録から、**能力そのものの測定（内部レート）と目標比較（達成度）を 3 段階に分離**して算出します。
+
+1. **Stage 1（根拠抽出 `v2/extract.ts`）**：提出 ID 重複排除・問題単位集約・主解法/補助技法の独立複数技法判定（別解 `altTagIds`・基礎タグ・単一技法の標準構成ペアを除外）。
+2. **Stage 2（目標非依存の内部レート算出 `v2/evaluate.ts`）**：`targetRating` も `currentRating` も受け取らず、AtCoder Difficulty との対応を意識した AlgoNote 独自の暫定内部レート 5 種（`knowledgeRating` / `insightRating` / `applicationRating` / `implementationRating` / `reproducibilityRating`）を算出。固定 150 点上限と不連続な難易度閾値を廃止し、指数時間減衰（軸別半減期＋長期下限）と Kish 有効サンプル数（`effectiveSampleSize`）を導入。
+   - **知識力**：長期半減期（240 日・下限 0.45）＋分野別上位サポート分位点＋滑らかな分野広がり係数。低難度大量 AC や単一分野偏重による水増しを防止。
+   - **発想力**：コンテスト中 AC と本人初回自力 AC に対する 1 次元重み付きロジスティック最尤推定（参加済み大会の直上未提出 1 問のみ弱重み 0.35 で選択バイアスを緩和）。練習 AC は解説参照有無不明のため除外。
+   - **応用力**：同分野内の上位難度到達＋標準構成ペア・別解を除外した独立複数技法 AC ボーナス（666 問中 230 問に厳格化）。
+   - **実装精度**：未 AC を含む全挑戦問題に対する実装品質（初回 AC=1.0、WA/RE 減衰 0.55、TLE/MLE 減衰 0.18、未 AC=0.0）のロジスティック推定（半減期 60 日・観測 p90 外挿上限付き）。
+   - **再現性**：復習モードの本人自力 AC と、7 日以上の間隔を空けた「具体的な非基礎アルゴリズムタグ」一致の別問題 AC 難易度から推定（同一問題再 AC のみでは未評価）。
+3. **Stage 3（目標比較 `v2/compare.ts`）**：独立関数 `compareAbilitiesToTarget` で `achievement = round(internalRating / targetRating * 100)` を算出（目標変更時に内部レート・サンプル数・信頼度・未評価状態は再計算されず一切変化しない。レートは比例尺度でないため昇格確率としては扱わない）。
+- **ステータス画面 UI（`AbilityEvaluationPanel.tsx` / `AbilityRadarChart.tsx` / `abilityUiConfig.ts`）**：初期表示からバージョン表記・内部名・英語ステータス・有効サンプル数・v1 比較などの開発者向け情報を除外し、ゲーム／スポーツ分析風の「ステータス」画面として整理。UI 専用の暫定ランク（S/A/B/C/D/E、未計測はランクなし）は `abilityUiConfig.ts` に分離し、目標変更時はレーダーチャートを滑らかにアニメーション（`prefers-reduced-motion` 対応）。各能力のクリックで詳細モーダル、フッターの「検証情報」から v1 比較やタグ分類切替を含む検証モーダルを開けます。
+- **検証結果（2026-12-25）**：`tsc --noEmit` / `typecheck:api` / `eslint` / `vitest`（9 ファイル・65 テスト全合格、12 パターン合成ユーザー検証および UI ランク・強化ポイント選定テスト含む）/ `vite build` / `verify-public`（3,061 問・第三者除外 875 問検証パス）/ 隔離 Chromium ブラウザテスト（`browser_week1.mjs`・`--real-catalog`・ステータス画面の全計測／一部未計測／全未計測／目標超過／目標変更不変性／詳細＆検証モーダル開閉・1440px / 1280px / 768px / 375px 全幅検証）すべて成功。
 
 ## 推薦アルゴリズム
 
