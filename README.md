@@ -161,10 +161,7 @@ flowchart LR
 │   ├── components/
 │   │   ├── Icons.tsx
 │   │   ├── Sidebar.tsx
-│   │   ├── UserInput.tsx
 │   │   ├── RatingSummary.tsx
-│   │   ├── Recommendations.tsx
-│   │   ├── Analysis.tsx
 │   │   ├── AbilityEvaluationPanel.tsx
 │   │   ├── AbilityRadarChart.tsx
 │   │   ├── abilityUiConfig.ts
@@ -262,6 +259,7 @@ python scripts/convert_catalog.py --input <path-to-ABC_problem_catalog.csv> --ou
 | 第1週のブラウザ検証 | Chromium 1280px / 375px で演習、保存・再読込、復習、ID切替、失敗時の表示を確認。仮入力は localStorage に残らなかった | 外部APIは固定応答。同梱3,061問で一覧・分析・演習を確認。実機スマホや学習効果は未検証 |
 | [レートAPI修正 #2](https://github.com/ikumiw0613-sys/AtCoder-study/pull/2) | Node ESM のモジュール解決エラーを修正。HTTP回帰テスト3件を加え計43件、Lint、公開用ビルド成功 | コンパイル後の Node で HTTP 400 / 200 を確認。公開先の実応答は別途確認が必要 |
 | 5軸能力評価エンジン v2・ステータス画面リデザイン（2026-12-25） | Vitest 9ファイル計65件（目標変更不変性・合成ユーザー12パターン・UIランク選定含む）、型検査（App/API）、Lint、本番ビルド、`verify-public`（3,061問・第三者除外875問）、隔離 Chromium ブラウザ確認（1440 / 1280 / 768 / 375px・全計測／一部未計測／全未計測／目標超過／目標変更／詳細＆検証モーダル開閉・既存 `browser_week1` および `--real-catalog`）すべて成功 | 外部APIは固定応答。内部レートの暫定パラメータとUIランク閾値は実ユーザー集団データでの較正および実機スマホ確認が未実施 |
+| リファクタリング：Prettier導入・`StudyWorkspace` 分割・未使用3部品の削除（2026-12-25） | Vitest 65件、型検査（App/API）、Lint、整形検査、公開用ビルド、`browser_week1`（通常・`--real-catalog`）成功。分割前後で24場面×2状態（ID未連携・連携済み）の HTML と localStorage が一致 | 挙動の変更なし。隔離 Chromium・固定応答での確認。実機スマホと公開先は未確認 |
 
 上記は各変更時点の記録です。解析器の安全性や精度はまだ検証していません。
 
