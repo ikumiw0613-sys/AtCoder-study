@@ -11,7 +11,7 @@ import {
   toBlindProblem,
   safePrompt,
   officialTask,
-  predictSeconds,
+  unfinishedProblems,
 } from '../src/domain/study';
 import { FACTORIES, ALGORITHMS, mapCatalogTags } from '../src/domain/taxonomy';
 import {
@@ -279,9 +279,29 @@ describe('第1週学習ループ', () => {
     expect(d.attempts[0]?.elapsedMs).toBe(8000);
     expect(JSON.stringify(d)).not.toContain('BFS');
   });
-  it('予想時間は正しいモデルだけ計算', () => {
-    expect(predictSeconds({ slope: 0, intercept: Math.log(60) }, 800)).toBe(60);
-    expect(predictSeconds({}, 800)).toBeNull();
+  it('解きかけの演習は新しい順に返し、記録・手動の解答済み・終了未確認・未計測の旧記録は除く', () => {
+    const ids = (d: ReturnType<typeof emptyStudy>) =>
+      unfinishedProblems([...ps, p(0, ['bfs'], 'abc999')], contests, d, now).map(
+        (x) => x.problemId,
+      );
+    let d = startAttempt(emptyStudy(), ps[0]!.problemId, now - 200);
+    d = startAttempt(d, ps[1]!.problemId, now - 100, 'review');
+    d = startAttempt(d, 'abc999_0', now - 50);
+    expect(ids(d)).toEqual([ps[1]!.problemId, ps[0]!.problemId]);
+    const solved = patchRecord(d, ps[1]!.problemId, { status: 'solved' });
+    expect(ids(solved)).toEqual([ps[0]!.problemId]);
+    d = completeAttempt(d, ps[1]!.problemId, 'review', 'unresolved', null, now);
+    expect(ids(d)).toEqual([ps[0]!.problemId]);
+    const legacy = (ms: number) =>
+      patchRecord(emptyStudy(), ps[2]!.problemId, {
+        pending: {
+          id: 'legacy:x',
+          startedAt: 0,
+          timer: { ms, start: null, expected: null, rating: null },
+        },
+      });
+    expect(ids(legacy(0))).toEqual([]);
+    expect(ids(legacy(1200))).toEqual([ps[2]!.problemId]);
   });
 });
 describe('分析器契約（テスト用モックのみ）', () => {

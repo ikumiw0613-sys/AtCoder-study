@@ -158,7 +158,6 @@ const seed = `(()=>{
  window.fetch=async(input,init)=>{
   const url=new URL(typeof input==='string'?input:input.url??input.href,location.href);
   if(url.hostname==='kenkoooo.com'){
-    if(url.pathname.endsWith('problem-models.json'))return new Response(JSON.stringify({abc001_0:{slope:0,intercept:Math.log(60)}}),{status:200});
     const u=url.searchParams.get('user');
     if(u==='fail')return new Response('Unavailable',{status:503});
     const entries=u==='alice'?[{id:1,epoch_second:100,problem_id:'abc001_0',contest_id:'abc001',result:'AC',user_id:u},{id:2,epoch_second:101,problem_id:'abc001_1',contest_id:'abc001',result:'AC',user_id:u},{id:3,epoch_second:102,problem_id:'abc001_2',contest_id:'abc001',result:'WA',user_id:u}]:[];
@@ -293,9 +292,23 @@ try {
     await click('開始・再開');
     await delay(1100);
     await click('一時停止');
-    await input('input[type=number]', '800');
-    await click('予想時間を取得');
-    await wait(has('AtCoder Problems 推定 1:00'), 'timer model estimate');
+    assert.ok(
+      await evaluate(
+        "Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='自力AC').getBoundingClientRect().bottom<=innerHeight",
+      ),
+      'result buttons visible without scrolling',
+    );
+    const started = await evaluate("document.querySelector('h2').textContent");
+    await send('Page.reload');
+    await wait(has('解きかけの演習'), 'resume card after reload');
+    assert.equal(
+      await evaluate("document.documentElement.outerHTML.includes('SECRET_UNIQUE_ALGORITHM')"),
+      false,
+    );
+    await click('演習を再開', 'document.querySelector(\'[aria-label="解きかけの演習"]\')');
+    await wait(has('今回の結果'), 'resumed practice');
+    assert.equal(await evaluate("document.querySelector('h2').textContent"), started);
+    await evaluate("document.querySelector('details summary').click()");
     await input('textarea:not([readonly])', 'PRIVATE_TEST_CODE_123');
     await click('コピー');
     await wait(has('手動でコピー'), 'clipboard fallback');
@@ -309,7 +322,6 @@ try {
     assert.equal(stored.attempts.length, 1);
     assert.equal(stored.attempts[0].outcome, 'editorial_ac');
     assert.ok(stored.attempts[0].elapsedMs > 0);
-    assert.equal(stored.attempts[0].expectedSeconds, 60);
     await send('Page.reload');
     await wait(has('今日の1問'), 'reloaded home');
     await wait(has('解説AC'), 'persistent result');
@@ -404,7 +416,7 @@ try {
     assert.equal(await evaluate("localStorage.getItem('algonote.atcoder.v1')!==null"), true);
     assert.equal(errors.length, 0, errors.join('\n'));
     console.log(
-      'PASS: isolated Chromium (1280px / 375px), home, analysis, focused mode/reset, blind practice, timer, copy denial, saved/reloaded result, review, account switch/failure, save failure. No live AtCoder requests.',
+      'PASS: isolated Chromium (1280px / 375px), home, resume after reload, analysis, focused mode/reset, blind practice, timer, copy denial, saved/reloaded result, review, account switch/failure, save failure. No live AtCoder requests.',
     );
   }
 } finally {

@@ -37,7 +37,7 @@ const PAGE_TITLES: Record<PageId, { title: string; subtitle: string }> = {
   },
   problems: { title: '問題一覧', subtitle: '解法を伏せて問題を探す' },
   review: { title: '復習', subtitle: '期限が来た問題を解き直す' },
-  practice: { title: '演習', subtitle: 'タイマー・質問文・本人の学習記録' },
+  practice: { title: '演習', subtitle: '問題を解いて、結果を記録する' },
   history: {
     title: '学習履歴',
     subtitle: '問題単位に整理された取り組み記録（JST）',

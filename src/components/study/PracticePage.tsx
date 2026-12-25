@@ -1,15 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   elapsed,
   OUTCOMES,
-  predictSeconds,
   safePrompt,
   type BlindProblem,
   type LocalRecord,
   type Outcome,
   type Timer,
 } from '../../domain/study';
-import { loadModels } from '../../services/problemModels';
 import { duration } from './format';
 import type { Session } from './session';
 import styles from '../../App.module.css';
@@ -24,7 +22,6 @@ export function PracticePage({
   onFinish,
   numberOnly,
   publicAc,
-  rating,
   back,
 }: {
   p: BlindProblem;
@@ -34,27 +31,14 @@ export function PracticePage({
   onFinish: (outcome: Exclude<Outcome, 'legacy_solved'>, obstacle: string | null) => void;
   numberOnly: boolean;
   publicAc: boolean;
-  rating: number | null;
   back: () => void;
 }) {
   const pending = record.pending;
-  const latest = useRef(pending);
-  latest.current = pending;
-  const mounted = useRef(true);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
   const [now, setNow] = useState(Date.now()),
     [context, setContext] = useState(''),
     [level, setLevel] = useState<1 | 2>(1),
     [obstacle, setObstacle] = useState(''),
-    [copy, setCopy] = useState(''),
-    [estimate, setEstimate] = useState(''),
-    [ratingDraft, setRatingDraft] = useState(String(pending?.timer.rating ?? rating ?? ''));
-  const [estimating, setEstimating] = useState(false);
+    [copy, setCopy] = useState('');
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 500);
     return () => clearInterval(t);
@@ -128,56 +112,39 @@ export function PracticePage({
             </button>
           </div>
         </div>
-        <div className={styles.studyActions}>
-          <label>
-            予想時間用レート{' '}
-            <input
-              className={styles.textInput}
-              type="number"
-              min="1"
-              max="5000"
-              value={ratingDraft}
-              onChange={(e) => setRatingDraft(e.target.value)}
-            />
-          </label>
-          <button
-            className={styles.secondaryButton}
-            disabled={estimating || !(Number(ratingDraft) > 0)}
-            onClick={async () => {
-              setEstimating(true);
-              try {
-                const results = await loadModels();
-                const exp = predictSeconds(results[p.problemId], Number(ratingDraft));
-                if (!mounted.current) return;
-                const current = latest.current;
-                if (current?.id === pending.id) {
-                  onTimer(current.id, {
-                    ...current.timer,
-                    expected: exp,
-                    rating: Number(ratingDraft),
-                  });
-                  setEstimate(exp === null ? '予想データなし' : '');
-                }
-              } catch {
-                setEstimate('予想時間を取得できません。再試行できます。');
-              } finally {
-                setEstimating(false);
-              }
-            }}
-          >
-            {estimating ? '取得中' : '予想時間を取得'}
-          </button>
-        </div>
-        {timer.expected !== null && (
-          <p>
-            AtCoder Problems 推定 {duration(timer.expected * 1000)} ／ 差{' '}
-            {Math.round(total / 1000) - timer.expected} 秒（参考）
-          </p>
-        )}
-        {estimate && <p role="status">{estimate}</p>}
       </section>
       <section className={styles.panel}>
-        <h2 className={styles.panelTitle}>質問文を作る</h2>
+        <h2 className={styles.panelTitle}>今回の結果</h2>
+        <label>
+          つまずき（任意）{' '}
+          <select
+            value={obstacle}
+            onChange={(e) => setObstacle(e.target.value)}
+            className={styles.selectInput}
+          >
+            <option value="">選択しない</option>
+            {Obstacles.map((o) => (
+              <option key={o}>{o}</option>
+            ))}
+          </select>
+        </label>
+        <div className={styles.studyActions}>
+          {(['self_ac', 'hint_ac', 'editorial_ac', 'unresolved'] as const).map((o) => (
+            <button
+              className={o === 'self_ac' ? styles.primaryButton : styles.secondaryButton}
+              key={o}
+              onClick={() => finish(o)}
+            >
+              {OUTCOMES[o]}
+            </button>
+          ))}
+        </div>
+        <p className={styles.mutedText}>
+          解説AC・未解決は翌日、ヒントACは3日後に復習候補。自力ACは復習待ちを解除。
+        </p>
+      </section>
+      <details className={styles.detailsBox}>
+        <summary>AIへの質問文を作る（任意）</summary>
         <p className={styles.mutedText}>
           外部AIに自動送信しません。貼り付ける前に確認してください。手法名や解法を含む回答は避けます。
         </p>
@@ -219,37 +186,7 @@ export function PracticePage({
           コピー
         </button>{' '}
         <span role="status">{copy}</span>
-      </section>
-      <section className={styles.panel}>
-        <h2 className={styles.panelTitle}>今回の結果</h2>
-        <label>
-          つまずき（任意）{' '}
-          <select
-            value={obstacle}
-            onChange={(e) => setObstacle(e.target.value)}
-            className={styles.selectInput}
-          >
-            <option value="">選択しない</option>
-            {Obstacles.map((o) => (
-              <option key={o}>{o}</option>
-            ))}
-          </select>
-        </label>
-        <div className={styles.studyActions}>
-          {(['self_ac', 'hint_ac', 'editorial_ac', 'unresolved'] as const).map((o) => (
-            <button
-              className={o === 'self_ac' ? styles.primaryButton : styles.secondaryButton}
-              key={o}
-              onClick={() => finish(o)}
-            >
-              {OUTCOMES[o]}
-            </button>
-          ))}
-        </div>
-        <p className={styles.mutedText}>
-          解説AC・未解決は翌日、ヒントACは3日後に復習候補。自力ACは復習待ちを解除。
-        </p>
-      </section>
+      </details>
     </div>
   );
 }

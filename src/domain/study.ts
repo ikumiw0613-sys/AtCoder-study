@@ -253,6 +253,29 @@ export function reviewProblems(
         (getRecord(data, a.problemId).reviewAt ?? 0) - (getRecord(data, b.problemId).reviewAt ?? 0),
     );
 }
+/**
+ * 結果をまだ記録していない演習を、始めたのが新しい順に返す。
+ * 手動で解答済みにした問題と、旧形式から移行しただけの未計測タイマーは除く。
+ */
+export function unfinishedProblems(
+  problems: readonly CatalogProblem[],
+  contests: readonly ContestInfo[],
+  data: StudyData,
+  now = Date.now(),
+) {
+  const startedAt = (p: CatalogProblem) => getRecord(data, p.problemId).pending?.startedAt ?? 0;
+  return problems
+    .filter((p) => {
+      const { pending, status } = getRecord(data, p.problemId);
+      return (
+        !!pending &&
+        status !== 'solved' &&
+        (pending.startedAt > 0 || elapsed(pending.timer, now) > 0) &&
+        ended(p, contests, now)
+      );
+    })
+    .sort((a, b) => startedAt(b) - startedAt(a) || a.problemId.localeCompare(b.problemId));
+}
 export function chooseProblem(
   problems: readonly CatalogProblem[],
   contests: readonly ContestInfo[],
@@ -307,18 +330,4 @@ export function safePrompt(p: BlindProblem, context: string, level: 1 | 2, showN
   ]
     .filter(Boolean)
     .join('\n');
-}
-export function predictSeconds(model: unknown, rating: number): number | null {
-  if (rating <= 0 || !Number.isFinite(rating) || !model || typeof model !== 'object') return null;
-  const { slope, intercept } = model as Record<string, unknown>;
-  if (
-    typeof slope !== 'number' ||
-    typeof intercept !== 'number' ||
-    !Number.isFinite(slope) ||
-    !Number.isFinite(intercept)
-  )
-    return null;
-  const internal = rating < 400 ? 400 * (1 + Math.log(rating / 400)) : rating;
-  const s = Math.exp(slope * internal + intercept);
-  return Number.isFinite(s) && s > 0 ? Math.max(1, Math.round(s)) : null;
 }

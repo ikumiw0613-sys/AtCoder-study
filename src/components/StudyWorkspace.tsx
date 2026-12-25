@@ -220,7 +220,6 @@ export function StudyWorkspace({
             }}
             numberOnly={numberOnly}
             publicAc={summaries.publicAc.has(problem.problemId)}
-            rating={rating}
             back={back}
           />
         ) : (

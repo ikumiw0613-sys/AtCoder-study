@@ -1,15 +1,18 @@
 import type { ReactNode } from 'react';
 import {
   chooseProblem,
+  elapsed,
+  getRecord,
   OUTCOMES,
   reviewProblems,
+  unfinishedProblems,
   type Mode,
   type StudyData,
   type StudySummary,
 } from '../../domain/study';
 import type { CatalogProblem, ContestInfo } from '../../types';
 import type { PageId } from '../Sidebar';
-import { date, rate } from './format';
+import { date, duration, rate } from './format';
 import styles from '../../App.module.css';
 
 export function HomePage({
@@ -31,9 +34,25 @@ export function HomePage({
 }) {
   const due = reviewProblems(problems, data, Date.now(), true);
   const reviews = reviewProblems(problems, data);
-  const today = chooseProblem(problems, contests, data, summaries.solved, rating);
+  const unfinished = unfinishedProblems(problems, contests, data);
+  const resume = unfinished[0];
+  const resumePending = resume && getRecord(data, resume.problemId).pending;
+  // 解きかけの問題は上の「演習を再開」に出すので、今日の1問とは重ねない。
+  const excluded = new Set([...summaries.solved, ...unfinished.map((p) => p.problemId)]);
+  const today = chooseProblem(problems, contests, data, excluded, rating);
   return (
     <>
+      {resume && resumePending && (
+        <section className={styles.panel} aria-label="解きかけの演習">
+          <h2 className={styles.panelTitle}>解きかけの演習</h2>
+          <p className={styles.mutedText}>
+            経過 {duration(elapsed(resumePending.timer))}
+            {resumePending.timer.start === null ? '（停止中）' : '（計測中）'}
+            {unfinished.length > 1 && ` ・ ほか ${unfinished.length - 1} 問`}
+          </p>
+          {renderCard(resume, resumePending.mode === 'review' ? 'review' : 'normal')}
+        </section>
+      )}
       <div className={styles.studyTopGrid}>
         <section className={styles.panel}>
           <h2 className={styles.panelTitle}>今日の1問</h2>
