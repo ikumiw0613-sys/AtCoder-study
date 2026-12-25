@@ -12,10 +12,7 @@ import type {
   ContestInfo,
 } from '../src/types';
 
-function makeProblem(
-  problemId: string,
-  opts: Partial<CatalogProblem> = {},
-): CatalogProblem {
+function makeProblem(problemId: string, opts: Partial<CatalogProblem> = {}): CatalogProblem {
   const contestId = opts.contestId ?? problemId.split('_')[0] ?? 'abc300';
   return {
     problemId,
@@ -47,8 +44,26 @@ function makeContests(count: number, startBase = 1700000000): ContestInfo[] {
 
 describe('Initial 5-Axis Ability Evaluation Engine', () => {
   const contests = makeContests(40);
-  const categoriesPool = ['基礎', '数学', '探索', 'データ処理', 'DP', 'データ構造', '考察', 'グラフ・木'];
-  const tagsPool = ['basic_implementation', 'arithmetic', 'binary_search', 'sorting', 'dp', 'segment_tree', 'greedy', 'bfs'];
+  const categoriesPool = [
+    '基礎',
+    '数学',
+    '探索',
+    'データ処理',
+    'DP',
+    'データ構造',
+    '考察',
+    'グラフ・木',
+  ];
+  const tagsPool = [
+    'basic_implementation',
+    'arithmetic',
+    'binary_search',
+    'sorting',
+    'dp',
+    'segment_tree',
+    'greedy',
+    'bfs',
+  ];
 
   function buildDiverseCatalog(n = 40): CatalogProblem[] {
     return Array.from({ length: n }, (_, i) => {
@@ -189,13 +204,27 @@ describe('Initial 5-Axis Ability Evaluation Engine', () => {
       })),
     ];
 
-    const resSingle = evaluateAbilities({ problems, submissions: singleAcSubs, contests, currentRating: 900, targetRating: 1200 });
-    const resRepeated = evaluateAbilities({ problems, submissions: repeatedSubs, contests, currentRating: 900, targetRating: 1200 });
+    const resSingle = evaluateAbilities({
+      problems,
+      submissions: singleAcSubs,
+      contests,
+      currentRating: 900,
+      targetRating: 1200,
+    });
+    const resRepeated = evaluateAbilities({
+      problems,
+      submissions: repeatedSubs,
+      contests,
+      currentRating: 900,
+      targetRating: 1200,
+    });
 
     expect(resRepeated.abilities.knowledge.score).toBe(resSingle.abilities.knowledge.score);
     expect(resRepeated.abilities.insight.score).toBe(resSingle.abilities.insight.score);
     expect(resRepeated.abilities.application.score).toBe(resSingle.abilities.application.score);
-    expect(resRepeated.abilities.implementation.score).toBe(resSingle.abilities.implementation.score);
+    expect(resRepeated.abilities.implementation.score).toBe(
+      resSingle.abilities.implementation.score,
+    );
     expect(resRepeated.diagnostics.evaluatedAcCount).toBe(resSingle.diagnostics.evaluatedAcCount);
   });
 
@@ -226,8 +255,20 @@ describe('Initial 5-Axis Ability Evaluation Engine', () => {
         result: 'AC',
       }));
 
-    const skewed = evaluateAbilities({ problems: skewedProblems, submissions: makeSubs(skewedProblems), contests, currentRating: 950, targetRating: 1200 });
-    const balanced = evaluateAbilities({ problems: balancedProblems, submissions: makeSubs(balancedProblems), contests, currentRating: 950, targetRating: 1200 });
+    const skewed = evaluateAbilities({
+      problems: skewedProblems,
+      submissions: makeSubs(skewedProblems),
+      contests,
+      currentRating: 950,
+      targetRating: 1200,
+    });
+    const balanced = evaluateAbilities({
+      problems: balancedProblems,
+      submissions: makeSubs(balancedProblems),
+      contests,
+      currentRating: 950,
+      targetRating: 1200,
+    });
 
     expect(balanced.abilities.knowledge.score!).toBeGreaterThan(skewed.abilities.knowledge.score!);
   });
@@ -250,19 +291,51 @@ describe('Initial 5-Axis Ability Evaluation Engine', () => {
       const p = problems[i]!;
       const t0 = contests[i]!.startEpochSecond + 200;
       for (let w = 0; w < 4; w++) {
-        noisySubs.push({ submissionId: sid++, problemId: p.problemId, contestId: p.contestId, epochSecond: t0 + w * 30, result: 'WA' });
+        noisySubs.push({
+          submissionId: sid++,
+          problemId: p.problemId,
+          contestId: p.contestId,
+          epochSecond: t0 + w * 30,
+          result: 'WA',
+        });
       }
-      noisySubs.push({ submissionId: sid++, problemId: p.problemId, contestId: p.contestId, epochSecond: t0 + 300, result: 'AC' });
+      noisySubs.push({
+        submissionId: sid++,
+        problemId: p.problemId,
+        contestId: p.contestId,
+        epochSecond: t0 + 300,
+        result: 'AC',
+      });
     }
     for (let i = 6; i < 10; i++) {
       const p = problems[i]!;
-      noisySubs.push({ submissionId: sid++, problemId: p.problemId, contestId: p.contestId, epochSecond: contests[i]!.startEpochSecond + 400, result: 'WA' });
+      noisySubs.push({
+        submissionId: sid++,
+        problemId: p.problemId,
+        contestId: p.contestId,
+        epochSecond: contests[i]!.startEpochSecond + 400,
+        result: 'WA',
+      });
     }
 
-    const cleanRes = evaluateAbilities({ problems, submissions: cleanSubs, contests, currentRating: 950, targetRating: 1200 });
-    const noisyRes = evaluateAbilities({ problems, submissions: noisySubs, contests, currentRating: 950, targetRating: 1200 });
+    const cleanRes = evaluateAbilities({
+      problems,
+      submissions: cleanSubs,
+      contests,
+      currentRating: 950,
+      targetRating: 1200,
+    });
+    const noisyRes = evaluateAbilities({
+      problems,
+      submissions: noisySubs,
+      contests,
+      currentRating: 950,
+      targetRating: 1200,
+    });
 
-    expect(cleanRes.abilities.implementation.score!).toBeGreaterThan(noisyRes.abilities.implementation.score!);
+    expect(cleanRes.abilities.implementation.score!).toBeGreaterThan(
+      noisyRes.abilities.implementation.score!,
+    );
     expect(noisyRes.abilities.implementation.rawMetrics.unsolvedInRange).toBe(4);
     expect(noisyRes.abilities.implementation.rawMetrics.attemptedInRange).toBe(10);
   });
@@ -319,7 +392,11 @@ describe('Initial 5-Axis Ability Evaluation Engine', () => {
   it('11, 12, 13. handles missing difficulty, missing/third-party tags, and incomplete sync cleanly', () => {
     const problems: CatalogProblem[] = [
       ...buildDiverseCatalog(8),
-      makeProblem('abc390_a', { contestId: 'abc390', displayDifficulty: null, rawDifficulty: null }),
+      makeProblem('abc390_a', {
+        contestId: 'abc390',
+        displayDifficulty: null,
+        rawDifficulty: null,
+      }),
       makeProblem('abc391_c', {
         contestId: 'abc391',
         displayDifficulty: 900,
@@ -349,7 +426,9 @@ describe('Initial 5-Axis Ability Evaluation Engine', () => {
 
     expect(res.diagnostics.syncComplete).toBe(false);
     expect(res.diagnostics.excludedReasons.some((r) => r.reason.includes('Difficulty'))).toBe(true);
-    expect(res.diagnostics.excludedReasons.some((r) => r.reason.includes('third_party_excluded'))).toBe(true);
+    expect(
+      res.diagnostics.excludedReasons.some((r) => r.reason.includes('third_party_excluded')),
+    ).toBe(true);
     expect(res.overallLimitations.some((l) => l.includes('不完全'))).toBe(true);
   });
 
@@ -396,7 +475,9 @@ describe('Initial 5-Axis Ability Evaluation Engine', () => {
     expect(strictRes.abilities.knowledge.score).toBeNull();
     expect(weightedRes.abilities.knowledge.status).toBe('estimated');
     expect(weightedRes.abilities.knowledge.score).not.toBeNull();
-    expect(weightedRes.abilities.knowledge.limitations.some((l) => l.includes('暫定タグ'))).toBe(true);
+    expect(weightedRes.abilities.knowledge.limitations.some((l) => l.includes('暫定タグ'))).toBe(
+      true,
+    );
   });
 
   it('15, 16, 17. adjusts scores when targetRating changes and supports unrated & red-tier users', () => {
@@ -409,8 +490,20 @@ describe('Initial 5-Axis Ability Evaluation Engine', () => {
       result: 'AC',
     }));
 
-    const vs800 = evaluateAbilities({ problems, submissions: subs, contests, currentRating: 1000, targetRating: 800 });
-    const vs1600 = evaluateAbilities({ problems, submissions: subs, contests, currentRating: 1000, targetRating: 1600 });
+    const vs800 = evaluateAbilities({
+      problems,
+      submissions: subs,
+      contests,
+      currentRating: 1000,
+      targetRating: 800,
+    });
+    const vs1600 = evaluateAbilities({
+      problems,
+      submissions: subs,
+      contests,
+      currentRating: 1000,
+      targetRating: 1600,
+    });
     expect(vs800.abilities.knowledge.score!).toBeGreaterThan(vs1600.abilities.knowledge.score!);
 
     // Unrated user
@@ -420,7 +513,12 @@ describe('Initial 5-Axis Ability Evaluation Engine', () => {
 
     // Top-tier (red) user
     expect(resolveDefaultTargetRating(2950)).toBe(2800);
-    const redUser = evaluateAbilities({ problems, submissions: subs, contests, currentRating: 2950 });
+    const redUser = evaluateAbilities({
+      problems,
+      submissions: subs,
+      contests,
+      currentRating: 2950,
+    });
     expect(redUser.targetBenchmark.targetRating).toBe(2800);
   });
 
@@ -445,8 +543,20 @@ describe('Initial 5-Axis Ability Evaluation Engine', () => {
       result: 'AC',
     }));
 
-    const r1 = evaluateAbilities({ problems, submissions: subs, contests, currentRating: 1029, targetRating: 1200 });
-    const r2 = evaluateAbilities({ problems, submissions: subs, contests, currentRating: 1029, targetRating: 1200 });
+    const r1 = evaluateAbilities({
+      problems,
+      submissions: subs,
+      contests,
+      currentRating: 1029,
+      targetRating: 1200,
+    });
+    const r2 = evaluateAbilities({
+      problems,
+      submissions: subs,
+      contests,
+      currentRating: 1029,
+      targetRating: 1200,
+    });
 
     expect(r1).toEqual(r2);
     expect(r1.abilities.application.rawMetrics.confirmedMultiTechRaw).toBe(0);

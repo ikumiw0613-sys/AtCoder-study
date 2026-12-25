@@ -1,9 +1,5 @@
 import { clampScore, formatPct, makeEvidence } from './evidence';
-import type {
-  AbilityScore,
-  EvaluatedProblemRecord,
-  TargetBenchmarkConfig,
-} from './types';
+import type { AbilityScore, EvaluatedProblemRecord, TargetBenchmarkConfig } from './types';
 
 /**
  * ⑤ 再現性（Reproducibility）
@@ -57,7 +53,10 @@ export function evaluateReproducibility(
       for (const cat of r.problem.categories) {
         const list = categoryAcTimestamps.get(cat);
         if (list) list.push({ problemId: r.problem.problemId, epoch: r.firstAcEpochSecond });
-        else categoryAcTimestamps.set(cat, [{ problemId: r.problem.problemId, epoch: r.firstAcEpochSecond }]);
+        else
+          categoryAcTimestamps.set(cat, [
+            { problemId: r.problem.problemId, epoch: r.firstAcEpochSecond },
+          ]);
       }
     }
   }
@@ -79,7 +78,11 @@ export function evaluateReproducibility(
   const hasEnoughSpacedTransfer =
     spacedDistinctCategories >= benchmark.reproducibility.minSpacedCategories;
 
-  if (reviewOutcomes.length === 0 && spacedDistinctCategories === 0 && spacedSameProblemReAcCount === 0) {
+  if (
+    reviewOutcomes.length === 0 &&
+    spacedDistinctCategories === 0 &&
+    spacedSameProblemReAcCount === 0
+  ) {
     const anyAc = records.some((r) => r.anyAc);
     return {
       axis: 'reproducibility',
@@ -160,12 +163,11 @@ export function evaluateReproducibility(
   const score = clampScore(combined);
   const isMeasured = reviewOutcomes.length >= 5;
   const status = isMeasured ? 'measured' : 'estimated';
-  const confidence =
-    isMeasured
-      ? 'high'
-      : hasEnoughReviews || spacedDistinctCategories >= 4
-        ? 'medium'
-        : 'low';
+  const confidence = isMeasured
+    ? 'high'
+    : hasEnoughReviews || spacedDistinctCategories >= 4
+      ? 'medium'
+      : 'low';
 
   return {
     axis: 'reproducibility',

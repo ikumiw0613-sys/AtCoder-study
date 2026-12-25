@@ -5,12 +5,7 @@ import {
   formatDateTimeJst,
   isInContestWindow,
 } from '../src/domain/analyze';
-import type {
-  CachedSubmission,
-  CatalogProblem,
-  ContestInfo,
-  LoadedCatalog,
-} from '../src/types';
+import type { CachedSubmission, CatalogProblem, ContestInfo, LoadedCatalog } from '../src/types';
 
 function makeProblem(overrides: Partial<CatalogProblem> & { problemId: string }): CatalogProblem {
   return {
@@ -34,7 +29,12 @@ function makeCatalog(problems: CatalogProblem[]): LoadedCatalog {
   for (const p of problems) {
     for (const c of p.categories) catCounts.set(c, (catCounts.get(c) ?? 0) + 1);
     for (const t of p.tagIds) {
-      tags[t] = { id: t, labelJa: t, categories: p.categories, problemCount: (tags[t]?.problemCount ?? 0) + 1 };
+      tags[t] = {
+        id: t,
+        labelJa: t,
+        categories: p.categories,
+        problemCount: (tags[t]?.problemCount ?? 0) + 1,
+      };
     }
   }
   return {
@@ -45,7 +45,9 @@ function makeCatalog(problems: CatalogProblem[]): LoadedCatalog {
       contestRange: 'ABC300..ABC300',
       totalProblems: problems.length,
       taggedProblems: problems.filter((p) => p.tagIds.length > 0).length,
-      excludedThirdPartyCount: problems.filter((p) => p.classificationStatus === 'third_party_excluded').length,
+      excludedThirdPartyCount: problems.filter(
+        (p) => p.classificationStatus === 'third_party_excluded',
+      ).length,
       missingDifficultyCount: problems.filter((p) => p.displayDifficulty === null).length,
       includesThirdPartyTags: false,
     },
@@ -91,28 +93,114 @@ describe('Step 2: personal performance analysis', () => {
 
   it('classifies contest_ac, upsolve_ac, practice_ac, unsolved, and unsubmitted with participation status', () => {
     const catalog = makeCatalog([
-      makeProblem({ problemId: 'abc300_a', problemIndex: 'A', displayDifficulty: 100, categories: ['基礎'], tagIds: ['basic_implementation'] }),
-      makeProblem({ problemId: 'abc300_b', problemIndex: 'B', displayDifficulty: 500, categories: ['探索'], tagIds: ['complete_search'] }),
-      makeProblem({ problemId: 'abc300_c', problemIndex: 'C', displayDifficulty: 900, categories: ['DP'], tagIds: ['dp'] }),
-      makeProblem({ problemId: 'abc300_d', problemIndex: 'D', displayDifficulty: 1100, categories: ['数学'], tagIds: ['primes'] }),
-      makeProblem({ problemId: 'abc300_e', problemIndex: 'E', displayDifficulty: 1300, categories: ['DP'], tagIds: ['dp'] }),
-      makeProblem({ problemId: 'abc301_a', contestId: 'abc301', contestName: 'ABC301', problemIndex: 'A', displayDifficulty: 100, categories: ['基礎'], tagIds: ['basic_implementation'] }),
+      makeProblem({
+        problemId: 'abc300_a',
+        problemIndex: 'A',
+        displayDifficulty: 100,
+        categories: ['基礎'],
+        tagIds: ['basic_implementation'],
+      }),
+      makeProblem({
+        problemId: 'abc300_b',
+        problemIndex: 'B',
+        displayDifficulty: 500,
+        categories: ['探索'],
+        tagIds: ['complete_search'],
+      }),
+      makeProblem({
+        problemId: 'abc300_c',
+        problemIndex: 'C',
+        displayDifficulty: 900,
+        categories: ['DP'],
+        tagIds: ['dp'],
+      }),
+      makeProblem({
+        problemId: 'abc300_d',
+        problemIndex: 'D',
+        displayDifficulty: 1100,
+        categories: ['数学'],
+        tagIds: ['primes'],
+      }),
+      makeProblem({
+        problemId: 'abc300_e',
+        problemIndex: 'E',
+        displayDifficulty: 1300,
+        categories: ['DP'],
+        tagIds: ['dp'],
+      }),
+      makeProblem({
+        problemId: 'abc301_a',
+        contestId: 'abc301',
+        contestName: 'ABC301',
+        problemIndex: 'A',
+        displayDifficulty: 100,
+        categories: ['基礎'],
+        tagIds: ['basic_implementation'],
+      }),
     ]);
 
     const submissions: CachedSubmission[] = [
       // abc300_a: 2 WAs then AC in-contest -> contest_ac (nonAcBeforeFirstAc = 2)
-      { submissionId: 1, problemId: 'abc300_a', contestId: 'abc300', epochSecond: 1700000100, result: 'WA' },
-      { submissionId: 2, problemId: 'abc300_a', contestId: 'abc300', epochSecond: 1700000200, result: 'WA' },
-      { submissionId: 3, problemId: 'abc300_a', contestId: 'abc300', epochSecond: 1700000300, result: 'AC' },
+      {
+        submissionId: 1,
+        problemId: 'abc300_a',
+        contestId: 'abc300',
+        epochSecond: 1700000100,
+        result: 'WA',
+      },
+      {
+        submissionId: 2,
+        problemId: 'abc300_a',
+        contestId: 'abc300',
+        epochSecond: 1700000200,
+        result: 'WA',
+      },
+      {
+        submissionId: 3,
+        problemId: 'abc300_a',
+        contestId: 'abc300',
+        epochSecond: 1700000300,
+        result: 'AC',
+      },
       // Duplicate submissionId should be deduplicated
-      { submissionId: 3, problemId: 'abc300_a', contestId: 'abc300', epochSecond: 1700000300, result: 'AC' },
+      {
+        submissionId: 3,
+        problemId: 'abc300_a',
+        contestId: 'abc300',
+        epochSecond: 1700000300,
+        result: 'AC',
+      },
       // abc300_b: WA in-contest, AC after contest -> upsolve_ac
-      { submissionId: 4, problemId: 'abc300_b', contestId: 'abc300', epochSecond: 1700001000, result: 'WA' },
-      { submissionId: 5, problemId: 'abc300_b', contestId: 'abc300', epochSecond: 1700007000, result: 'AC' },
+      {
+        submissionId: 4,
+        problemId: 'abc300_b',
+        contestId: 'abc300',
+        epochSecond: 1700001000,
+        result: 'WA',
+      },
+      {
+        submissionId: 5,
+        problemId: 'abc300_b',
+        contestId: 'abc300',
+        epochSecond: 1700007000,
+        result: 'AC',
+      },
       // abc300_c: first submitted after contest -> practice_ac
-      { submissionId: 6, problemId: 'abc300_c', contestId: 'abc300', epochSecond: 1700010000, result: 'AC' },
+      {
+        submissionId: 6,
+        problemId: 'abc300_c',
+        contestId: 'abc300',
+        epochSecond: 1700010000,
+        result: 'AC',
+      },
       // abc300_d: only WA after contest -> unsolved
-      { submissionId: 7, problemId: 'abc300_d', contestId: 'abc300', epochSecond: 1700020000, result: 'TLE' },
+      {
+        submissionId: 7,
+        problemId: 'abc300_d',
+        contestId: 'abc300',
+        epochSecond: 1700020000,
+        result: 'TLE',
+      },
       // abc300_e: no submissions, but user participated in abc300 -> unsubmitted + participated
       // abc301_a: no submissions, abc301 not participated -> unsubmitted + unknown (or not_participated if explicit list)
     ];
@@ -175,7 +263,13 @@ describe('Step 2: personal performance analysis', () => {
     const oneSub = analyzeUserPerformance({
       catalog,
       submissions: [
-        { submissionId: 10, problemId: 'abc300_c', contestId: 'abc300', epochSecond: 1700010000, result: 'AC' },
+        {
+          submissionId: 10,
+          problemId: 'abc300_c',
+          contestId: 'abc300',
+          epochSecond: 1700010000,
+          result: 'AC',
+        },
       ],
       contests,
     });

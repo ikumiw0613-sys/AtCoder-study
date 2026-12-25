@@ -12,7 +12,7 @@ interface LearningHistoryProps {
   items: LearningHistoryItem[];
   dailyHistory: DailyLearningSummary[];
   tags: Record<string, TagDefinition>;
-  canReveal:(problemId:string)=>boolean;
+  canReveal: (problemId: string) => boolean;
 }
 
 const STATUS_LABELS: Record<ProblemAttemptStatus, string> = {
@@ -25,17 +25,11 @@ const STATUS_LABELS: Record<ProblemAttemptStatus, string> = {
 
 const PAGE_SIZE = 30;
 
-export function LearningHistory({
-  items,
-  dailyHistory,
-  tags,
-  canReveal,
-}: LearningHistoryProps) {
+export function LearningHistory({ items, dailyHistory, tags, canReveal }: LearningHistoryProps) {
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [revealed, setRevealed] = useState<string|null>(null);
+  const [revealed, setRevealed] = useState<string | null>(null);
   const [showDaily, setShowDaily] = useState(false);
   const [page, setPage] = useState(1);
-
 
   const filtered = useMemo(() => {
     return items.filter((item) => {
@@ -52,9 +46,7 @@ export function LearningHistory({
     return (
       <section className={styles.panel}>
         <h2 className={styles.panelTitle}>学習履歴</h2>
-        <p className={styles.mutedText}>
-          ABC 問題カタログに一致する提出履歴がまだありません。
-        </p>
+        <p className={styles.mutedText}>ABC 問題カタログに一致する提出履歴がまだありません。</p>
       </section>
     );
   }
@@ -111,7 +103,8 @@ export function LearningHistory({
                     <td className={styles.mono}>{day.dateJst}</td>
                     <td className={styles.num}>{day.attemptedCount}</td>
                     <td className={styles.num}>
-                      {day.solvedCount}（本番 {day.contestAcCount} / 練習・後日 {day.practiceOrUpsolveAcCount}）
+                      {day.solvedCount}（本番 {day.contestAcCount} / 練習・後日{' '}
+                      {day.practiceOrUpsolveAcCount}）
                     </td>
                   </tr>
                 ))}
@@ -137,7 +130,7 @@ export function LearningHistory({
                       <td className={styles.mono}>{item.dateTimeJst}</td>
                       <td>
                         <a
-                          href={officialTask(item.officialUrl)?.officialUrl??undefined}
+                          href={officialTask(item.officialUrl)?.officialUrl ?? undefined}
                           target="_blank"
                           rel="noopener noreferrer"
                           className={styles.inlineLink}
@@ -160,22 +153,36 @@ export function LearningHistory({
                         </span>
                       </td>
                       <td>
-                        {canReveal(item.problemId) && item.status !== 'unsolved' && item.status !== 'unsubmitted' && item.tagIds.length > 0 ? (<>
-                          <button type="button" className={styles.textButton} onClick={()=>setRevealed(revealed===item.problemId?null:item.problemId)}>{revealed===item.problemId?'詳細を閉じる':'AC済みの分類を表示'}</button>
-                          {revealed===item.problemId&&(
-                          <div className={styles.tagList}>
-                            {item.categories.map((cat) => (
-                              <span key={cat} className={styles.categoryChip}>
-                                {cat}
-                              </span>
-                            ))}
-                            {item.tagIds.slice(0, 3).map((tid) => (
-                              <span key={tid} className={styles.tagChip}>
-                                {tags[tid]?.labelJa ?? tid}
-                              </span>
-                            ))}
-                          </div>)}
-                        </>) : (
+                        {canReveal(item.problemId) &&
+                        item.status !== 'unsolved' &&
+                        item.status !== 'unsubmitted' &&
+                        item.tagIds.length > 0 ? (
+                          <>
+                            <button
+                              type="button"
+                              className={styles.textButton}
+                              onClick={() =>
+                                setRevealed(revealed === item.problemId ? null : item.problemId)
+                              }
+                            >
+                              {revealed === item.problemId ? '詳細を閉じる' : 'AC済みの分類を表示'}
+                            </button>
+                            {revealed === item.problemId && (
+                              <div className={styles.tagList}>
+                                {item.categories.map((cat) => (
+                                  <span key={cat} className={styles.categoryChip}>
+                                    {cat}
+                                  </span>
+                                ))}
+                                {item.tagIds.slice(0, 3).map((tid) => (
+                                  <span key={tid} className={styles.tagChip}>
+                                    {tags[tid]?.labelJa ?? tid}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </>
+                        ) : (
                           <span className={styles.mutedText}>分類非表示</span>
                         )}
                       </td>

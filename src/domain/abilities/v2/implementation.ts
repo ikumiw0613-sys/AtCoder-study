@@ -7,11 +7,7 @@ import {
   estimateLogisticCapability,
   type LogisticObservation,
 } from './stats';
-import type {
-  AbilityRating,
-  ConfidenceLevel,
-  ExtractedProblemEvidence,
-} from './types';
+import type { AbilityRating, ConfidenceLevel, ExtractedProblemEvidence } from './types';
 
 /**
  * ④ 実装精度 内部レート（implementationRating）
@@ -41,12 +37,12 @@ export function evaluateImplementationV2(
     '未AC挑戦問題も品質0として分母に含め、AC済み問題のみ集計による過大評価を防いでいます。',
   ];
   if (!syncComplete) {
-    limitations.push('公開提出履歴の同期が不完全なため、初回AC率・誤提出回数が不正確な可能性があります。');
+    limitations.push(
+      '公開提出履歴の同期が不完全なため、初回AC率・誤提出回数が不正確な可能性があります。',
+    );
   }
 
-  const contributing = records.filter(
-    (r) => r.attemptedPublic && r.difficulty !== null,
-  );
+  const contributing = records.filter((r) => r.attemptedPublic && r.difficulty !== null);
 
   if (contributing.length === 0) {
     return {
@@ -153,11 +149,7 @@ export function evaluateImplementationV2(
     };
   }
 
-  const rating = estimateLogisticCapability(
-    observations,
-    cfg.logisticScale,
-    cfg.priorWeight,
-  );
+  const rating = estimateLogisticCapability(observations, cfg.logisticScale, cfg.priorWeight);
 
   const firstAcRateAll = firstSubAcCount / contributing.length;
   const avgWaRe = acCount > 0 ? waReSum / acCount : null;
@@ -173,8 +165,7 @@ export function evaluateImplementationV2(
     );
   }
 
-  let confidence: ConfidenceLevel =
-    nEff >= 20 && syncComplete ? 'medium' : 'low';
+  let confidence: ConfidenceLevel = nEff >= 20 && syncComplete ? 'medium' : 'low';
   if (isStale) confidence = 'low';
 
   return {

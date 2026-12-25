@@ -145,15 +145,7 @@ export interface FetchProgress {
 }
 
 export type RatingColorId =
-  | 'unrated'
-  | 'gray'
-  | 'brown'
-  | 'green'
-  | 'cyan'
-  | 'blue'
-  | 'yellow'
-  | 'orange'
-  | 'red';
+  'unrated' | 'gray' | 'brown' | 'green' | 'cyan' | 'blue' | 'yellow' | 'orange' | 'red';
 
 export interface RatingTier {
   id: RatingColorId;

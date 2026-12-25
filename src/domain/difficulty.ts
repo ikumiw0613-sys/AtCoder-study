@@ -45,14 +45,70 @@ export function getDifficultyBand(displayDifficulty: number | null): DifficultyB
 }
 
 export const RATING_TIERS: readonly RatingTier[] = [
-  { id: 'gray', labelJa: '灰', minRating: 0, maxRating: 399, nextTierLabelJa: '茶', nextTierMinRating: 400 },
-  { id: 'brown', labelJa: '茶', minRating: 400, maxRating: 799, nextTierLabelJa: '緑', nextTierMinRating: 800 },
-  { id: 'green', labelJa: '緑', minRating: 800, maxRating: 1199, nextTierLabelJa: '水', nextTierMinRating: 1200 },
-  { id: 'cyan', labelJa: '水', minRating: 1200, maxRating: 1599, nextTierLabelJa: '青', nextTierMinRating: 1600 },
-  { id: 'blue', labelJa: '青', minRating: 1600, maxRating: 1999, nextTierLabelJa: '黄', nextTierMinRating: 2000 },
-  { id: 'yellow', labelJa: '黄', minRating: 2000, maxRating: 2399, nextTierLabelJa: '橙', nextTierMinRating: 2400 },
-  { id: 'orange', labelJa: '橙', minRating: 2400, maxRating: 2799, nextTierLabelJa: '赤', nextTierMinRating: 2800 },
-  { id: 'red', labelJa: '赤', minRating: 2800, maxRating: null, nextTierLabelJa: null, nextTierMinRating: null },
+  {
+    id: 'gray',
+    labelJa: '灰',
+    minRating: 0,
+    maxRating: 399,
+    nextTierLabelJa: '茶',
+    nextTierMinRating: 400,
+  },
+  {
+    id: 'brown',
+    labelJa: '茶',
+    minRating: 400,
+    maxRating: 799,
+    nextTierLabelJa: '緑',
+    nextTierMinRating: 800,
+  },
+  {
+    id: 'green',
+    labelJa: '緑',
+    minRating: 800,
+    maxRating: 1199,
+    nextTierLabelJa: '水',
+    nextTierMinRating: 1200,
+  },
+  {
+    id: 'cyan',
+    labelJa: '水',
+    minRating: 1200,
+    maxRating: 1599,
+    nextTierLabelJa: '青',
+    nextTierMinRating: 1600,
+  },
+  {
+    id: 'blue',
+    labelJa: '青',
+    minRating: 1600,
+    maxRating: 1999,
+    nextTierLabelJa: '黄',
+    nextTierMinRating: 2000,
+  },
+  {
+    id: 'yellow',
+    labelJa: '黄',
+    minRating: 2000,
+    maxRating: 2399,
+    nextTierLabelJa: '橙',
+    nextTierMinRating: 2400,
+  },
+  {
+    id: 'orange',
+    labelJa: '橙',
+    minRating: 2400,
+    maxRating: 2799,
+    nextTierLabelJa: '赤',
+    nextTierMinRating: 2800,
+  },
+  {
+    id: 'red',
+    labelJa: '赤',
+    minRating: 2800,
+    maxRating: null,
+    nextTierLabelJa: null,
+    nextTierMinRating: null,
+  },
 ] as const;
 
 export function getRatingTier(rating: number | null): RatingTier {

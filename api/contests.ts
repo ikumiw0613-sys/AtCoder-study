@@ -24,13 +24,10 @@ export async function GET(): Promise<Response> {
     });
 
     if (!upstream.ok) {
-      return new Response(
-        JSON.stringify({ error: `Upstream returned HTTP ${upstream.status}` }),
-        {
-          status: 502,
-          headers: { 'Content-Type': 'application/json; charset=utf-8' },
-        },
-      );
+      return new Response(JSON.stringify({ error: `Upstream returned HTTP ${upstream.status}` }), {
+        status: 502,
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      });
     }
 
     const raw = (await upstream.json()) as unknown;

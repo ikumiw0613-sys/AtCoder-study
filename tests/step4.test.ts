@@ -2,12 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { analyzeUserPerformance } from '../src/domain/analyze';
 import { compareWithTarget } from '../src/domain/compare';
 import { recommendProblems } from '../src/domain/recommend';
-import type {
-  CachedSubmission,
-  CatalogProblem,
-  ContestInfo,
-  LoadedCatalog,
-} from '../src/types';
+import type { CachedSubmission, CatalogProblem, ContestInfo, LoadedCatalog } from '../src/types';
 
 function makeProblem(
   problemId: string,
@@ -56,7 +51,9 @@ function makeCatalog(problems: CatalogProblem[]): LoadedCatalog {
       labelJa: id,
       problemCount,
     })),
-    tags: { dp: { id: 'dp', labelJa: '動的計画法', categories: ['DP'], problemCount: problems.length } },
+    tags: {
+      dp: { id: 'dp', labelJa: '動的計画法', categories: ['DP'], problemCount: problems.length },
+    },
   };
 }
 
@@ -82,8 +79,20 @@ describe('Step 4: problem recommendation engine', () => {
     ];
     const catalog = makeCatalog(problems);
     const submissions: CachedSubmission[] = [
-      { submissionId: 1, problemId: 'abc350_a', contestId: 'abc350', epochSecond: 1700001000, result: 'AC' },
-      { submissionId: 2, problemId: 'abc350_c', contestId: 'abc350', epochSecond: 1700002000, result: 'WA' },
+      {
+        submissionId: 1,
+        problemId: 'abc350_a',
+        contestId: 'abc350',
+        epochSecond: 1700001000,
+        result: 'AC',
+      },
+      {
+        submissionId: 2,
+        problemId: 'abc350_c',
+        contestId: 'abc350',
+        epochSecond: 1700002000,
+        result: 'WA',
+      },
     ];
 
     const analysis = analyzeUserPerformance({ catalog, submissions, contests, manualRating: 1000 });
@@ -124,8 +133,20 @@ describe('Step 4: problem recommendation engine', () => {
     const catalog = makeCatalog(problems);
     // User solved 2 of the 3 problems; only 1 unsolved remains
     const submissions: CachedSubmission[] = [
-      { submissionId: 1, problemId: 'abc350_a', contestId: 'abc350', epochSecond: 1700001000, result: 'AC' },
-      { submissionId: 2, problemId: 'abc350_b', contestId: 'abc350', epochSecond: 1700002000, result: 'AC' },
+      {
+        submissionId: 1,
+        problemId: 'abc350_a',
+        contestId: 'abc350',
+        epochSecond: 1700001000,
+        result: 'AC',
+      },
+      {
+        submissionId: 2,
+        problemId: 'abc350_b',
+        contestId: 'abc350',
+        epochSecond: 1700002000,
+        result: 'AC',
+      },
     ];
 
     const analysis = analyzeUserPerformance({ catalog, submissions, contests, manualRating: 600 });
@@ -141,7 +162,13 @@ describe('Step 4: problem recommendation engine', () => {
     const problems = [makeProblem('abc350_a', 'ABC350', 'A', 500, ['基礎'])];
     const catalog = makeCatalog(problems);
     const submissions: CachedSubmission[] = [
-      { submissionId: 1, problemId: 'abc350_a', contestId: 'abc350', epochSecond: 1700001000, result: 'AC' },
+      {
+        submissionId: 1,
+        problemId: 'abc350_a',
+        contestId: 'abc350',
+        epochSecond: 1700001000,
+        result: 'AC',
+      },
     ];
     const analysis = analyzeUserPerformance({ catalog, submissions, contests, manualRating: 600 });
     const comparison = compareWithTarget(analysis, null);

@@ -167,7 +167,8 @@ export function compareWithTarget(
 
     const items: CategoryGapItem[] = sourceBuckets.map((bucket) => {
       const bench = benchCatMap.get(bucket.id) ?? null;
-      const isSufficient = bucket.attemptedCount >= COMPARISON_RULES.minUserAttempts && bench !== null;
+      const isSufficient =
+        bucket.attemptedCount >= COMPARISON_RULES.minUserAttempts && bench !== null;
       // Prefer user's contest solve rate when enough contest attempts exist; otherwise overall solve rate in scope
       const userRate =
         bucket.contestAttemptedCount >= COMPARISON_RULES.minUserAttempts
@@ -218,7 +219,11 @@ export function compareWithTarget(
 
     const priorityCategories = items
       .filter((i) => i.isSufficient)
-      .sort((a, b) => (b.priorityScore ?? -1) - (a.priorityScore ?? -1) || a.categoryId.localeCompare(b.categoryId));
+      .sort(
+        (a, b) =>
+          (b.priorityScore ?? -1) - (a.priorityScore ?? -1) ||
+          a.categoryId.localeCompare(b.categoryId),
+      );
     const insufficientCategories = items.filter((i) => !i.isSufficient);
 
     const difficultyComparisons = analysis.byDifficultyBand.map((band) => {
@@ -233,9 +238,7 @@ export function compareWithTarget(
         userAttemptedCount: band.attemptedCount,
         targetContestAcRate,
         rateGap:
-          userRate !== null && targetContestAcRate !== null
-            ? userRate - targetContestAcRate
-            : null,
+          userRate !== null && targetContestAcRate !== null ? userRate - targetContestAcRate : null,
         benchmarkPairCount: bench?.pairCount ?? 0,
       };
     });
@@ -275,8 +278,7 @@ export function compareWithTarget(
     if (isSufficient && bucket.solveRate !== null) {
       const deficitFromMean = rateGap !== null ? Math.max(0, -rateGap) : 0;
       const unsolvedRatio = bucket.unsolvedCount / bucket.attemptedCount;
-      const nonAcPenalty =
-        (bucket.avgNonAcBeforeAc ?? 0) * COMPARISON_RULES.nonAcFrictionWeight;
+      const nonAcPenalty = (bucket.avgNonAcBeforeAc ?? 0) * COMPARISON_RULES.nonAcFrictionWeight;
       priorityScore =
         (deficitFromMean + unsolvedRatio * 0.5 + nonAcPenalty) *
         (COMPARISON_RULES.frequencyWeightBase + appearanceRate);
@@ -307,7 +309,11 @@ export function compareWithTarget(
 
   const priorityCategories = items
     .filter((i) => i.isSufficient)
-    .sort((a, b) => (b.priorityScore ?? -1) - (a.priorityScore ?? -1) || a.categoryId.localeCompare(b.categoryId));
+    .sort(
+      (a, b) =>
+        (b.priorityScore ?? -1) - (a.priorityScore ?? -1) ||
+        a.categoryId.localeCompare(b.categoryId),
+    );
   const insufficientCategories = items.filter((i) => !i.isSufficient);
 
   const tier = getRatingTier(analysis.effectiveRating);

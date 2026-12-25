@@ -24,8 +24,7 @@ export function RatingSummary({
   const [draft, setDraft] = useState(manualRating !== null ? String(manualRating) : '');
 
   // Never treat estimatedRating as the official AtCoder rating.
-  const confirmedOfficialValue =
-    officialRating?.status === 'rated' ? officialRating.rating : null;
+  const confirmedOfficialValue = officialRating?.status === 'rated' ? officialRating.rating : null;
   const displayedRatingValue = confirmedOfficialValue ?? manualRating;
   const tier = getRatingTier(displayedRatingValue);
   const pointsToNext = getPointsToNextColor(displayedRatingValue);
@@ -120,17 +119,13 @@ export function RatingSummary({
             </>
           )}
 
-          {officialRating?.status === 'unrated' && (
-            <span>Algorithm の Rated 参加履歴なし</span>
-          )}
+          {officialRating?.status === 'unrated' && <span>Algorithm の Rated 参加履歴なし</span>}
 
           {(officialRating === null ||
             officialRating.status === 'error' ||
             officialRating.status === 'not_found') && (
             <>
-              <span>
-                {officialRating?.errorMessage ?? '公式レートを取得できませんでした。'}
-              </span>
+              <span>{officialRating?.errorMessage ?? '公式レートを取得できませんでした。'}</span>
               <button
                 type="button"
                 className={styles.textButton}
@@ -159,7 +154,8 @@ export function RatingSummary({
           estimatedRating !== null &&
           manualRating === null && (
             <div className={styles.mutedText}>
-              ※ 問題推薦のみ提出履歴の参考値（約 {estimatedRating}）を使用（公式レートではありません）
+              ※ 問題推薦のみ提出履歴の参考値（約 {estimatedRating}
+              ）を使用（公式レートではありません）
             </div>
           )}
 
@@ -226,12 +222,8 @@ export function RatingSummary({
         </div>
 
         <div className={styles.progressScale}>
-          <span>
-            {displayedRatingValue !== null ? `${tier.minRating} (${tier.labelJa})` : '0'}
-          </span>
-          <span>
-            {displayedRatingValue !== null ? `${progressPercent}%` : '公式レート未取得'}
-          </span>
+          <span>{displayedRatingValue !== null ? `${tier.minRating} (${tier.labelJa})` : '0'}</span>
+          <span>{displayedRatingValue !== null ? `${progressPercent}%` : '公式レート未取得'}</span>
           <span>
             {tier.nextTierMinRating !== null && tier.nextTierLabelJa
               ? `${tier.nextTierMinRating} (${tier.nextTierLabelJa})`

@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  resolveAbilityRank,
-  selectFocusPoint,
-} from '../src/components/abilityUiConfig';
+import { resolveAbilityRank, selectFocusPoint } from '../src/components/abilityUiConfig';
 import {
   compareAbilitiesToTarget,
   evaluateInternalAbilities,
@@ -71,7 +68,12 @@ describe('abilityUiConfig', () => {
       const p = makeProblem(i, 900 + (i % 4) * 80, cats[cIdx]!, tags[cIdx]!);
       problems.push(p);
       const start = NOW - (20 - i) * 86400;
-      contests.push({ id: p.contestId, startEpochSecond: start, durationSecond: 6000, title: p.contestName });
+      contests.push({
+        id: p.contestId,
+        startEpochSecond: start,
+        durationSecond: 6000,
+        title: p.contestName,
+      });
       subs.push({
         submissionId: i + 1,
         problemId: p.problemId,

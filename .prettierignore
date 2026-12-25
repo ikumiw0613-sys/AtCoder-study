@@ -1,0 +1,9 @@
+dist/
+coverage/
+data-private/
+public/data/
+pnpm-lock.yaml
+pnpm-workspace.yaml
+
+# 文章は手動で整える
+*.md

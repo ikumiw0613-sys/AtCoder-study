@@ -149,7 +149,22 @@ export async function fetchUserSubmissions(
     let page: RawAtCoderSubmission[];
     try {
       const json: unknown = await response.json();
-      if (!Array.isArray(json)||json.length>SUBMISSIONS_PAGE_LIMIT||json.some((raw:RawAtCoderSubmission)=>!raw||!Number.isSafeInteger(raw.id)||!Number.isSafeInteger(raw.epoch_second)||raw.epoch_second<cursorSecond||typeof raw.problem_id!=='string'||typeof raw.contest_id!=='string'||typeof raw.result!=='string'||typeof raw.user_id!=='string'||raw.user_id.toLowerCase()!==userId.toLowerCase())) {
+      if (
+        !Array.isArray(json) ||
+        json.length > SUBMISSIONS_PAGE_LIMIT ||
+        json.some(
+          (raw: RawAtCoderSubmission) =>
+            !raw ||
+            !Number.isSafeInteger(raw.id) ||
+            !Number.isSafeInteger(raw.epoch_second) ||
+            raw.epoch_second < cursorSecond ||
+            typeof raw.problem_id !== 'string' ||
+            typeof raw.contest_id !== 'string' ||
+            typeof raw.result !== 'string' ||
+            typeof raw.user_id !== 'string' ||
+            raw.user_id.toLowerCase() !== userId.toLowerCase(),
+        )
+      ) {
         throw new Error('レスポンスが配列ではありません');
       }
       page = json as RawAtCoderSubmission[];
@@ -220,7 +235,14 @@ export async function fetchUserSubmissions(
     // A full page with no cursor progress can hide submissions sharing that second.
     // Never skip them or mark a possibly incomplete history as complete.
     if (addedInPage === 0 || maxEpochInPage <= cursorSecond || pagesFetched >= MAX_PAGES_GUARD) {
-      return {submissions:sortSubmissions(byId),lastFetchedEpochSecond:lastConfirmedEpochSecond,pagesFetched,newCount:byId.size-initialSize,isComplete:false,partialError:'取得範囲の完全性を確認できませんでした（同一秒の上限または取得上限）。'};
+      return {
+        submissions: sortSubmissions(byId),
+        lastFetchedEpochSecond: lastConfirmedEpochSecond,
+        pagesFetched,
+        newCount: byId.size - initialSize,
+        isComplete: false,
+        partialError: '取得範囲の完全性を確認できませんでした（同一秒の上限または取得上限）。',
+      };
     }
     cursorSecond = maxEpochInPage;
   }
@@ -332,10 +354,7 @@ export async function fetchOfficialAlgorithmRating(
   const fetchedAt = new Date().toISOString();
 
   try {
-    const response = await fetchImpl(
-      `/api/rating?user=${encodeURIComponent(trimmed)}`,
-      { signal },
-    );
+    const response = await fetchImpl(`/api/rating?user=${encodeURIComponent(trimmed)}`, { signal });
 
     const contentType = response.headers.get('content-type') ?? '';
     if (contentType.includes('application/json')) {

@@ -1,10 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import type {
-  CachedSubmission,
-  CatalogProblem,
-  ClassificationStatus,
-  ContestInfo,
-} from '../types';
+import type { CachedSubmission, CatalogProblem, ClassificationStatus, ContestInfo } from '../types';
 import type { StudyData } from '../domain/study';
 import type { PageId } from './Sidebar';
 import { getRatingTier } from '../domain/difficulty';
@@ -196,10 +191,7 @@ export function AbilityEvaluationPanel({
               <span className={styles.tierBadge} data-tier={currentTier.id}>
                 {currentTier.labelJa}
               </span>
-              <strong
-                className={styles.statusCurrentNum}
-                data-tier={currentTier.id}
-              >
+              <strong className={styles.statusCurrentNum} data-tier={currentTier.id}>
                 {currentRating !== null ? currentRating : '未設定'}
               </strong>
             </div>
@@ -211,9 +203,7 @@ export function AbilityEvaluationPanel({
               aria-label="目標レート"
               className={styles.statusTargetSelect}
               value={activeTarget}
-              onChange={(e) =>
-                setTargetOverride(Number(e.target.value) as TargetRatingValue)
-              }
+              onChange={(e) => setTargetOverride(Number(e.target.value) as TargetRatingValue)}
             >
               {TARGET_RATING_VALUES.map((val) => (
                 <option key={val} value={val}>
@@ -266,9 +256,7 @@ export function AbilityEvaluationPanel({
                     <div className={styles.statusRowMetrics}>
                       <span
                         className={
-                          item.rating !== null
-                            ? styles.statusRowValue
-                            : styles.statusRowUnmeasured
+                          item.rating !== null ? styles.statusRowValue : styles.statusRowUnmeasured
                         }
                       >
                         {item.rating !== null ? item.rating : '未計測'}
@@ -278,10 +266,7 @@ export function AbilityEvaluationPanel({
                           {rank}
                         </span>
                       ) : (
-                        <span
-                          className={styles.rankPlaceholder}
-                          aria-hidden="true"
-                        >
+                        <span className={styles.rankPlaceholder} aria-hidden="true">
                           —
                         </span>
                       )}
@@ -310,9 +295,7 @@ export function AbilityEvaluationPanel({
       <div className={styles.focusPointBar}>
         <div className={styles.focusPointContent}>
           <span className={styles.focusPointEyebrow}>強化ポイント</span>
-          <strong className={styles.focusPointTitle}>
-            「{focusPoint.title}」
-          </strong>
+          <strong className={styles.focusPointTitle}>「{focusPoint.title}」</strong>
           <p className={styles.focusPointBody}>{focusPoint.body}</p>
         </div>
         {onNavigate && (
@@ -328,16 +311,12 @@ export function AbilityEvaluationPanel({
 
       {/* Minimal Footer: estimation note + detail link + discreet developer verification trigger */}
       <div className={styles.statusFooter}>
-        <span className={styles.statusEstimateNote}>
-          ※ 提出履歴をもとにした推定値です
-        </span>
+        <span className={styles.statusEstimateNote}>※ 提出履歴をもとにした推定値です</span>
         <div className={styles.statusFooterLinks}>
           <button
             type="button"
             className={styles.textButton}
-            onClick={() =>
-              setDetailAxis(focusPoint.axis ?? internalEval.abilityList[0]!.axis)
-            }
+            onClick={() => setDetailAxis(focusPoint.axis ?? internalEval.abilityList[0]!.axis)}
           >
             評価の詳細を見る
           </button>
@@ -406,9 +385,7 @@ export function AbilityEvaluationPanel({
                   <span className={styles.modalStatLabel}>能力値</span>
                   <div className={styles.modalStatValRow}>
                     <strong className={styles.modalStatNum}>
-                      {activeDetailAbility.rating !== null
-                        ? activeDetailAbility.rating
-                        : '未計測'}
+                      {activeDetailAbility.rating !== null ? activeDetailAbility.rating : '未計測'}
                     </strong>
                     {activeDetailRank && (
                       <span className={styles.rankBadge} data-rank={activeDetailRank}>
@@ -523,9 +500,7 @@ export function AbilityEvaluationPanel({
                   <option value="weighted_by_confidence">
                     信頼度重み付き（確認済み1.0 / 推定0.7 / 暫定0.4）
                   </option>
-                  <option value="verified_only">
-                    確認済みタグのみ（editorial_verified のみ）
-                  </option>
+                  <option value="verified_only">確認済みタグのみ（editorial_verified のみ）</option>
                 </select>
               </label>
 
@@ -657,12 +632,9 @@ export function AbilityEvaluationPanel({
                           <td>
                             <strong>{a.labelJa}</strong>
                           </td>
-                          <td className={styles.num}>
-                            {a.rating !== null ? a.rating : '未計測'}
-                          </td>
+                          <td className={styles.num}>{a.rating !== null ? a.rating : '未計測'}</td>
                           <td>
-                            {DEV_STATUS_LABELS[a.status]} / 信頼度:{' '}
-                            {UI_CONFIDENCE_JA[a.confidence]}
+                            {DEV_STATUS_LABELS[a.status]} / 信頼度: {UI_CONFIDENCE_JA[a.confidence]}
                           </td>
                           <td className={styles.mono}>{JSON.stringify(a.rawMetrics)}</td>
                         </tr>

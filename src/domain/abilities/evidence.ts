@@ -148,8 +148,7 @@ export function buildEvaluatedProblemRecords(
     const publicAc = firstAcEpochSecond !== null;
     const firstSubmissionAc = psubs.length > 0 && psubs[0]!.result === 'AC';
     const hasSpacedReAc =
-      firstAcEpochSecond !== null &&
-      acEpochs.some((ep) => ep - firstAcEpochSecond >= gapSeconds);
+      firstAcEpochSecond !== null && acEpochs.some((ep) => ep - firstAcEpochSecond >= gapSeconds);
 
     const manualFirstOutcome =
       pattempts.length > 0

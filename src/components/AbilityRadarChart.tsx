@@ -74,8 +74,7 @@ export function AbilityRadarChart({
     );
     // Default outer ring = 1.2x target so target ring sits boldly at 83% radius.
     // When any ability exceeds 1.12x target, expand scale smoothly so values remain strictly proportional without clipping.
-    const maxRatio =
-      maxObserved > 1.12 ? Math.ceil(maxObserved * 10.5) / 10 : 1.2;
+    const maxRatio = maxObserved > 1.12 ? Math.ceil(maxObserved * 10.5) / 10 : 1.2;
     return { ratios, maxRatio };
   }, [abilities, targetRating]);
 
@@ -171,7 +170,11 @@ export function AbilityRadarChart({
   }
 
   // Vertex label geometry: positioned cleanly outside outer ring with zero overlap
-  const labelOffsets: ReadonlyArray<{ dx: number; dy: number; anchor: 'middle' | 'start' | 'end' }> = [
+  const labelOffsets: ReadonlyArray<{
+    dx: number;
+    dy: number;
+    anchor: 'middle' | 'start' | 'end';
+  }> = [
     { dx: 0, dy: -16, anchor: 'middle' },
     { dx: 14, dy: 4, anchor: 'start' },
     { dx: 10, dy: 16, anchor: 'start' },
@@ -258,14 +261,7 @@ export function AbilityRadarChart({
 
         {/* Empty center cue when all 5 axes are unmeasured */}
         {noneEvaluated && (
-          <text
-            x={CX}
-            y={CY + 4}
-            textAnchor="middle"
-            fontSize="13"
-            fontWeight="600"
-            fill="#62667d"
-          >
+          <text x={CX} y={CY + 4} textAnchor="middle" fontSize="13" fontWeight="600" fill="#62667d">
             未計測
           </text>
         )}
@@ -275,9 +271,7 @@ export function AbilityRadarChart({
           const outerPt = polarPoint(i, count, maxRatio, maxRatio);
           const ratio = ratios[i];
           const pt =
-            ratio !== null && ratio !== undefined
-              ? polarPoint(i, count, ratio, maxRatio)
-              : null;
+            ratio !== null && ratio !== undefined ? polarPoint(i, count, ratio, maxRatio) : null;
           const isSelected = a.axis === selectedAxis;
           const offset = labelOffsets[i] ?? { dx: 0, dy: 0, anchor: 'middle' as const };
           const exceedsTarget = ratio !== null && ratio !== undefined && ratio >= 1.0;
@@ -324,13 +318,7 @@ export function AbilityRadarChart({
                 textAnchor={offset.anchor}
                 fontSize="13.5"
                 fontWeight={isSelected ? '700' : '600'}
-                fill={
-                  isSelected
-                    ? '#5637cf'
-                    : a.rating === null
-                      ? '#62667d'
-                      : '#1e2036'
-                }
+                fill={isSelected ? '#5637cf' : a.rating === null ? '#62667d' : '#1e2036'}
               >
                 {a.labelJa}
               </text>

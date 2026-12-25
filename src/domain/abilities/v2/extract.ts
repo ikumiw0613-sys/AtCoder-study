@@ -2,12 +2,7 @@ import type { CachedSubmission, CatalogProblem, ContestInfo } from '../../../typ
 import { isInContestWindow } from '../../analyze';
 import type { Attempt, StudyData } from '../../study';
 import { CLASSIFICATION_WEIGHTS } from '../benchmarks';
-import {
-  ELEMENTARY_SCAFFOLD_TAGS,
-  pairKey,
-  STANDARD_CONSTITUENT_PAIRS,
-  V2_CONFIG,
-} from './config';
+import { ELEMENTARY_SCAFFOLD_TAGS, pairKey, STANDARD_CONSTITUENT_PAIRS, V2_CONFIG } from './config';
 import type { ExtractedProblemEvidence, TagInclusionMode } from './types';
 
 const WA_RE_RESULTS = new Set(['WA', 'RE', 'OLE', 'CE']);
@@ -176,8 +171,7 @@ export function extractProblemEvidence(
     const publicAc = firstAcEpochSecond !== null;
     const firstSubmissionAc = psubs.length > 0 && psubs[0]!.result === 'AC';
     const hasSpacedSameProblemReAc =
-      firstAcEpochSecond !== null &&
-      acEpochs.some((ep) => ep - firstAcEpochSecond >= gapSeconds);
+      firstAcEpochSecond !== null && acEpochs.some((ep) => ep - firstAcEpochSecond >= gapSeconds);
 
     const manualFirst = pattempts[0] ?? null;
     const manualFirstOutcome = manualFirst
@@ -195,9 +189,7 @@ export function extractProblemEvidence(
     const latestSubmissionEpochSecond =
       psubs.length > 0 ? psubs[psubs.length - 1]!.epochSecond : null;
     const activityEpochSecond =
-      firstAcEpochSecond ??
-      latestSubmissionEpochSecond ??
-      manualFirstEpochSecond;
+      firstAcEpochSecond ?? latestSubmissionEpochSecond ?? manualFirstEpochSecond;
 
     const multiTech = detectIndependentMultiTechnique(problem);
     // Specific non-elementary tags for cross-problem reproducibility (excludes altTagIds when role-separated)

@@ -1,2 +1,4 @@
 allowBuilds:
   esbuild: true
+  # 配布済みの WASM だけを使うため、ネイティブビルドは実行しない
+  tree-sitter-python: false

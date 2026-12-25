@@ -9,23 +9,30 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck:api": "tsc --noEmit --module NodeNext --moduleResolution NodeNext --target ES2022 --skipLibCheck --strict api/rating.ts api/contests.ts",
     "build:vercel": "node scripts/verify-public.mjs && pnpm run typecheck:api && tsc --noEmit && vite build && node scripts/verify-public.mjs --dist"
   },
   "dependencies": {
+    "algorithm-detector": "github:ikumiw0613-sys/algorithm-detector#79262e7eec7713c874d5e12d97f9791da488f8a7",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "tree-sitter-python": "0.25.0",
+    "web-tree-sitter": "0.27.3"
   },
   "devDependencies": {
     "@eslint/js": "^9.22.0",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.3.4",
     "eslint": "^9.22.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "globals": "^16.0.0",
+    "prettier": "3.10.3",
     "typescript": "^5.8.2",
     "typescript-eslint": "^8.26.1",
     "vite": "^6.2.2",

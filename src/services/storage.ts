@@ -62,11 +62,15 @@ function isValidOfficialRating(value: unknown): value is UserCacheData['official
   );
 }
 
-export function loadUserCache(
-  storage: StorageLike | null = getDefaultStorage(),
-): { data: UserCacheData | null; warning: string | null } {
+export function loadUserCache(storage: StorageLike | null = getDefaultStorage()): {
+  data: UserCacheData | null;
+  warning: string | null;
+} {
   if (!storage) {
-    return { data: null, warning: 'ブラウザのストレージを利用できない環境のため、キャッシュなしで動作します。' };
+    return {
+      data: null,
+      warning: 'ブラウザのストレージを利用できない環境のため、キャッシュなしで動作します。',
+    };
   }
 
   let raw: string | null = null;
@@ -112,7 +116,8 @@ export function loadUserCache(
         submissions: validSubmissions,
         lastFetchedEpochSecond: parsed.lastFetchedEpochSecond,
         isComplete: parsed.isComplete,
-        updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : new Date().toISOString(),
+        updatedAt:
+          typeof parsed.updatedAt === 'string' ? parsed.updatedAt : new Date().toISOString(),
         officialRating: isValidOfficialRating(parsed.officialRating)
           ? (parsed.officialRating ?? null)
           : null,
@@ -173,9 +178,7 @@ export function saveUserCache(
   }
 }
 
-export function clearUserCache(
-  storage: StorageLike | null = getDefaultStorage(),
-): void {
+export function clearUserCache(storage: StorageLike | null = getDefaultStorage()): void {
   if (!storage) return;
   try {
     storage.removeItem(USER_CACHE_KEY);

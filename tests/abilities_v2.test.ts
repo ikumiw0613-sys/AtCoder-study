@@ -6,22 +6,24 @@ import {
 } from '../src/domain/abilities/v2/evaluate';
 import { detectIndependentMultiTechnique } from '../src/domain/abilities/v2/extract';
 import { emptyStudy, type StudyData } from '../src/domain/study';
-import type {
-  CachedSubmission,
-  CatalogProblem,
-  ContestInfo,
-} from '../src/types';
+import type { CachedSubmission, CatalogProblem, ContestInfo } from '../src/types';
 
 const NOW_EPOCH = 1798000000; // Fixed deterministic evaluation timestamp
 const DAY = 86400;
 
 const CATEGORIES = ['基礎', '数学', '探索', 'データ処理', 'DP', 'データ構造', '考察', 'グラフ・木'];
-const SPECIFIC_TAGS = ['dp', 'binary_search', 'bfs', 'dijkstra', 'union_find', 'segment_tree', 'greedy', 'combinatorics'];
+const SPECIFIC_TAGS = [
+  'dp',
+  'binary_search',
+  'bfs',
+  'dijkstra',
+  'union_find',
+  'segment_tree',
+  'greedy',
+  'combinatorics',
+];
 
-function makeProblem(
-  problemId: string,
-  opts: Partial<CatalogProblem> = {},
-): CatalogProblem {
+function makeProblem(problemId: string, opts: Partial<CatalogProblem> = {}): CatalogProblem {
   const contestId = opts.contestId ?? problemId.split('_')[0] ?? 'abc300';
   return {
     problemId,
@@ -51,7 +53,10 @@ function buildContests(count: number, endEpoch = NOW_EPOCH - 3 * DAY): ContestIn
   }));
 }
 
-function buildSyntheticCatalog(count = 40): { problems: CatalogProblem[]; contests: ContestInfo[] } {
+function buildSyntheticCatalog(count = 40): {
+  problems: CatalogProblem[];
+  contests: ContestInfo[];
+} {
   const contests = buildContests(count);
   const problems: CatalogProblem[] = [];
   for (let i = 0; i < count; i++) {
@@ -218,8 +223,18 @@ describe('Ability Evaluation Engine v2: 3-stage architecture & invariants', () =
       },
     ];
 
-    const baseRes = evaluateInternalAbilities({ problems: allProblems, submissions: baseSubs, contests, nowEpochSecond: NOW_EPOCH });
-    const outlierRes = evaluateInternalAbilities({ problems: allProblems, submissions: withOutlierSubs, contests, nowEpochSecond: NOW_EPOCH });
+    const baseRes = evaluateInternalAbilities({
+      problems: allProblems,
+      submissions: baseSubs,
+      contests,
+      nowEpochSecond: NOW_EPOCH,
+    });
+    const outlierRes = evaluateInternalAbilities({
+      problems: allProblems,
+      submissions: withOutlierSubs,
+      contests,
+      nowEpochSecond: NOW_EPOCH,
+    });
 
     expect(outlierRes.knowledgeRating! - baseRes.knowledgeRating!).toBeLessThan(250);
     expect(outlierRes.knowledgeRating!).toBeLessThan(1200);
@@ -248,8 +263,18 @@ describe('Ability Evaluation Engine v2: 3-stage architecture & invariants', () =
       })),
     ];
 
-    const r1 = evaluateInternalAbilities({ problems, submissions: baseSubs, contests, nowEpochSecond: NOW_EPOCH });
-    const r2 = evaluateInternalAbilities({ problems, submissions: dupSubs, contests, nowEpochSecond: NOW_EPOCH });
+    const r1 = evaluateInternalAbilities({
+      problems,
+      submissions: baseSubs,
+      contests,
+      nowEpochSecond: NOW_EPOCH,
+    });
+    const r2 = evaluateInternalAbilities({
+      problems,
+      submissions: dupSubs,
+      contests,
+      nowEpochSecond: NOW_EPOCH,
+    });
 
     expect(r2.knowledgeRating).toBe(r1.knowledgeRating);
     expect(r2.insightRating).toBe(r1.insightRating);
@@ -260,7 +285,13 @@ describe('Ability Evaluation Engine v2: 3-stage architecture & invariants', () =
   it('8 & 9. balanced multi-category mastery scores higher in knowledgeRating than single-category concentration', () => {
     const cList = buildContests(20);
     const singleCatProblems = cList.map((c) =>
-      makeProblem(`${c.id}_d`, { contestId: c.id, displayDifficulty: 1000, categories: ['DP'], tagIds: ['dp'], mainTagIds: ['dp'] }),
+      makeProblem(`${c.id}_d`, {
+        contestId: c.id,
+        displayDifficulty: 1000,
+        categories: ['DP'],
+        tagIds: ['dp'],
+        mainTagIds: ['dp'],
+      }),
     );
     const multiCatProblems = cList.map((c, i) =>
       makeProblem(`${c.id}_d`, {
@@ -280,8 +311,18 @@ describe('Ability Evaluation Engine v2: 3-stage architecture & invariants', () =
         result: 'AC',
       }));
 
-    const narrow = evaluateInternalAbilities({ problems: singleCatProblems, submissions: mkSubs(singleCatProblems), contests: cList, nowEpochSecond: NOW_EPOCH });
-    const broad = evaluateInternalAbilities({ problems: multiCatProblems, submissions: mkSubs(multiCatProblems), contests: cList, nowEpochSecond: NOW_EPOCH });
+    const narrow = evaluateInternalAbilities({
+      problems: singleCatProblems,
+      submissions: mkSubs(singleCatProblems),
+      contests: cList,
+      nowEpochSecond: NOW_EPOCH,
+    });
+    const broad = evaluateInternalAbilities({
+      problems: multiCatProblems,
+      submissions: mkSubs(multiCatProblems),
+      contests: cList,
+      nowEpochSecond: NOW_EPOCH,
+    });
 
     expect(broad.knowledgeRating!).toBeGreaterThan(narrow.knowledgeRating!);
   });
@@ -316,8 +357,18 @@ describe('Ability Evaluation Engine v2: 3-stage architecture & invariants', () =
       result: 'AC',
     }));
 
-    const inactiveRes = evaluateInternalAbilities({ problems: ps, submissions: oldSubs, contests: cList, nowEpochSecond: NOW_EPOCH });
-    const growingRes = evaluateInternalAbilities({ problems: ps, submissions: growingSubs, contests: cList, nowEpochSecond: NOW_EPOCH });
+    const inactiveRes = evaluateInternalAbilities({
+      problems: ps,
+      submissions: oldSubs,
+      contests: cList,
+      nowEpochSecond: NOW_EPOCH,
+    });
+    const growingRes = evaluateInternalAbilities({
+      problems: ps,
+      submissions: growingSubs,
+      contests: cList,
+      nowEpochSecond: NOW_EPOCH,
+    });
 
     // Knowledge does NOT vanish for inactive user, but staleness lowers confidence & adds limitation
     expect(inactiveRes.knowledgeRating).not.toBeNull();
@@ -336,9 +387,21 @@ describe('Ability Evaluation Engine v2: 3-stage architecture & invariants', () =
       // Same-day cramming (no >=7d spacing) + 3 WAs before every AC
       const t = NOW_EPOCH - 2 * DAY + i * 300;
       for (let w = 0; w < 3; w++) {
-        subsNoisy.push({ submissionId: sid++, problemId: `${c.id}_d`, contestId: c.id, epochSecond: t + w * 20, result: 'WA' });
+        subsNoisy.push({
+          submissionId: sid++,
+          problemId: `${c.id}_d`,
+          contestId: c.id,
+          epochSecond: t + w * 20,
+          result: 'WA',
+        });
       }
-      subsNoisy.push({ submissionId: sid++, problemId: `${c.id}_d`, contestId: c.id, epochSecond: t + 100, result: 'AC' });
+      subsNoisy.push({
+        submissionId: sid++,
+        problemId: `${c.id}_d`,
+        contestId: c.id,
+        epochSecond: t + 100,
+        result: 'AC',
+      });
     }
     const subsClean: CachedSubmission[] = [];
     for (let i = 0; i < 12; i++) {
@@ -352,8 +415,18 @@ describe('Ability Evaluation Engine v2: 3-stage architecture & invariants', () =
       });
     }
 
-    const noisyRes = evaluateInternalAbilities({ problems, submissions: subsNoisy, contests, nowEpochSecond: NOW_EPOCH });
-    const cleanRes = evaluateInternalAbilities({ problems, submissions: subsClean, contests, nowEpochSecond: NOW_EPOCH });
+    const noisyRes = evaluateInternalAbilities({
+      problems,
+      submissions: subsNoisy,
+      contests,
+      nowEpochSecond: NOW_EPOCH,
+    });
+    const cleanRes = evaluateInternalAbilities({
+      problems,
+      submissions: subsClean,
+      contests,
+      nowEpochSecond: NOW_EPOCH,
+    });
 
     expect(cleanRes.implementationRating!).toBeGreaterThan(noisyRes.implementationRating!);
     expect(noisyRes.reproducibilityRating).toBeNull();
@@ -362,7 +435,12 @@ describe('Ability Evaluation Engine v2: 3-stage architecture & invariants', () =
 
   it('14-19. handles insufficient data, missing difficulty/tags, incomplete sync, all-unmeasured, determinism, and standard constituent pair exclusion', () => {
     // All unmeasured (empty user)
-    const emptyRes = evaluateInternalAbilities({ problems, submissions: [], contests, nowEpochSecond: NOW_EPOCH });
+    const emptyRes = evaluateInternalAbilities({
+      problems,
+      submissions: [],
+      contests,
+      nowEpochSecond: NOW_EPOCH,
+    });
     for (const a of emptyRes.abilityList) {
       expect(a.rating).toBeNull();
       expect(a.status).toBe('unexperienced');
@@ -371,23 +449,70 @@ describe('Ability Evaluation Engine v2: 3-stage architecture & invariants', () =
     // Missing difficulty & missing tags & incomplete sync
     const mixedProblems: CatalogProblem[] = [
       makeProblem('abc400_a', { displayDifficulty: null, rawDifficulty: null }),
-      makeProblem('abc400_b', { displayDifficulty: 800, classificationStatus: 'third_party_excluded', categories: [], tagIds: [], mainTagIds: [], auxTagIds: [] }),
+      makeProblem('abc400_b', {
+        displayDifficulty: 800,
+        classificationStatus: 'third_party_excluded',
+        categories: [],
+        tagIds: [],
+        mainTagIds: [],
+        auxTagIds: [],
+      }),
     ];
     const mixedSubs: CachedSubmission[] = [
-      { submissionId: 1, problemId: 'abc400_a', contestId: 'abc400', epochSecond: NOW_EPOCH - DAY, result: 'AC' },
-      { submissionId: 2, problemId: 'abc400_b', contestId: 'abc400', epochSecond: NOW_EPOCH - DAY, result: 'AC' },
+      {
+        submissionId: 1,
+        problemId: 'abc400_a',
+        contestId: 'abc400',
+        epochSecond: NOW_EPOCH - DAY,
+        result: 'AC',
+      },
+      {
+        submissionId: 2,
+        problemId: 'abc400_b',
+        contestId: 'abc400',
+        epochSecond: NOW_EPOCH - DAY,
+        result: 'AC',
+      },
     ];
-    const incRes1 = evaluateInternalAbilities({ problems: mixedProblems, submissions: mixedSubs, contests, syncComplete: false, nowEpochSecond: NOW_EPOCH });
-    const incRes2 = evaluateInternalAbilities({ problems: mixedProblems, submissions: mixedSubs, contests, syncComplete: false, nowEpochSecond: NOW_EPOCH });
+    const incRes1 = evaluateInternalAbilities({
+      problems: mixedProblems,
+      submissions: mixedSubs,
+      contests,
+      syncComplete: false,
+      nowEpochSecond: NOW_EPOCH,
+    });
+    const incRes2 = evaluateInternalAbilities({
+      problems: mixedProblems,
+      submissions: mixedSubs,
+      contests,
+      syncComplete: false,
+      nowEpochSecond: NOW_EPOCH,
+    });
     expect(incRes1).toEqual(incRes2); // Strictly deterministic
     expect(incRes1.diagnostics.syncComplete).toBe(false);
-    expect(incRes1.diagnostics.excludedReasons.some((r) => r.reason.includes('Difficulty'))).toBe(true);
-    expect(incRes1.diagnostics.excludedReasons.some((r) => r.reason.includes('third_party_excluded'))).toBe(true);
+    expect(incRes1.diagnostics.excludedReasons.some((r) => r.reason.includes('Difficulty'))).toBe(
+      true,
+    );
+    expect(
+      incRes1.diagnostics.excludedReasons.some((r) => r.reason.includes('third_party_excluded')),
+    ).toBe(true);
 
     // Constituent pair exclusion (bfs + shortest_path is NOT independent multi-technique; binary_search + prefix_sum IS)
-    const bfsStandard = makeProblem('abc401_c', { mainTagIds: ['bfs'], auxTagIds: ['shortest_path'], tagIds: ['bfs', 'shortest_path'] });
-    const dpKnapsack = makeProblem('abc401_d', { mainTagIds: ['dp'], auxTagIds: ['knapsack'], tagIds: ['dp', 'knapsack'] });
-    const comboTrue = makeProblem('abc401_e', { mainTagIds: ['binary_search'], auxTagIds: ['prefix_sum'], tagIds: ['binary_search', 'prefix_sum'] });
+    const bfsStandard = makeProblem('abc401_c', {
+      mainTagIds: ['bfs'],
+      auxTagIds: ['shortest_path'],
+      tagIds: ['bfs', 'shortest_path'],
+    });
+    const dpKnapsack = makeProblem('abc401_d', {
+      mainTagIds: ['dp'],
+      auxTagIds: ['knapsack'],
+      tagIds: ['dp', 'knapsack'],
+    });
+    const comboTrue = makeProblem('abc401_e', {
+      mainTagIds: ['binary_search'],
+      auxTagIds: ['prefix_sum'],
+      tagIds: ['binary_search', 'prefix_sum'],
+    });
     expect(detectIndependentMultiTechnique(bfsStandard).isIndependentMultiTechnique).toBe(false);
     expect(detectIndependentMultiTechnique(dpKnapsack).isIndependentMultiTechnique).toBe(false);
     expect(detectIndependentMultiTechnique(comboTrue).isIndependentMultiTechnique).toBe(true);
@@ -402,7 +527,15 @@ describe('Ability Evaluation Engine v2: 3-stage architecture & invariants', () =
     // P2: 1-problem beginner
     personas.push({
       name: 'P02_single_ac',
-      subs: [{ submissionId: 1, problemId: `${contests[29]!.id}_c`, contestId: contests[29]!.id, epochSecond: contests[29]!.startEpochSecond + 300, result: 'AC' }],
+      subs: [
+        {
+          submissionId: 1,
+          problemId: `${contests[29]!.id}_c`,
+          contestId: contests[29]!.id,
+          epochSecond: contests[29]!.startEpochSecond + 300,
+          result: 'AC',
+        },
+      ],
     });
 
     // P3: Gray/Brown beginner (diff 500..700 practice only)
@@ -422,8 +555,20 @@ describe('Ability Evaluation Engine v2: 3-stage architecture & invariants', () =
     let s4 = 1;
     for (let i = 5; i < 29; i++) {
       const c = contests[i]!;
-      p4Subs.push({ submissionId: s4++, problemId: `${c.id}_c`, contestId: c.id, epochSecond: c.startEpochSecond + 400, result: 'AC' });
-      p4Subs.push({ submissionId: s4++, problemId: `${c.id}_d`, contestId: c.id, epochSecond: c.startEpochSecond + 1800, result: i % 2 === 0 ? 'AC' : 'WA' });
+      p4Subs.push({
+        submissionId: s4++,
+        problemId: `${c.id}_c`,
+        contestId: c.id,
+        epochSecond: c.startEpochSecond + 400,
+        result: 'AC',
+      });
+      p4Subs.push({
+        submissionId: s4++,
+        problemId: `${c.id}_d`,
+        contestId: c.id,
+        epochSecond: c.startEpochSecond + 1800,
+        result: i % 2 === 0 ? 'AC' : 'WA',
+      });
     }
     personas.push({ name: 'P04_balanced_green', subs: p4Subs });
 
@@ -432,9 +577,27 @@ describe('Ability Evaluation Engine v2: 3-stage architecture & invariants', () =
     let s5 = 1;
     for (let i = 5; i < 29; i++) {
       const c = contests[i]!;
-      p5Subs.push({ submissionId: s5++, problemId: `${c.id}_c`, contestId: c.id, epochSecond: c.startEpochSecond + 300, result: 'AC' });
-      p5Subs.push({ submissionId: s5++, problemId: `${c.id}_d`, contestId: c.id, epochSecond: c.startEpochSecond + 900, result: 'AC' });
-      p5Subs.push({ submissionId: s5++, problemId: `${c.id}_e`, contestId: c.id, epochSecond: c.startEpochSecond + 2400, result: i % 2 === 0 ? 'AC' : 'WA' });
+      p5Subs.push({
+        submissionId: s5++,
+        problemId: `${c.id}_c`,
+        contestId: c.id,
+        epochSecond: c.startEpochSecond + 300,
+        result: 'AC',
+      });
+      p5Subs.push({
+        submissionId: s5++,
+        problemId: `${c.id}_d`,
+        contestId: c.id,
+        epochSecond: c.startEpochSecond + 900,
+        result: 'AC',
+      });
+      p5Subs.push({
+        submissionId: s5++,
+        problemId: `${c.id}_e`,
+        contestId: c.id,
+        epochSecond: c.startEpochSecond + 2400,
+        result: i % 2 === 0 ? 'AC' : 'WA',
+      });
     }
     personas.push({ name: 'P05_strong_cyan', subs: p5Subs });
 
@@ -444,14 +607,29 @@ describe('Ability Evaluation Engine v2: 3-stage architecture & invariants', () =
     for (let i = 5; i < 29; i++) {
       const c = contests[i]!;
       for (let w = 0; w < 4; w++) {
-        p6Subs.push({ submissionId: s6++, problemId: `${c.id}_d`, contestId: c.id, epochSecond: c.startEpochSecond + 400 + w * 60, result: 'WA' });
+        p6Subs.push({
+          submissionId: s6++,
+          problemId: `${c.id}_d`,
+          contestId: c.id,
+          epochSecond: c.startEpochSecond + 400 + w * 60,
+          result: 'WA',
+        });
       }
-      p6Subs.push({ submissionId: s6++, problemId: `${c.id}_d`, contestId: c.id, epochSecond: c.startEpochSecond + 1000, result: 'AC' });
+      p6Subs.push({
+        submissionId: s6++,
+        problemId: `${c.id}_d`,
+        contestId: c.id,
+        epochSecond: c.startEpochSecond + 1000,
+        result: 'AC',
+      });
     }
     personas.push({ name: 'P06_wa_heavy', subs: p6Subs });
 
     // P7: TLE-only friction solver (same as P6 but TLE instead of WA -> higher implementationRating than WA-heavy)
-    const p7Subs: CachedSubmission[] = p6Subs.map((s) => ({ ...s, result: s.result === 'WA' ? 'TLE' : 'AC' }));
+    const p7Subs: CachedSubmission[] = p6Subs.map((s) => ({
+      ...s,
+      result: s.result === 'WA' ? 'TLE' : 'AC',
+    }));
     personas.push({ name: 'P07_tle_heavy', subs: p7Subs });
 
     // P8: Dedicated reviewer (manual review self-ACs)
@@ -537,9 +715,15 @@ describe('Ability Evaluation Engine v2: 3-stage architecture & invariants', () =
     expect(results.get('P01_brand_new')!.knowledgeRating).toBeNull();
     expect(results.get('P02_single_ac')!.knowledgeRating).toBeNull();
     expect(results.get('P03_practice_beginner')!.insightRating).toBeNull(); // practice only -> insight unmeasured
-    expect(results.get('P05_strong_cyan')!.knowledgeRating!).toBeGreaterThan(results.get('P04_balanced_green')!.knowledgeRating!);
-    expect(results.get('P05_strong_cyan')!.insightRating!).toBeGreaterThan(results.get('P04_balanced_green')!.insightRating!);
-    expect(results.get('P07_tle_heavy')!.implementationRating!).toBeGreaterThan(results.get('P06_wa_heavy')!.implementationRating!);
+    expect(results.get('P05_strong_cyan')!.knowledgeRating!).toBeGreaterThan(
+      results.get('P04_balanced_green')!.knowledgeRating!,
+    );
+    expect(results.get('P05_strong_cyan')!.insightRating!).toBeGreaterThan(
+      results.get('P04_balanced_green')!.insightRating!,
+    );
+    expect(results.get('P07_tle_heavy')!.implementationRating!).toBeGreaterThan(
+      results.get('P06_wa_heavy')!.implementationRating!,
+    );
     expect(results.get('P08_active_reviewer')!.abilities.reproducibility.status).toBe('measured');
     expect(results.get('P09_crammer')!.reproducibilityRating).toBeNull();
     expect(results.get('P12_reac_spammer')!.reproducibilityRating).toBeNull();

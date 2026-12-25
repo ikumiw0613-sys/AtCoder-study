@@ -9,11 +9,7 @@ import {
   type LogisticObservation,
   type WeightedValue,
 } from './stats';
-import type {
-  AbilityRating,
-  ConfidenceLevel,
-  ExtractedProblemEvidence,
-} from './types';
+import type { AbilityRating, ConfidenceLevel, ExtractedProblemEvidence } from './types';
 
 /**
  * ⑤ 再現性 内部レート（reproducibilityRating）
@@ -111,8 +107,7 @@ export function evaluateReproducibilityV2(
     const earliest = sorted[0]!;
     const laterDistinct = sorted.filter(
       (ev) =>
-        ev.problemId !== earliest.problemId &&
-        ev.epochSecond - earliest.epochSecond >= gapSeconds,
+        ev.problemId !== earliest.problemId && ev.epochSecond - earliest.epochSecond >= gapSeconds,
     );
     if (laterDistinct.length > 0) {
       reproducedTagCount += 1;
@@ -137,10 +132,7 @@ export function evaluateReproducibilityV2(
     transferDated.push({ epochSecond: entry.epochSecond, weight: entry.weight });
   }
 
-  const allWeights = [
-    ...reviewObs.map((o) => o.weight),
-    ...transferValues.map((v) => v.weight),
-  ];
+  const allWeights = [...reviewObs.map((o) => o.weight), ...transferValues.map((v) => v.weight)];
   const allDated = [...reviewDated, ...transferDated];
   const sampleSize = reviewCount + reproducedProblemMap.size;
   const nEff = computeEffectiveSampleSize(allWeights);
@@ -218,18 +210,13 @@ export function evaluateReproducibilityV2(
 
   let transferRating: number | null = null;
   if (hasEnoughTransfer) {
-    const baseTransferLevel =
-      estimateTopSupportLevel(transferValues, 0.5, 3.0, 0.65) ?? 0;
-    const tagBreadthFactor =
-      0.75 + 0.25 * (1 - Math.exp(-reproducedTagCount / 4.0));
+    const baseTransferLevel = estimateTopSupportLevel(transferValues, 0.5, 3.0, 0.65) ?? 0;
+    const tagBreadthFactor = 0.75 + 0.25 * (1 - Math.exp(-reproducedTagCount / 4.0));
     transferRating = Math.round(baseTransferLevel * tagBreadthFactor);
   }
 
   // Minor bounded adjustment for same-problem spaced re-AC (never creates a rating on its own)
-  const sameProblemBonus = Math.min(
-    cfg.maxSameProblemReAcBonusPts,
-    spacedSameProblemReAcCount * 8,
-  );
+  const sameProblemBonus = Math.min(cfg.maxSameProblemReAcBonusPts, spacedSameProblemReAcCount * 8);
 
   let combined: number;
   if (reviewRating !== null && transferRating !== null) {
@@ -276,7 +263,8 @@ export function evaluateReproducibilityV2(
     rawMetrics: {
       reviewCount,
       reviewSelfAcCount,
-      reviewSelfAcRate: reviewCount > 0 ? Number((reviewSelfAcCount / reviewCount).toFixed(3)) : null,
+      reviewSelfAcRate:
+        reviewCount > 0 ? Number((reviewSelfAcCount / reviewCount).toFixed(3)) : null,
       reviewRating,
       reproducedTagCount,
       reproducedProblemCount: reproducedProblemMap.size,
@@ -294,7 +282,9 @@ export function evaluateReproducibilityV2(
           ? `${reviewSelfAcCount} / ${reviewCount} 回 (${formatPct(reviewSelfAcCount / reviewCount)})`
           : '復習記録なし',
         'observed',
-        reviewRating !== null ? `復習難易度からのロジスティック推定: ${reviewRating}` : '復習記録が増えると実測評価に切り替わります。',
+        reviewRating !== null
+          ? `復習難易度からのロジスティック推定: ${reviewRating}`
+          : '復習記録が増えると実測評価に切り替わります。',
       ),
       makeEvidence(
         'r2_transfer',

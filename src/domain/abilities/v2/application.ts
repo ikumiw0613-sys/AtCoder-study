@@ -39,11 +39,7 @@ export function evaluateApplicationV2(
   ];
 
   const contributing = records.filter(
-    (r) =>
-      r.anyAc &&
-      r.difficulty !== null &&
-      r.tagWeight > 0 &&
-      r.problem.categories.length > 0,
+    (r) => r.anyAc && r.difficulty !== null && r.tagWeight > 0 && r.problem.categories.length > 0,
   );
 
   if (contributing.length === 0) {
@@ -127,7 +123,10 @@ export function evaluateApplicationV2(
       totalCategorySpread += Math.max(0, p75 - p25);
       catUpperLevels.push({
         value: p75,
-        weight: Math.min(3.0, entries.reduce((acc, e) => acc + e.weight, 0)),
+        weight: Math.min(
+          3.0,
+          entries.reduce((acc, e) => acc + e.weight, 0),
+        ),
       });
     }
   }
@@ -182,18 +181,14 @@ export function evaluateApplicationV2(
   const baseAppliedLevel = 0.6 * topSupportApplied + 0.4 * catUpperMedian;
 
   // Smooth progression factor (rewards applying skills across multiple categories, not just 1)
-  const progressionMultiplier =
-    0.78 + 0.22 * (1 - Math.exp(-progressedCategories / 3.0));
+  const progressionMultiplier = 0.78 + 0.22 * (1 - Math.exp(-progressedCategories / 3.0));
 
   // Modest bonus for confirmed independent multi-technique resolutions
   const multiTechBonus =
     cfg.maxMultiTechBonusPts *
     (1 - Math.exp(-independentMultiTechWeight / cfg.multiTechBonusScale));
 
-  const rating = Math.max(
-    0,
-    Math.round(baseAppliedLevel * progressionMultiplier + multiTechBonus),
-  );
+  const rating = Math.max(0, Math.round(baseAppliedLevel * progressionMultiplier + multiTechBonus));
 
   const avgSpread = progressedCategories > 0 ? totalCategorySpread / progressedCategories : 0;
   const isStale =

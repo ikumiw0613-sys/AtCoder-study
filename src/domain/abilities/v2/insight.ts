@@ -7,11 +7,7 @@ import {
   estimateLogisticCapability,
   type LogisticObservation,
 } from './stats';
-import type {
-  AbilityRating,
-  ConfidenceLevel,
-  ExtractedProblemEvidence,
-} from './types';
+import type { AbilityRating, ConfidenceLevel, ExtractedProblemEvidence } from './types';
 
 /**
  * ② 発想力 内部レート（insightRating）
@@ -192,11 +188,7 @@ export function evaluateInsightV2(
     };
   }
 
-  const rating = estimateLogisticCapability(
-    observations,
-    cfg.logisticScale,
-    cfg.priorWeight,
-  );
+  const rating = estimateLogisticCapability(observations, cfg.logisticScale, cfg.priorWeight);
 
   const isStale =
     recency.weightedMeanAgeDays !== null &&
@@ -227,7 +219,9 @@ export function evaluateInsightV2(
       contestAttemptedCount,
       contestAcCount,
       contestAcRate:
-        contestAttemptedCount > 0 ? Number((contestAcCount / contestAttemptedCount).toFixed(3)) : null,
+        contestAttemptedCount > 0
+          ? Number((contestAcCount / contestAttemptedCount).toFixed(3))
+          : null,
       manualCount,
       manualSelfAcCount,
       softAnchorCount,
