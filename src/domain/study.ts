@@ -236,6 +236,7 @@ export function summarize(
     knownFirstCount: first.size,
   };
 }
+export type StudySummary = ReturnType<typeof summarize>;
 export function reviewProblems(
   problems: readonly CatalogProblem[],
   data: StudyData,

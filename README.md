@@ -169,7 +169,8 @@ flowchart LR
 │   │   ├── AbilityRadarChart.tsx
 │   │   ├── abilityUiConfig.ts
 │   │   ├── LearningHistory.tsx
-│   │   ├── StudyWorkspace.tsx
+│   │   ├── StudyWorkspace.tsx  # 学習画面の親（ページ切替・演習の開始と終了）
+│   │   ├── study/              # ホーム・苦手分析・問題一覧・復習・演習・演習記録の各ページと useStudyData
 │   │   └── Settings.tsx
 │   ├── domain/
 │   │   ├── abilities/         # 5軸能力評価エンジン（v2 目標非依存内部レート + v1 比較用）
@@ -183,7 +184,10 @@ flowchart LR
 │   ├── services/
 │   │   ├── atcoder.ts
 │   │   ├── catalog.ts
-│   │   └── storage.ts
+│   │   ├── problemModels.ts
+│   │   ├── ratingParser.ts
+│   │   ├── storage.ts
+│   │   └── studyStorage.ts
 │   ├── types.ts
 │   ├── App.tsx
 │   ├── App.module.css
