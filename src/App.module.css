@@ -1766,6 +1766,15 @@ select {
   font-size: 30px;
   font-variant-numeric: tabular-nums;
 }
+.methodChoices {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin: 12px 0 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
 .timerBox {
   display: flex;
   align-items: center;

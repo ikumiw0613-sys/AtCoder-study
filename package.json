@@ -17,11 +17,15 @@
     "build:vercel": "node scripts/verify-public.mjs && pnpm run typecheck:api && tsc --noEmit && vite build && node scripts/verify-public.mjs --dist"
   },
   "dependencies": {
+    "algorithm-detector": "github:ikumiw0613-sys/algorithm-detector#79262e7eec7713c874d5e12d97f9791da488f8a7",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "tree-sitter-python": "0.25.0",
+    "web-tree-sitter": "0.27.3"
   },
   "devDependencies": {
     "@eslint/js": "^9.22.0",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.3.4",

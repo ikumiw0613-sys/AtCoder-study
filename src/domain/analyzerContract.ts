@@ -3,6 +3,8 @@ import { isAlgorithmId, type AlgorithmId } from './taxonomy';
 export interface AnalyzerAlgorithm {
   id: AlgorithmId;
   confidence: number | null;
+  /** 検出ルールの成立状況。確率ではない。 */
+  level?: 'high' | 'medium';
   evidence: string[];
 }
 export interface AnalyzerResult {
@@ -67,8 +69,16 @@ export function validateAnalyzerResult(
       !a.evidence.every((e) => typeof e === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(e))
     )
       return { state: 'failed', reason: '根拠識別子が不正' };
+    const level = a.level;
+    if (level !== undefined && level !== 'high' && level !== 'medium')
+      return { state: 'failed', reason: '判定の段階が不正' };
     seen.add(a.id);
-    algorithms.push({ id: a.id, confidence, evidence: a.evidence as string[] });
+    algorithms.push({
+      id: a.id,
+      confidence,
+      ...(level && { level }),
+      evidence: a.evidence as string[],
+    });
   }
   const result: AnalyzerResult = {
     submission_id: id,

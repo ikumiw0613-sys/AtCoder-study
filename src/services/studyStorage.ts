@@ -1,3 +1,4 @@
+import { isConfirmedMethods } from '../domain/codeMethods';
 import type { StorageLike } from './storage';
 import {
   emptyStudy,
@@ -166,7 +167,9 @@ export function loadStudy(
             !['normal', 'review', 'focus'].includes(String(a.mode)) ||
             !['self_ac', 'hint_ac', 'editorial_ac', 'unresolved', 'legacy_solved'].includes(
               String(a.outcome),
-            )
+            ) ||
+            (a.methods !== undefined &&
+              !isConfirmedMethods({ id: a.id, problemId: a.problemId }, a.methods))
           );
         })
       )

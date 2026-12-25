@@ -53,7 +53,9 @@ const tags = {
     },
   },
 };
+const sentToServer = [];
 const server = createServer(async (req, res) => {
+  sentToServer.push(req.method + ' ' + decodeURIComponent(req.url));
   const url = new URL(req.url, 'http://localhost');
   const json = (x) => {
     res.setHeader('Content-Type', 'application/json');
@@ -325,6 +327,47 @@ try {
     await send('Page.reload');
     await wait(has('今日の1問'), 'reloaded home');
     await wait(has('解説AC'), 'persistent result');
+    await click('学習履歴');
+    await click('コードから解法を記録');
+    const paste = "document.querySelector('fieldset, textarea')";
+    await wait(paste + '!=null', 'code form');
+    await input('textarea', 'int main() { PRIVATE_TEST_CODE_456 }');
+    await click('解析する');
+    await wait(has('Python として読み取れませんでした'), 'syntax error message');
+    await input(
+      'textarea',
+      'from collections import deque\nPRIVATE_TEST_CODE_456=[-1]*n\nq=deque([0])\nwhile q:\n  v=q.popleft()\n  for w in g[v]:\n    if PRIVATE_TEST_CODE_456[w]==-1:\n      PRIVATE_TEST_CODE_456[w]=PRIVATE_TEST_CODE_456[v]+1\n      q.append(w)\n',
+    );
+    await click('解析する');
+    await wait(has('BFS（可能性が高い）'), 'BFS candidate');
+    assert.equal(
+      await evaluate(
+        "Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='選んだ解法を保存').disabled",
+      ),
+      true,
+      'nothing is saved without explicit confirmation',
+    );
+    await evaluate("document.querySelector('fieldset input').click()");
+    await click('選んだ解法を保存');
+    await wait(has('記録した解法を見る'), 'saved method');
+    await send('Page.reload');
+    await wait(has('今日の1問'), 'home after saving method');
+    const withMethod = await evaluate(
+      "JSON.parse(localStorage.getItem('algonote:v2:study:guest')).attempts[0].methods",
+    );
+    assert.deepEqual(withMethod.confirmed, ['bfs']);
+    assert.equal(
+      await evaluate(
+        "[...Object.values(localStorage),...Object.values(sessionStorage)].some(v=>v.includes('PRIVATE_TEST_CODE_456'))",
+      ),
+      false,
+      'pasted code is never stored',
+    );
+    assert.equal(
+      sentToServer.some((x) => x.includes('PRIVATE_TEST_CODE_456')),
+      false,
+      'pasted code is never sent',
+    );
     await click('苦手分析');
     await wait(has('苦手分析の根拠'), 'analysis');
     assert.equal(
@@ -416,7 +459,7 @@ try {
     assert.equal(await evaluate("localStorage.getItem('algonote.atcoder.v1')!==null"), true);
     assert.equal(errors.length, 0, errors.join('\n'));
     console.log(
-      'PASS: isolated Chromium (1280px / 375px), home, resume after reload, analysis, focused mode/reset, blind practice, timer, copy denial, saved/reloaded result, review, account switch/failure, save failure. No live AtCoder requests.',
+      'PASS: isolated Chromium (1280px / 375px), home, resume after reload, pasted code analysis (confirm/save, no code stored or sent), analysis, focused mode/reset, blind practice, timer, copy denial, saved/reloaded result, review, account switch/failure, save failure. No live AtCoder requests.',
     );
   }
 } finally {

@@ -121,6 +121,7 @@ export const ALGORITHMS = FACTORIES.flatMap((f) =>
 );
 const ids = new Set<string>(ALGORITHMS.map((x) => x.id));
 const labels = new Map<string, AlgorithmId>(ALGORITHMS.map((x) => [x.label, x.id]));
+export const algorithmLabel = (id: AlgorithmId) => ALGORITHMS.find((a) => a.id === id)?.label ?? id;
 export const isAlgorithmId = (id: unknown): id is AlgorithmId =>
   typeof id === 'string' && ids.has(id);
 const alias: Readonly<Record<string, AlgorithmId>> = {

@@ -81,7 +81,7 @@ export function AnalysisPage({
       />
       <section className={styles.panel}>
         <h2 className={styles.panelTitle}>苦手分析の根拠</h2>
-        <p>解析器：未接続。問題タグは使用した解法の証明ではありません。</p>
+        <p>この分析は問題タグに基づきます。学習履歴で記録した解法は、まだ反映していません。</p>
         <p className={styles.noticeBanner}>
           苦手判定の閾値は未合意のため無効です。記録が足りない分野は未計測とし、確認できた問題解決実績のみ表示します。
         </p>

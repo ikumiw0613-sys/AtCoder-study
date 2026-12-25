@@ -1,4 +1,5 @@
 import type { CatalogProblem, ContestInfo, CachedSubmission } from '../types';
+import type { ConfirmedMethods } from './codeMethods';
 import type { AlgorithmId } from './taxonomy';
 import { mapCatalogTags } from './taxonomy';
 
@@ -22,6 +23,7 @@ export interface Attempt {
   obstacle: string | null;
   expectedSeconds?: number | null;
   ratingForEstimate?: number | null;
+  methods?: ConfirmedMethods;
 }
 export interface Timer {
   ms: number;
