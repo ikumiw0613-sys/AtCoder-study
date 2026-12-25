@@ -148,7 +148,7 @@ async function input(selector, value) {
     `(()=>{const e=document.querySelector(${JSON.stringify(selector)});const proto=e.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));})()`,
   );
 }
-const has = (s) => `document.body.innerText.includes(${JSON.stringify(s)})`;
+const has = (s) => `!!document.body?.innerText.includes(${JSON.stringify(s)})`;
 const seed = `(()=>{
  if(!localStorage.getItem('browser-test-seeded')){
   localStorage.setItem('browser-test-seeded','1');
