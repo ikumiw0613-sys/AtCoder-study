@@ -2,7 +2,7 @@
 
 - 調査日：2026-12-25
 - 対象：algorithm-detector `79262e7`（調査時に AlgoNote が固定していた版）
-- 状態：**修正済み**。[algorithm-detector #2](https://github.com/ikumiw0613-sys/algorithm-detector/pull/2) で検出器に反映し、AlgoNote の固定も `1981025` に更新
+- 状態：**修正済み**。[algorithm-detector #2](https://github.com/ikumiw0613-sys/algorithm-detector/pull/2) で検出器に反映し、AlgoNote の固定も `1981025` に更新（その後の固定は README を参照）
 
 以下の「原因」と「調査結果」は、修正前の `79262e7` についての記録である。
 
