@@ -163,6 +163,60 @@ describe('固定した algorithm-detector との接続', () => {
     )!;
     expect(result.algorithms.map((a) => a.id)).toEqual(['bfs']);
   });
+  it.each([
+    [
+      'dfs',
+      [
+        'def dfs(x, y):',
+        '    visited[x] = True',
+        '    if x == y:',
+        '        return True',
+        '    for v in g[x]:',
+        '        if not visited[v]:',
+        '            if dfs(v, y):',
+        '                path.append(v)',
+        '                return True',
+        '    return False',
+        'dfs(0, n - 1)',
+      ],
+    ],
+    [
+      'prefix_sum',
+      [
+        'acc = []',
+        's = 0',
+        'for i in range(n):',
+        '    acc.append(b[i] + s)',
+        '    s += b[i]',
+        'print(acc[r] - acc[l])',
+      ],
+    ],
+  ])('戻り値を使う再帰と、合計を別の変数にためる累積和も候補に出る: %s', (id, lines) => {
+    const result = toAnalyzerResult(
+      study().attempts[0]!,
+      analyzer.analyze({ language: 'python', source: lines.join('\n') }),
+    )!;
+    expect(result.algorithms.map((a) => a.id)).toEqual([id]);
+  });
+  it('検出器の未完成の診断は、解法の候補にも保存する結果にも含めない', () => {
+    const output = analyzer.analyze({
+      language: 'python',
+      source: [
+        'from collections import deque',
+        'seen = [False] * n',
+        'q = deque([0])',
+        'while q:',
+        '    v = q.popleft()',
+        '    for w in g[v]:',
+        '        if not seen[w]:',
+        '            q.append(w)',
+      ].join('\n'),
+    });
+    expect(output).toHaveProperty('diagnostics');
+    const result = toAnalyzerResult(study().attempts[0]!, output)!;
+    expect(result.algorithms).toEqual([]);
+    expect(result).not.toHaveProperty('diagnostics');
+  });
   it('対象外のコードは候補なし、構文エラーは種類だけを返す', () => {
     const run = (source: string) => analyzer.analyze({ language: 'python', source });
     expect(toAnalyzerResult(study().attempts[0]!, run('print(1)'))?.algorithms).toEqual([]);

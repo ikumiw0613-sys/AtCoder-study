@@ -8,7 +8,7 @@ import type { Attempt, StudyData } from './study';
 import type { AlgorithmId } from './taxonomy';
 
 /** package.json で固定した algorithm-detector のコミット。更新時は両方を変える。 */
-export const DETECTOR_VERSION = 'algorithm-detector@1981025';
+export const DETECTOR_VERSION = 'algorithm-detector@d841d9b';
 
 /** 検出器の ID から、学習用の分類 ID への対応。 */
 export const DETECTOR_IDS: Readonly<Record<string, AlgorithmId>> = {
